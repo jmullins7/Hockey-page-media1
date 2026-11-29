@@ -1,0 +1,75 @@
+{
+ "name": "reel-b-trunk-forecast",
+ "layout": "forecast",
+ "seed": 149,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.9,
+ "kicker": "THE TRUNK FORECAST",
+ "title": "HOCKEY BAG \u00b7 5-DAY",
+ "location": "Rear cargo area. Since checkout.",
+ "head": [
+  "THE HOCKEY BAG",
+  "5-DAY FORECAST"
+ ],
+ "cover_sub": "Zipped in the trunk since Sunday checkout.",
+ "items": [
+  {
+   "day": "SUN",
+   "icon": "partly",
+   "temp": "62\u00b0",
+   "label": "Partly damp.",
+   "sub": "Zipped since checkout. What could happen.",
+   "cap": "Sunday. Partly damp. Zipped since checkout. What could happen."
+  },
+  {
+   "day": "MON",
+   "icon": "fog",
+   "temp": "71\u00b0",
+   "label": "Morning fog.",
+   "sub": "Windows fog up. From the inside.",
+   "cap": "Monday. Morning fog. The windows fog up from the inside."
+  },
+  {
+   "day": "TUE",
+   "icon": "rain",
+   "temp": "79\u00b0",
+   "label": "Glove drizzle.",
+   "sub": "Nothing in there has dried. Nothing.",
+   "cap": "Tuesday. Glove drizzle. Nothing in there has dried."
+  },
+  {
+   "day": "WED",
+   "icon": "stink",
+   "temp": "88\u00b0",
+   "label": "Shin pad watch.",
+   "sub": "Carpool kid asks what died.",
+   "cap": "Wednesday. Shin pad watch. The carpool kid asks what died."
+  },
+  {
+   "day": "THU",
+   "icon": "storm",
+   "temp": "97\u00b0",
+   "label": "Severe.",
+   "sub": "Practice at 6. Bag's still out there.",
+   "cap": "Thursday. Severe. Practice at six, and the bag is still out there."
+  }
+ ],
+ "advisory_label": "ADVISORY IN EFFECT",
+ "end": "Ten seconds to carry it inside. Four days of not doing it.",
+ "ticker": [
+  "GLOVES: STILL DAMP",
+  "SHIN PADS: WATCH ISSUED",
+  "WINDOWS: CRACKED ONE INCH",
+  "AIR FRESHENER: OVERMATCHED",
+  "NEXT UPDATE: SUNDAY"
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 104,
+  "seed": 149,
+  "prog": "gm_eb_bb_f",
+  "lead": "keys",
+  "arp_density": 0.8
+ }
+}

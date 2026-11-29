@@ -82,5 +82,26 @@
   "reel": "reel-c-season-ledger-ep3-checkout-day",
   "headline": "Checkout day. $400.28.",
   "time_et": "19:47"
+ },
+ {
+  "date": "2026-11-29",
+  "series": "Rink Field Guide",
+  "reel": "reel-a-field-guide-unofficial-statistician",
+  "headline": "The Unofficial Statistician",
+  "time_et": "12:27"
+ },
+ {
+  "date": "2026-11-29",
+  "series": "Topical one-off (The Trunk Forecast)",
+  "reel": "reel-b-trunk-forecast",
+  "headline": "The Hockey Bag 5-Day Forecast",
+  "time_et": "16:14"
+ },
+ {
+  "date": "2026-11-29",
+  "series": "The Season Ledger",
+  "reel": "reel-c-season-ledger-ep4-sunday-after",
+  "headline": "The Sunday After. $103.45.",
+  "time_et": "19:21"
  }
 ]

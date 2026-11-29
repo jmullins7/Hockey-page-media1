@@ -1,0 +1,65 @@
+{
+ "name": "reel-c-season-ledger-ep4-sunday-after",
+ "layout": "receipt",
+ "seed": 163,
+ "duration": 21,
+ "first": 1.5,
+ "step": 1.6,
+ "hold": 2.8,
+ "kicker": "THE SEASON LEDGER  \u00b7  EP. 4",
+ "head": [
+  "THE SUNDAY AFTER.",
+  "$103.45."
+ ],
+ "cover_sub": "The tournament ended. The tab didn't.",
+ "episode": "EP. 4  \u00b7  THE SUNDAY AFTER",
+ "sub_label": "TODAY",
+ "items": [
+  {
+   "label": "Sport detergent",
+   "price": "$13.99",
+   "amt": 13.99,
+   "cap": "Sport detergent. The good kind. $13.99"
+  },
+  {
+   "label": "Mouthguard. The third.",
+   "price": "$8.99",
+   "amt": 8.99,
+   "cap": "Mouthguard. The third one this season. $8.99"
+  },
+  {
+   "label": "Laces, 120 inch",
+   "price": "$6.99",
+   "amt": 6.99,
+   "cap": "Laces, 120 inch. One snapped in the semis. $6.99"
+  },
+  {
+   "label": "Base layer left at hotel",
+   "price": "$22.99",
+   "amt": 22.99,
+   "cap": "Base layer, left at the hotel. $22.99"
+  },
+  {
+   "label": "Pizza. Nobody cooked.",
+   "price": "$31.50",
+   "amt": 31.5,
+   "cap": "Pizza. Nobody was cooking tonight. $31.50"
+  },
+  {
+   "label": "Sports drinks, 24-pack",
+   "price": "$18.99",
+   "amt": 18.99,
+   "cap": "Sports drinks, 24-pack. $18.99"
+  }
+ ],
+ "today_total": 103.45,
+ "prev_std": 7058.67,
+ "new_std": 7162.12,
+ "end": "Third load of laundry. He's asleep. He asked when the next tournament is.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 84,
+  "seed": 163,
+  "prog": "am_em_f_g"
+ }
+}

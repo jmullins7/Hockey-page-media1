@@ -12,6 +12,9 @@ Each series gets its own look instead of the shared navy page:
                seven-segment alarm clock ticking to each timestamp (2026-11-27).
   groupchat -> topical: the team parents' group chat at night on a drawn phone, role-labelled
                senders, typing dots, bubbles pop in and the thread scrolls (2026-11-28).
+  forecast  -> topical: local-TV-weather parody, five-day forecast tiles with drawn weather glyphs,
+               FUNK INDEX readings, yellow ADVISORY payoff, crawling ticker (2026-11-29).
+               fieldguide icon "notebook" added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -1100,6 +1103,228 @@ def chat_cues(spec):
     return cues, end_t
 
 
+def draw_notebook(size=260, cover=(214, 182, 96), page=(250, 247, 238), ink=(34, 30, 28), red=(196, 44, 52)):
+    """Original illustration (2026-11-29): spiral pocket notebook with tally marks and a pencil."""
+    S = size * 3
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = S * 0.20, S * 0.14, S * 0.74, S * 0.88
+    d.rounded_rectangle([x0 + S * 0.03, y0 + S * 0.03, x1 + S * 0.03, y1 + S * 0.03], int(S * 0.03), fill=cover)
+    d.rounded_rectangle([x0, y0, x1, y1], int(S * 0.03), fill=page, outline=(120, 110, 96), width=int(S * 0.008))
+    for k in range(6):  # ruled lines
+        y = y0 + S * 0.16 + k * S * 0.09
+        d.line([(x0 + S * 0.04, y), (x1 - S * 0.04, y)], fill=(170, 196, 220), width=int(S * 0.006))
+    d.line([(x0 + S * 0.11, y0 + S * 0.08), (x0 + S * 0.11, y1 - S * 0.03)], fill=(230, 150, 150), width=int(S * 0.006))
+    for k in range(7):  # spiral
+        x = x0 + S * 0.06 + k * S * 0.07
+        d.ellipse([x - S * 0.018, y0 - S * 0.05, x + S * 0.018, y0 + S * 0.03], outline=(90, 94, 104), width=int(S * 0.012))
+    tw = int(S * 0.011)
+    for row in range(3):  # tally marks: 5, 5, 3
+        y = y0 + S * 0.19 + row * S * 0.18
+        n = 3 if row == 2 else 5
+        for g in range(1 if row else 2):
+            bx = x0 + S * 0.16 + g * S * 0.22
+            for k in range(min(n, 4)):
+                xx = bx + k * S * 0.035
+                d.line([(xx, y), (xx + S * 0.006, y + S * 0.1)], fill=ink, width=tw)
+            if n == 5:
+                d.line([(bx - S * 0.02, y + S * 0.08), (bx + S * 0.13, y + S * 0.02)], fill=red, width=tw)
+    # pencil, diagonal over the bottom-right corner
+    px, py, L, wdt = S * 0.56, S * 0.92, S * 0.42, S * 0.055
+    ang = -math.radians(55)
+    ux, uy = math.cos(ang), math.sin(ang)
+    nx, ny = -uy, ux
+    def P(a, b):
+        return (px + ux * a + nx * b, py + uy * a + ny * b)
+    d.polygon([P(0, 0), P(S * 0.06, -wdt / 2), P(S * 0.06, wdt / 2)], fill=(232, 200, 150))
+    d.polygon([P(0, 0), P(S * 0.022, -wdt * 0.18), P(S * 0.022, wdt * 0.18)], fill=ink)
+    d.polygon([P(S * 0.06, -wdt / 2), P(L, -wdt / 2), P(L, wdt / 2), P(S * 0.06, wdt / 2)], fill=(244, 190, 40))
+    d.line([P(S * 0.06, 0), P(L, 0)], fill=(214, 160, 30), width=int(S * 0.008))
+    d.polygon([P(L, -wdt / 2), P(L + S * 0.03, -wdt / 2), P(L + S * 0.03, wdt / 2), P(L, wdt / 2)], fill=(170, 172, 180))
+    d.polygon([P(L + S * 0.03, -wdt / 2), P(L + S * 0.075, -wdt / 2), P(L + S * 0.075, wdt / 2), P(L + S * 0.03, wdt / 2)], fill=(236, 140, 150))
+    return im.resize((size, size), Image.LANCZOS)
+
+
+ICONS["notebook"] = draw_notebook
+
+
+# ---------------------------------------------------------------- FORECAST (added 2026-11-29)
+# Local-TV-weather parody: a five-day forecast for something hockey (the gear bag left in the
+# trunk, the car, the bank account). Drawn weather icons, a "FUNK INDEX" reading per day,
+# tiles slide in one by one, a red ADVISORY banner pays it off, ticker crawls along the bottom.
+WX_TOP, WX_BOT = (14, 46, 104), (6, 18, 44)
+SUNC, CLOUDC, CLOUDD, RAINC, STINK = (255, 200, 60), (236, 240, 246), (160, 170, 186), (110, 180, 255), (150, 210, 90)
+
+
+def wx_bg(seed):
+    img = vgrad(W, H, WX_TOP, WX_BOT).convert("RGBA")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    # faint isobar curves (weather-map texture), original
+    rnd = random.Random(seed)
+    for k in range(9):
+        cy = rnd.uniform(-200, H + 200); amp = rnd.uniform(60, 160); ph = rnd.uniform(0, 6.28)
+        pts = [(x, cy + amp * math.sin(x / 260 + ph) + k * 8) for x in range(-20, W + 40, 20)]
+        d.line(pts, fill=(140, 190, 255, 22), width=3)
+    # diagonal studio light sweep
+    sw = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sw).polygon([(W * 0.55, 0), (W * 0.95, 0), (W * 0.35, H), (-W * 0.05, H)], fill=(120, 170, 255, 26))
+    lay.alpha_composite(sw.filter(ImageFilter.GaussianBlur(60)))
+    img.alpha_composite(lay)
+    return noise_overlay(img.convert("RGB"), 3, seed)
+
+
+def _cloud(d, cx, cy, s, fill):
+    for dx, dy, r in ((-0.32, 0.06, 0.24), (0.0, -0.1, 0.32), (0.3, 0.04, 0.25)):
+        d.ellipse([cx + (dx - r) * s, cy + (dy - r) * s, cx + (dx + r) * s, cy + (dy + r) * s], fill=fill)
+    d.rounded_rectangle([cx - 0.56 * s, cy, cx + 0.55 * s, cy + 0.3 * s], int(0.15 * s), fill=fill)
+
+
+def draw_wx(kind, size=180, t=0.0):
+    """Original weather glyphs: sun, partly, fog, rain, stink, storm. t animates rain/stink."""
+    S = size * 2
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    if kind in ("sun", "partly"):
+        sx, sy, r = (c, c, S * 0.2) if kind == "sun" else (c + S * 0.14, c - S * 0.14, S * 0.15)
+        for k in range(10):
+            a = k / 10 * 2 * math.pi + t * 0.6
+            d.line([(sx + r * 1.35 * math.cos(a), sy + r * 1.35 * math.sin(a)), (sx + r * 1.8 * math.cos(a), sy + r * 1.8 * math.sin(a))], fill=SUNC, width=int(S * 0.03))
+        d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=SUNC)
+        if kind == "partly":
+            _cloud(d, c - S * 0.06, c + S * 0.06, S * 0.62, CLOUDC)
+    elif kind == "fog":
+        _cloud(d, c, c - S * 0.12, S * 0.6, CLOUDD)
+        for k in range(3):
+            y = c + S * 0.16 + k * S * 0.1; off = S * 0.06 * math.sin(t * 1.5 + k)
+            d.rounded_rectangle([S * 0.18 + off, y, S * 0.82 + off, y + S * 0.045], int(S * 0.02), fill=(200, 208, 220))
+    elif kind in ("rain", "storm"):
+        _cloud(d, c, c - S * 0.12, S * 0.62, CLOUDD if kind == "rain" else (110, 116, 132))
+        for k in range(5):
+            x = S * 0.26 + k * S * 0.12
+            ph = ((t * 1.6 + k * 0.37) % 1.0)
+            y = c + S * 0.12 + ph * S * 0.26
+            d.line([(x, y), (x - S * 0.03, y + S * 0.08)], fill=RAINC, width=int(S * 0.028))
+        if kind == "storm":
+            bx, by = c - S * 0.02, c + S * 0.06
+            d.polygon([(bx, by), (bx + S * 0.12, by), (bx + S * 0.03, by + S * 0.14), (bx + S * 0.11, by + S * 0.14),
+                       (bx - S * 0.05, by + S * 0.38), (bx + S * 0.0, by + S * 0.2), (bx - S * 0.08, by + S * 0.2)], fill=SUNC)
+    elif kind == "stink":
+        # a little gear bag with rising wavy fumes
+        d.rounded_rectangle([S * 0.2, S * 0.56, S * 0.8, S * 0.84], int(S * 0.06), fill=(40, 44, 54), outline=(120, 128, 140), width=int(S * 0.012))
+        d.rounded_rectangle([S * 0.2, S * 0.62, S * 0.8, S * 0.66], 4, fill=(196, 44, 52))
+        d.arc([S * 0.38, S * 0.46, S * 0.62, S * 0.66], 180, 360, fill=(120, 128, 140), width=int(S * 0.02))
+        for k in range(3):
+            x0 = S * 0.32 + k * S * 0.18
+            pts = []
+            for j in range(16):
+                yy = S * 0.5 - j * S * 0.025
+                pts.append((x0 + S * 0.035 * math.sin(j * 0.8 + t * 4 + k), yy))
+            d.line(pts, fill=STINK, width=int(S * 0.026), joint="curve")
+    return im.resize((size, size), Image.LANCZOS)
+
+
+TILE_X0, TILE_X1 = 60, W - 60
+TILE_TOP, TILE_H, TILE_GAP = 440, 182, 14
+
+
+def render_forecast(spec, t, bg):
+    img = bg.copy().convert("RGBA")
+    a = ease((t - COVER_SECS) / 0.5)
+    # header bar
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.rectangle([0, 120, W, 330], fill=(255, 255, 255, int(235 * a)))
+    od.rectangle([0, 330, W, 346], fill=RED + (int(255 * a),))
+    img.alpha_composite(ov)
+    draw_text_alpha(img, (X - 30, 140), spec["kicker"], font(INTER_B, 34), RED, a)
+    hsize = fit_size(ANTON, [spec["title"]], W - 2 * X - 140, 110, 70)
+    draw_text_alpha(img, (X - 30, 186), spec["title"], font(ANTON, hsize), (12, 26, 60), a)
+    # LIVE dot
+    if int(t * 1.6) % 2 == 0:
+        draw_text_alpha(img, (W - 70, 146), "● LIVE", font(INTER_B, 30), RED, a, anchor="ra")
+    draw_text_alpha(img, (X - 30, 380), spec["location"], font(INTER_SB, 36), (190, 214, 255), a)
+    draw_text_alpha(img, (W - X + 30, 380), "FUNK INDEX", font(INTER_B, 30), (255, 214, 120), a, anchor="ra")
+    # tiles
+    t0, step = spec["first"], spec["step"]
+    days = spec["items"]
+    end_t = t0 + len(days) * step
+    for i, dday in enumerate(days):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        k = ease((t - ti) / 0.4)
+        y = TILE_TOP + i * (TILE_H + TILE_GAP)
+        dx = int((1 - k) * 700)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        hot = i == len(days) - 1
+        od.rounded_rectangle([TILE_X0 + dx, y, TILE_X1 + dx, y + TILE_H], 26,
+                             fill=((120, 24, 34, int(230 * k)) if hot else (255, 255, 255, int(34 * k))),
+                             outline=((255, 120, 110, int(255 * k)) if hot else (190, 214, 255, int(90 * k))), width=3)
+        img.alpha_composite(ov)
+        draw_text_alpha(img, (TILE_X0 + 34 + dx, y + 30), dday["day"], font(ANTON, 76), WHITE, k)
+        ic = draw_wx(dday["icon"], 150, t)
+        if k < 1:
+            ic.putalpha(ic.getchannel("A").point(lambda v: int(v * k)))
+        img.alpha_composite(ic, (TILE_X0 + 170 + dx, y + 22))
+        draw_text_alpha(img, (TILE_X0 + 350 + dx, y + 36), dday["label"], font(INTER_B, 44), WHITE, k)
+        sf = font(INTER_M, 34)
+        yy = y + 92
+        for ln in wrap(sf, dday["sub"], 380)[:2]:
+            draw_text_alpha(img, (TILE_X0 + 350 + dx, yy), ln, sf, (200, 214, 236), k)
+            yy += 42
+        draw_text_alpha(img, (TILE_X1 - 30 + dx, y + 46), dday["temp"], font(ANTON, 96), (255, 214, 120) if not hot else (255, 150, 130), k, anchor="ra")
+    # advisory payoff
+    if t >= end_t:
+        a2 = ease((t - end_t) / 0.45)
+        tiles_bottom = TILE_TOP + len(days) * (TILE_H + TILE_GAP)
+        by = tiles_bottom + 10
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.rounded_rectangle([TILE_X0, by, TILE_X1, by + 236], 24, fill=(250, 206, 60, int(250 * a2)))
+        img.alpha_composite(ov)
+        draw_text_alpha(img, (TILE_X0 + 40, by + 26), spec.get("advisory_label", "ADVISORY"), font(INTER_B, 32), (120, 20, 28), a2)
+        f = font(INTER_B, 46)
+        yy = by + 76
+        for ln in wrap(f, spec["end"], TILE_X1 - TILE_X0 - 80)[:3]:
+            draw_text_alpha(img, (TILE_X0 + 40, yy), ln, f, (20, 20, 24), a2, dy=int(10 * (1 - a2)))
+            yy += 56
+        a3 = ease((t - end_t - 1.2) / 0.6)
+        draw_text_alpha(img, (W // 2, by + 266), spec["follow"], font(INTER_B, 38), WHITE, a3, anchor="ma")
+    # ticker crawl
+    ty = H - 150
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.rectangle([0, ty, W, ty + 72], fill=(8, 10, 20, int(235 * a)))
+    od.rectangle([0, ty, 230, ty + 72], fill=RED + (int(255 * a),))
+    img.alpha_composite(ov)
+    tf = font(INTER_SB, 34)
+    msg = "   ·   ".join(spec["ticker"]) + "   ·   "
+    span = tf.getlength(msg)
+    off = (t * 150) % span
+    layer = Image.new("RGBA", (W - 230, 72), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    x = -off
+    while x < W:
+        ld.text((x, 16), msg, font=tf, fill=(235, 240, 250, int(255 * a)))
+        x += span
+    img.alpha_composite(layer, (230, ty))
+    draw_text_alpha(img, (115, ty + 18), "TICKER", font(INTER_B, 30), WHITE, a, anchor="ma")
+    return img
+
+
+def forecast_cues(spec):
+    t0, step = spec["first"], spec["step"]; days = spec["items"]
+    end_t = t0 + len(days) * step
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, dd in enumerate(days):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, dd["cap"]))
+    cues.append((end_t, spec["duration"] - 0.1, spec.get("advisory_label", "Advisory").capitalize() + ": " + spec["end"]))
+    return cues, end_t
+
+
 # ---------------------------------------------------------------- driver
 def build(spec, outdir):
     name = spec["name"]
@@ -1150,6 +1375,13 @@ def build(spec, outdir):
         frame = render_chat(spec, spec["first"] + 2 * spec["step"] + 0.5, bg, lay, geom, header=False).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(16)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), panel=(8, 8, 10, 200))
+    elif kind == "forecast":
+        bg = wx_bg(seed)
+        render = lambda t: render_forecast(spec, t, bg)
+        cues, end_t = forecast_cues(spec)
+        frame = render_forecast(spec, spec["first"] + 2 * spec["step"] + 0.5, bg).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 214, 120), scolor=(214, 226, 246), panel=(4, 10, 28, 205))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

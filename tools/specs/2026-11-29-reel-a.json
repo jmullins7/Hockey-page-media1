@@ -1,0 +1,47 @@
+{
+ "name": "reel-a-field-guide-unofficial-statistician",
+ "layout": "fieldguide",
+ "icon": "notebook",
+ "seed": 139,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  \u00b7  NO. 3",
+ "head": [
+  "THE UNOFFICIAL",
+  "STATISTICIAN"
+ ],
+ "latin": "Statisticus notesappia",
+ "cover_sub": "Keeps his own numbers. Trusts them more.",
+ "entries": [
+  {
+   "label": "HABITAT",
+   "text": "Top row, dead center ice. Sight lines matter."
+  },
+  {
+   "label": "CALL",
+   "text": "\"That's six shots. Scoreboard says four.\""
+  },
+  {
+   "label": "DIET",
+   "text": "Rink popcorn, one-handed. The other hand is typing."
+  },
+  {
+   "label": "HOW TO SPOT",
+   "text": "Phone sideways. Never filming. Just tallying."
+  },
+  {
+   "label": "BEHAVIOR",
+   "text": "Updates season totals in the parking lot."
+  }
+ ],
+ "end": "Kid has never once asked for the stats. They get updated anyway.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 98,
+  "seed": 139,
+  "prog": "e_csm_a_b",
+  "lead": "pluck",
+  "arp_density": 0.7
+ }
+}
