@@ -1,0 +1,102 @@
+{
+ "name": "reel-a-fridge-calendar-december",
+ "layout": "calendar",
+ "seed": 211,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.3,
+ "kicker": "THE FRIDGE CALENDAR",
+ "title": "DECEMBER, AS PLANNED",
+ "head": [
+  "DECEMBER.",
+  "ALREADY FULL."
+ ],
+ "cover_sub": "It starts tomorrow. It's already booked.",
+ "month": "DECEMBER",
+ "year": "2026",
+ "days": 31,
+ "offset": 1,
+ "practice_cols": [
+  1,
+  3
+ ],
+ "practice_tag": "ICE 6AM",
+ "items": [
+  {
+   "days": [
+    4,
+    6
+   ],
+   "tag": "TOURNAMENT",
+   "color": "red",
+   "label": "Tournament. Two hours away.",
+   "sub": "Hotel block is \"strongly encouraged.\"",
+   "cap": "December 4th to 6th. Tournament, two hours away. Hotel block is strongly encouraged."
+  },
+  {
+   "days": [
+    9,
+    9
+   ],
+   "tag": "PHOTOS",
+   "color": "blue",
+   "label": "Team photos.",
+   "sub": "Jersey must be clean. The jersey is not clean.",
+   "cap": "The 9th. Team photos. Jersey must be clean. It is not."
+  },
+  {
+   "days": [
+    12,
+    13
+   ],
+   "tag": "SHOWCASE",
+   "color": "orange",
+   "label": "Showcase weekend.",
+   "sub": "Scouts might be there. Might.",
+   "cap": "12th and 13th. Showcase weekend. Scouts might be there. Might."
+  },
+  {
+   "days": [
+    17,
+    17
+   ],
+   "tag": "CONCERT",
+   "color": "purple",
+   "label": "School holiday concert.",
+   "sub": "Same night as practice. Of course it is.",
+   "cap": "The 17th. School holiday concert. Same night as practice."
+  },
+  {
+   "days": [
+    19,
+    20
+   ],
+   "tag": "AWAY x2",
+   "color": "green",
+   "label": "Away doubleheader.",
+   "sub": "Two games. Nine hours in the car.",
+   "cap": "19th and 20th. Away doubleheader. Two games, nine hours in the car."
+  },
+  {
+   "days": [
+    28,
+    30
+   ],
+   "tag": "HOLIDAY CUP",
+   "color": "red",
+   "label": "Holiday tournament.",
+   "sub": "Over break. Registration closed in October.",
+   "cap": "28th to 30th. Holiday tournament over break. Registration closed in October."
+  }
+ ],
+ "circle": 25,
+ "end": "Christmas is still blank. Coach says he's \"looking into ice.\"",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 96,
+  "seed": 211,
+  "prog": "bb_f_gm_eb",
+  "lead": "pluck",
+  "arp_density": 0.75
+ }
+}

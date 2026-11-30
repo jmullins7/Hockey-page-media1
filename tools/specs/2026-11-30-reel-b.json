@@ -1,0 +1,65 @@
+{
+ "name": "reel-b-4am-club-monday-before-school",
+ "layout": "dashboard",
+ "seed": 223,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.4,
+ "kicker": "4 AM CLUB",
+ "title_small": "MONDAY. BEFORE SCHOOL.",
+ "head": [
+  "MONDAY.",
+  "4:52 AM."
+ ],
+ "cover_sub": "Holiday weekend's over. Before-school ice isn't.",
+ "start_clock": "4:52",
+ "end_clock": "7:21",
+ "temp": "24\u00b0F",
+ "items": [
+  {
+   "time": "4:52",
+   "label": "Alarm.",
+   "sub": "Ice is at 5:45. Rink's 25 minutes out.",
+   "cap": "Alarm. Ice is at 5:45. Rink's 25 minutes out."
+  },
+  {
+   "time": "4:55",
+   "label": "Bag's still in the trunk.",
+   "sub": "Since Saturday. You can tell.",
+   "cap": "The bag's still in the trunk. Since Saturday. You can tell."
+  },
+  {
+   "time": "5:01",
+   "label": "Kid's up. Technically.",
+   "sub": "Eating a granola bar, eyes closed.",
+   "cap": "Kid's up. Technically. Eating a granola bar with his eyes closed."
+  },
+  {
+   "time": "5:06",
+   "label": "Two bags today.",
+   "sub": "Hockey bag. School backpack. Lunch: TBD.",
+   "cap": "Two bags today. Hockey bag, school backpack. Lunch to be determined."
+  },
+  {
+   "time": "5:13",
+   "label": "Frost on everything.",
+   "sub": "Defrost on high. Seat heat on high.",
+   "cap": "Frost on everything. Defrost on high. Seat heat on high."
+  },
+  {
+   "time": "5:38",
+   "label": "Rink lot.",
+   "sub": "Same five cars. Same nods.",
+   "cap": "Rink lot. Same five cars. Same nods."
+  }
+ ],
+ "end": "7:21. School drop-off. Hair still wet. Mine too, somehow.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 72,
+  "seed": 223,
+  "prog": "f_c_dm_bb",
+  "drums": false,
+  "arp_density": 0.65
+ }
+}

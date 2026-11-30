@@ -1,0 +1,55 @@
+{
+ "name": "reel-c-debate-night-who-carries-the-bag",
+ "layout": "split",
+ "seed": 229,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.3,
+ "kicker": "DEBATE NIGHT",
+ "question": [
+  "THE HOCKEY BAG.",
+  "WHO CARRIES IT?"
+ ],
+ "head": [
+  "WHO CARRIES",
+  "THE BAG?"
+ ],
+ "cover_sub": "Rink door. 5:40 AM. Pick a side.",
+ "sides": [
+  "THE KID",
+  "THE PARENT"
+ ],
+ "points": [
+  [
+   0,
+   "His gear. His job. That's half of hockey."
+  ],
+  [
+   1,
+   "The bag is bigger than he is."
+  ],
+  [
+   0,
+   "Carry it in and he knows what's in it."
+  ],
+  [
+   1,
+   "It's 5:40 AM. I pick my battles."
+  ],
+  [
+   0,
+   "Nobody carried mine. I turned out fine. Mostly."
+  ],
+  [
+   1,
+   "I carry it, we're on the ice on time."
+  ]
+ ],
+ "end": "I carry it to the rink door. He carries it from the rink door. We call it a treaty.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 88,
+  "seed": 229,
+  "prog": "gm_eb_bb_f"
+ }
+}

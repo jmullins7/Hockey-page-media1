@@ -15,6 +15,8 @@ Each series gets its own look instead of the shared navy page:
   forecast  -> topical: local-TV-weather parody, five-day forecast tiles with drawn weather glyphs,
                FUNK INDEX readings, yellow ADVISORY payoff, crawling ticker (2026-11-29).
                fieldguide icon "notebook" added the same day.
+  calendar  -> topical: drawn fridge wall-calendar (binder clip, weekday bar, weekend shading, practice
+               ticks), marker bands wipe across event days, caption panel, red-marker circle payoff (2026-11-30).
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -1325,6 +1327,155 @@ def forecast_cues(spec):
     return cues, end_t
 
 
+# ---------------------------------------------------------------- CALENDAR (topical) — added 2026-11-30
+# A drawn fridge wall-calendar for the month. Marker bands wipe across the days one event at a time,
+# a caption panel explains each, and the payoff circles one square in red marker.
+CAL_X0, CAL_X1, CAL_Y0 = 54, W - 54, 362
+CAL_HEAD_H, CAL_WK_H, CAL_ROW_H = 150, 56, 160
+CAL_CW = (CAL_X1 - CAL_X0 - 40) / 7
+MARKERS = {"red": (214, 52, 62), "blue": (52, 108, 204), "green": (46, 140, 92), "orange": (230, 130, 40), "purple": (124, 76, 178)}
+
+
+def cal_bg(seed):
+    img = vgrad(W, H, (52, 60, 58), (22, 26, 26))
+    d = ImageDraw.Draw(img, "RGBA")
+    for y in range(0, H, 96):  # faint kitchen-tile grout
+        d.line([(0, y), (W, y)], fill=(255, 255, 255, 10), width=2)
+    for x in range(0, W, 96):
+        d.line([(x, 0), (x, H)], fill=(255, 255, 255, 10), width=2)
+    return noise_overlay(img, 5, seed)
+
+
+def cal_cell(idx):
+    r, c = divmod(idx, 7)
+    x = CAL_X0 + 20 + c * CAL_CW
+    y = CAL_Y0 + CAL_HEAD_H + CAL_WK_H + r * CAL_ROW_H
+    return x, y
+
+
+def cal_layer(spec):
+    """Static paper calendar: shadow, paper, binder clip, month header, weekday row, grid, day numbers."""
+    rows = math.ceil((spec["offset"] + spec["days"]) / 7)
+    y1 = CAL_Y0 + CAL_HEAD_H + CAL_WK_H + rows * CAL_ROW_H + 24
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([CAL_X0 + 10, CAL_Y0 + 16, CAL_X1 + 10, y1 + 16], fill=(0, 0, 0, 120))
+    lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    paper = noise_overlay(Image.new("RGB", (CAL_X1 - CAL_X0, y1 - CAL_Y0), PAPER), 4, 5).convert("RGBA")
+    lay.alpha_composite(paper, (CAL_X0, CAL_Y0))
+    d = ImageDraw.Draw(lay)
+    # binder clip
+    cx = W // 2
+    d.rounded_rectangle([cx - 110, CAL_Y0 - 30, cx + 110, CAL_Y0 + 34], 10, fill=(30, 32, 36))
+    d.line([(cx - 70, CAL_Y0 - 30), (cx - 40, CAL_Y0 - 66), (cx + 40, CAL_Y0 - 66), (cx + 70, CAL_Y0 - 30)], fill=(170, 176, 186), width=8, joint="curve")
+    # header
+    d.text((CAL_X0 + 40, CAL_Y0 + 44), spec["month"], font=font(ANTON, 92), fill=RED)
+    d.text((CAL_X1 - 40, CAL_Y0 + 82), spec.get("year", ""), font=font(INTER_B, 44), fill=INK, anchor="ra")
+    wy = CAL_Y0 + CAL_HEAD_H
+    d.rectangle([CAL_X0 + 20, wy, CAL_X1 - 20, wy + CAL_WK_H], fill=(34, 30, 28))
+    for c, nm in enumerate(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]):
+        d.text((CAL_X0 + 20 + c * CAL_CW + CAL_CW / 2, wy + 14), nm, font=font(INTER_B, 26), fill=PAPER if c < 5 else (255, 150, 140), anchor="ma")
+    gy0 = wy + CAL_WK_H
+    for r in range(rows):
+        for c in range(7):
+            x, y = CAL_X0 + 20 + c * CAL_CW, gy0 + r * CAL_ROW_H
+            if c >= 5:
+                d.rectangle([x, y, x + CAL_CW, y + CAL_ROW_H], fill=(236, 228, 212))
+            d.rectangle([x, y, x + CAL_CW, y + CAL_ROW_H], outline=(190, 180, 164), width=2)
+    nf = font(INTER_SB, 30)
+    tick = font(INTER_SB, 19)
+    for day in range(1, spec["days"] + 1):
+        x, y = cal_cell(spec["offset"] + day - 1)
+        d.text((x + 12, y + 8), str(day), font=nf, fill=INK)
+        if (spec["offset"] + day - 1) % 7 in spec.get("practice_cols", []):
+            d.text((x + CAL_CW - 10, y + CAL_ROW_H - 30), spec.get("practice_tag", "ICE 6AM"), font=tick, fill=(120, 112, 100), anchor="ra")
+    return lay
+
+
+def render_calendar(spec, t, bg, lay):
+    img = bg.copy().convert("RGBA")
+    a = ease((t - COVER_SECS) / 0.5)
+    draw_text_alpha(img, (X, 96), spec["kicker"], font(INTER_B, 36), RED, a)
+    hs = fit_size(ANTON, [spec["title"]], W - 2 * X, 104, 70)
+    draw_text_alpha(img, (X, 146), spec["title"], font(ANTON, hs), WHITE, a)
+    img.alpha_composite(lay)
+    t0, step = spec["first"], spec["step"]
+    items = spec["items"]
+    end_t = t0 + len(items) * step
+    cur = None
+    for i, it in enumerate(items):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        cur = i
+        k = ease((t - ti) / 0.7)  # marker wipe
+        s, e = it["days"]
+        i0, i1 = spec["offset"] + s - 1, spec["offset"] + e - 1
+        x0, y = cal_cell(i0)
+        x1, _ = cal_cell(i1)
+        x1 += CAL_CW
+        by0, by1 = y + 56, y + 106
+        col = MARKERS[it.get("color", "red")]
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        xr = x0 + 6 + (x1 - x0 - 12) * k
+        od.rounded_rectangle([x0 + 6, by0, max(x0 + 20, xr), by1], 12, fill=col + (215,))
+        img.alpha_composite(ov)
+        if k > 0.6:
+            tf = font(INTER_B, 22 if (e - s) == 0 else 28)
+            draw_text_alpha(img, ((x0 + x1) / 2, by0 + 12), it["tag"], tf, (255, 255, 255), ease((k - 0.6) / 0.4), anchor="ma")
+    # payoff circle
+    if t >= end_t and spec.get("circle"):
+        k = ease((t - end_t) / 1.0)
+        x, y = cal_cell(spec["offset"] + spec["circle"] - 1)
+        box = [x - 6, y - 4, x + CAL_CW + 6, y + CAL_ROW_H + 4]
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        sweep = 400 * k
+        od.arc(box, -100, -100 + sweep, fill=RED + (255,), width=9)
+        if k > 0.5:
+            od.text(((box[0] + box[2]) / 2, y + 66), "?", font=font(ANTON, 70), fill=RED + (int(255 * ease((k - 0.5) / 0.5)),), anchor="ma")
+        img.alpha_composite(ov)
+    # caption panel
+    py0, py1 = 1432, 1672
+    if cur is not None or t >= end_t:
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([54, py0, W - 54, py1], 28, fill=(10, 12, 14, 225))
+        img.alpha_composite(ov)
+    if t >= end_t:
+        a2 = ease((t - end_t) / 0.6)
+        f = font(INTER_B, 46)
+        yy = py0 + 34
+        for ln in wrap(f, spec["end"], W - 2 * X - 20)[:3]:
+            draw_text_alpha(img, (X, yy), ln, f, WHITE, a2, dy=int(14 * (1 - a2)))
+            yy += 60
+        a3 = ease((t - end_t - 1.2) / 0.6)
+        draw_text_alpha(img, (W // 2, 1726), spec["follow"], font(INTER_B, 38), RED, a3, anchor="ma")
+    elif cur is not None:
+        it = items[cur]
+        k = ease((t - (t0 + cur * step)) / 0.4)
+        col = MARKERS[it.get("color", "red")]
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([X, py0 + 40, X + 14, py0 + 96], 6, fill=col)
+        draw_text_alpha(img, (X + 40, py0 + 34), it["label"], font(INTER_B, 52), WHITE, k, dy=int(12 * (1 - k)))
+        sf = font(INTER_M, 38)
+        yy = py0 + 110
+        for ln in wrap(sf, it["sub"], W - 2 * X - 60)[:2]:
+            draw_text_alpha(img, (X + 40, yy), ln, sf, (190, 200, 214), k, dy=int(12 * (1 - k)))
+            yy += 50
+    return img
+
+
+def calendar_cues(spec):
+    t0, step = spec["first"], spec["step"]; items = spec["items"]
+    end_t = t0 + len(items) * step
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, it in enumerate(items):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, it["cap"]))
+    cues.append((end_t, spec["duration"] - 0.1, spec["end"]))
+    return cues, end_t
+
+
 # ---------------------------------------------------------------- driver
 def build(spec, outdir):
     name = spec["name"]
@@ -1382,6 +1533,13 @@ def build(spec, outdir):
         frame = render_forecast(spec, spec["first"] + 2 * spec["step"] + 0.5, bg).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 214, 120), scolor=(214, 226, 246), panel=(4, 10, 28, 205))
+    elif kind == "calendar":
+        bg = cal_bg(seed); lay = cal_layer(spec)
+        render = lambda t: render_calendar(spec, t, bg, lay)
+        cues, end_t = calendar_cues(spec)
+        frame = render_calendar(spec, spec["first"] + 3 * spec["step"] + 0.8, bg, lay).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), panel=(10, 10, 12, 210))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))
