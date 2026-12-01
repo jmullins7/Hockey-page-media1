@@ -17,6 +17,9 @@ Each series gets its own look instead of the shared navy page:
                fieldguide icon "notebook" added the same day.
   calendar  -> topical: drawn fridge wall-calendar (binder clip, weekday bar, weekend shading, practice
                ticks), marker bands wipe across event days, caption panel, red-marker circle payoff (2026-11-30).
+  corkboard -> topical: the rink LOST & FOUND corkboard. Cork texture in a wood frame, a taped paper
+               sign, index cards drop in with pushpins at slight angles, caption panel, red CLAIMED
+               stamp slams onto the payoff card (2026-12-01). fieldguide icon "tape" added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -1476,6 +1479,218 @@ def calendar_cues(spec):
     return cues, end_t
 
 
+# ---------------------------------------------------------------- TAPE ROLL icon (added 2026-12-01)
+def draw_tape(size=260, roll=(30, 30, 34), core=(206, 178, 132), white=(244, 244, 240)):
+    """Original illustration: a black hockey-tape roll seen at an angle with a tail, a white roll behind."""
+    S = size * 3
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+
+    def roll_at(cx, cy, r, h, col, edge):
+        # side band (thickness) then top face, then cardboard core
+        d.rectangle([cx - r, cy, cx + r, cy + h], fill=edge)
+        d.ellipse([cx - r, cy + h - r * 0.45, cx + r, cy + h + r * 0.45], fill=edge)
+        d.ellipse([cx - r, cy - r * 0.45, cx + r, cy + r * 0.45], fill=col)
+        for k in range(3):  # wound-tape rings
+            rr = r * (0.88 - k * 0.1)
+            d.ellipse([cx - rr, cy - rr * 0.45, cx + rr, cy + rr * 0.45], outline=tuple(min(255, c + 22) for c in col), width=int(S * 0.005))
+        cr = r * 0.52
+        d.ellipse([cx - cr, cy - cr * 0.45, cx + cr, cy + cr * 0.45], fill=core)
+        hr = r * 0.42
+        d.ellipse([cx - hr, cy - hr * 0.45 + S * 0.01, cx + hr, cy + hr * 0.45 + S * 0.01], fill=(120, 100, 76))
+        d.ellipse([cx - hr, cy - hr * 0.45, cx + hr, cy + hr * 0.45], fill=(0, 0, 0, 0))
+
+    # white roll behind, offset up-right
+    roll_at(S * 0.64, S * 0.30, S * 0.21, S * 0.12, white, (200, 200, 196))
+    # black roll in front
+    roll_at(S * 0.42, S * 0.48, S * 0.30, S * 0.16, roll, (14, 14, 16))
+    # tail of tape peeling off the front roll and curling down-right
+    pts = [(S * 0.70, S * 0.56), (S * 0.80, S * 0.66), (S * 0.86, S * 0.80), (S * 0.80, S * 0.92)]
+    for k in range(len(pts) - 1):
+        d.line([pts[k], pts[k + 1]], fill=roll, width=int(S * 0.075), joint="curve")
+    d.polygon([(S * 0.76, S * 0.90), (S * 0.85, S * 0.95), (S * 0.80, S * 0.97), (S * 0.74, S * 0.93)], fill=roll)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+ICONS["tape"] = draw_tape
+
+
+# ---------------------------------------------------------------- CORKBOARD / LOST & FOUND (added 2026-12-01)
+# The rink's lost & found board: cork in a wood frame, a taped paper sign, index cards that drop in
+# one by one with pushpins, a caption panel below, and a red CLAIMED stamp on the payoff card.
+CORK = (176, 132, 86)
+CARD_COLS = [(250, 248, 240), (252, 240, 170), (226, 238, 250), (250, 248, 240), (244, 226, 230), (252, 240, 170)]
+CB_X0, CB_Y0, CB_X1, CB_Y1 = 40, 360, W - 40, 1420
+CW_, CH_ = 430, 290
+CB_POS = [(70 + 6, 410), (W - 70 - CW_ - 6, 400), (70 + 4, 726), (W - 70 - CW_ - 4, 716), (70 + 8, 1042), (W - 70 - CW_ - 8, 1032)]
+
+
+def cork_bg(seed):
+    img = vgrad(W, H, (40, 34, 32), (18, 16, 16))
+    d = ImageDraw.Draw(img)
+    # wood frame
+    d.rectangle([CB_X0 - 26, CB_Y0 - 26, CB_X1 + 26, CB_Y1 + 26], fill=(112, 74, 42))
+    d.rectangle([CB_X0 - 26, CB_Y0 - 26, CB_X1 + 26, CB_Y1 + 26], outline=(70, 44, 24), width=4)
+    d.rectangle([CB_X0 - 6, CB_Y0 - 6, CB_X1 + 6, CB_Y1 + 6], outline=(84, 54, 30), width=4)
+    # cork surface: base + speckle granules
+    rnd = np.random.default_rng(seed)
+    cw, ch = CB_X1 - CB_X0, CB_Y1 - CB_Y0
+    base = np.ones((ch, cw, 3)) * np.array(CORK, float)
+    base += rnd.normal(0, 14, (ch, cw, 1))
+    sp = rnd.random((ch, cw)) < 0.05
+    base[sp] *= rnd.uniform(0.55, 0.8, (sp.sum(), 1))
+    sp2 = rnd.random((ch, cw)) < 0.03
+    base[sp2] = base[sp2] * 0.5 + np.array([230, 196, 150]) * 0.5
+    cork = Image.fromarray(base.clip(0, 255).astype(np.uint8), "RGB").filter(ImageFilter.GaussianBlur(0.8))
+    img.paste(cork, (CB_X0, CB_Y0))
+    # old pin holes
+    d = ImageDraw.Draw(img)
+    r2 = random.Random(seed)
+    for _ in range(70):
+        x, y = r2.uniform(CB_X0 + 10, CB_X1 - 10), r2.uniform(CB_Y0 + 10, CB_Y1 - 10)
+        d.ellipse([x - 2.5, y - 2.5, x + 2.5, y + 2.5], fill=(70, 48, 28))
+    return noise_overlay(img, 3, seed)
+
+
+def cork_sign(spec):
+    """Paper sign above the board with two strips of masking tape."""
+    w, h = 760, 230
+    im = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([48, 52, 48 + w, 52 + h], fill=(0, 0, 0, 140))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    paper = noise_overlay(Image.new("RGB", (w, h), (248, 246, 240)), 4, 9).convert("RGBA")
+    im.alpha_composite(paper, (40, 40))
+    d = ImageDraw.Draw(im)
+    d.text((40 + w // 2, 62), spec["sign"], font=font(ANTON, 118), fill=RED, anchor="ma")
+    d.text((40 + w // 2, 204), spec["sign_sub"], font=font(MONO_M, 30), fill=INK, anchor="ma")
+    for tx in (60, w - 80):  # masking tape
+        tape = Image.new("RGBA", (150, 50), (232, 214, 160, 215))
+        tape = tape.rotate(-14 if tx < 100 else 14, expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(tape, (tx, 14))
+    return im.rotate(-1.4, expand=True, resample=Image.BICUBIC)
+
+
+def index_card(it, i, seed):
+    col = CARD_COLS[i % len(CARD_COLS)]
+    pad = 30
+    im = Image.new("RGBA", (CW_ + 2 * pad, CH_ + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([pad + 8, pad + 12, pad + CW_ + 8, pad + CH_ + 12], fill=(0, 0, 0, 150))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    paper = noise_overlay(Image.new("RGB", (CW_, CH_), col), 3, seed + i).convert("RGBA")
+    im.alpha_composite(paper, (pad, pad))
+    d = ImageDraw.Draw(im)
+    d.line([(pad, pad + 74), (pad + CW_, pad + 74)], fill=(214, 120, 120), width=3)  # index-card red rule
+    for k in range(4):
+        y = pad + 120 + k * 44
+        d.line([(pad + 10, y), (pad + CW_ - 10, y)], fill=(170, 196, 222), width=2)
+    d.text((pad + 24, pad + 22), it["found"], font=font(MONO_M, 28), fill=(120, 110, 100))
+    lf = font(INTER_B, 44)
+    y = pad + 90
+    for ln in wrap(lf, it["label"], CW_ - 48)[:3]:
+        d.text((pad + 24, y), ln, font=lf, fill=INK)
+        y += 54
+    ang = [-2.5, 2.0, 1.6, -2.2, -1.2, 2.6][i % 6]
+    return im.rotate(ang, expand=True, resample=Image.BICUBIC)
+
+
+def draw_pin(img, x, y, col=(206, 40, 46)):
+    d = ImageDraw.Draw(img)
+    d.ellipse([x - 8, y + 10, x + 22, y + 30], fill=(0, 0, 0, 90))
+    d.ellipse([x - 18, y - 18, x + 18, y + 18], fill=tuple(int(c * 0.7) for c in col))
+    d.ellipse([x - 15, y - 17, x + 15, y + 13], fill=col)
+    d.ellipse([x - 8, y - 11, x, y - 3], fill=(255, 210, 210))
+
+
+def cork_layer(spec):
+    return [index_card(it, i, spec.get("seed", 1)) for i, it in enumerate(spec["items"])]
+
+
+def stamp_img(text):
+    f = font(ANTON, 96)
+    w = int(f.getlength(text)) + 70
+    im = Image.new("RGBA", (w, 150), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4, 4, w - 4, 146], 14, outline=RED + (235,), width=9)
+    d.text((w // 2, 18), text, font=f, fill=RED + (235,), anchor="ma")
+    return im.rotate(12, expand=True, resample=Image.BICUBIC)
+
+
+def render_cork(spec, t, bg, cards, sign, stamp):
+    img = bg.copy().convert("RGBA")
+    a = ease((t - COVER_SECS) / 0.5)
+    sg = sign.copy()
+    if a < 1:
+        sg.putalpha(sg.getchannel("A").point(lambda v: int(v * a)))
+    img.alpha_composite(sg, ((W - sign.size[0]) // 2, 34 + int(20 * (1 - a))))
+    t0, step = spec["first"], spec["step"]
+    items = spec["items"]
+    end_t = t0 + len(items) * step
+    cur = None
+    for i, it in enumerate(items):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        cur = i
+        k = ease((t - ti) / 0.35)
+        c = cards[i]
+        if k < 1:
+            sc = 1.12 - 0.12 * k
+            c = c.resize((int(c.size[0] * sc), int(c.size[1] * sc)), Image.BILINEAR)
+            c.putalpha(c.getchannel("A").point(lambda v: int(v * k)))
+        x, y = CB_POS[i]
+        cx, cy = x + CW_ // 2 + 30, y + CH_ // 2 + 30
+        img.alpha_composite(c, (int(cx - c.size[0] / 2), int(cy - c.size[1] / 2)))
+        if k >= 1:
+            draw_pin(img, x + CW_ - 20, y + 52, col=[(206, 40, 46), (40, 110, 206), (40, 160, 90)][i % 3])
+    # payoff stamp
+    if t >= end_t:
+        k = ease((t - end_t) / 0.3)
+        pi = spec.get("stamp_card", 0)
+        x, y = CB_POS[pi]
+        sc = 1.6 - 0.6 * k
+        s_ = stamp.resize((int(stamp.size[0] * sc), int(stamp.size[1] * sc)), Image.BILINEAR)
+        s_.putalpha(s_.getchannel("A").point(lambda v: int(v * k)))
+        cx, cy = x + CW_ // 2 + 30, y + CH_ // 2 + 60
+        img.alpha_composite(s_, (int(cx - s_.size[0] / 2), int(cy - s_.size[1] / 2)))
+    # caption panel
+    py0, py1 = 1470, 1706
+    if cur is not None:
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([54, py0, W - 54, py1], 28, fill=(12, 10, 10, 232))
+        img.alpha_composite(ov)
+    if t >= end_t:
+        a2 = ease((t - end_t - 0.3) / 0.6)
+        f = font(INTER_B, 46)
+        yy = py0 + 32
+        for ln in wrap(f, spec["end"], W - 2 * X - 20)[:3]:
+            draw_text_alpha(img, (X, yy), ln, f, WHITE, a2, dy=int(14 * (1 - a2)))
+            yy += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, 1752), spec["follow"], font(INTER_B, 38), RED, a3, anchor="ma")
+    elif cur is not None:
+        it = items[cur]
+        k = ease((t - (t0 + cur * step)) / 0.4)
+        draw_text_alpha(img, (X, py0 + 32), it["label"], font(INTER_B, 52), WHITE, k, dy=int(12 * (1 - k)))
+        sf = font(INTER_M, 40)
+        yy = py0 + 108
+        for ln in wrap(sf, it["sub"], W - 2 * X - 20)[:2]:
+            draw_text_alpha(img, (X, yy), ln, sf, (214, 200, 186), k, dy=int(12 * (1 - k)))
+            yy += 52
+    return img
+
+
+def cork_cues(spec):
+    t0, step = spec["first"], spec["step"]; items = spec["items"]
+    end_t = t0 + len(items) * step
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, it in enumerate(items):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, it["cap"]))
+    cues.append((end_t, spec["duration"] - 0.1, spec["end"]))
+    return cues, end_t
+
+
 # ---------------------------------------------------------------- driver
 def build(spec, outdir):
     name = spec["name"]
@@ -1540,6 +1755,13 @@ def build(spec, outdir):
         frame = render_calendar(spec, spec["first"] + 3 * spec["step"] + 0.8, bg, lay).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), panel=(10, 10, 12, 210))
+    elif kind == "corkboard":
+        bg = cork_bg(seed); cards = cork_layer(spec); sign = cork_sign(spec); stamp = stamp_img(spec.get("stamp", "CLAIMED"))
+        render = lambda t: render_cork(spec, t, bg, cards, sign, stamp)
+        cues, end_t = cork_cues(spec)
+        frame = render_cork(spec, spec["first"] + 4 * spec["step"] + 0.5, bg, cards, sign, stamp).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(236, 222, 204), panel=(14, 10, 8, 214))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

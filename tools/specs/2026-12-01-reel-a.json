@@ -1,0 +1,23 @@
+{
+ "name": "reel-a-field-guide-spare-everything-parent",
+ "layout": "fieldguide",
+ "icon": "tape",
+ "seed": 241,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  ·  NO. 4",
+ "head": ["THE SPARE-EVERYTHING", "PARENT"],
+ "latin": "Duffelus preparatus",
+ "cover_sub": "Has an extra. Whatever it is.",
+ "entries": [
+  {"label": "HABITAT", "text": "Rink lobby, trunk open, near the skate sharpener."},
+  {"label": "CALL", "text": "\"I've got an extra. What size?\""},
+  {"label": "DIET", "text": "Gas station coffee. Granola bars meant for other kids."},
+  {"label": "HOW TO SPOT", "text": "Tape, laces, a screwdriver and Advil. On their person."},
+  {"label": "BEHAVIOR", "text": "Never gets paid back. Says they don't keep track."}
+ ],
+ "end": "Every team has one. If you can't think who, check your own trunk.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 92, "seed": 241, "prog": "f_am_bb_c", "lead": "pluck", "arp_density": 0.72}
+}

@@ -1,0 +1,29 @@
+{
+ "name": "reel-c-season-ledger-ep5-giving-tuesday",
+ "layout": "receipt",
+ "seed": 271,
+ "duration": 22,
+ "first": 1.5,
+ "step": 1.5,
+ "hold": 2.8,
+ "kicker": "THE SEASON LEDGER  ·  EP. 5",
+ "head": ["GIVING TUESDAY.", "$115.50."],
+ "cover_sub": "Every fundraiser found us. All of them.",
+ "episode": "EP. 5  ·  GIVING TUESDAY",
+ "sub_label": "TODAY",
+ "items": [
+  {"label": "Coach gift, team chip-in", "price": "$25.00", "amt": 25.00, "cap": "Coach's holiday gift. Team chip-in. $25.00"},
+  {"label": "Wreath fundraiser", "price": "$32.50", "amt": 32.50, "cap": "Wreath fundraiser. $32.50"},
+  {"label": "Chocolate bars, 10 @ $2", "price": "$20.00", "amt": 20.00, "cap": "Fundraiser chocolate bars. Ten at two bucks. We ate four. $20.00"},
+  {"label": "50/50 raffle tickets", "price": "$10.00", "amt": 10.00, "cap": "50/50 raffle tickets. $10.00"},
+  {"label": "Booster club donation", "price": "$15.00", "amt": 15.00, "cap": "Booster club donation. $15.00"},
+  {"label": "Skate-a-thon pledge", "price": "$10.00", "amt": 10.00, "cap": "Skate-a-thon pledge. $10.00"},
+  {"label": "Snack bar tip jar", "price": "$3.00", "amt": 3.00, "cap": "Snack bar tip jar. $3.00"}
+ ],
+ "today_total": 115.50,
+ "prev_std": 7162.12,
+ "new_std": 7277.62,
+ "end": "Didn't win the 50/50. Did win a wreath. It's on the front door now.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 80, "seed": 271, "prog": "c_g_am_f", "arp_density": 0.75}
+}

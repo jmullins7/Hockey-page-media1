@@ -1,0 +1,26 @@
+{
+ "name": "reel-b-rink-lost-and-found",
+ "layout": "corkboard",
+ "seed": 257,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.5,
+ "kicker": "THE RINK LOST & FOUND",
+ "head": ["DECEMBER", "INVENTORY."],
+ "cover_sub": "Went in to drop one thing off.",
+ "sign": "LOST & FOUND",
+ "sign_sub": "UNCLAIMED ITEMS DONATED DEC 15",
+ "stamp": "CLAIMED",
+ "stamp_card": 0,
+ "items": [
+  {"label": "Left glove, size 12", "found": "FOUND: OCT 14", "sub": "Nobody's ever missing the right one.", "cap": "Left glove, size 12. Nobody's ever missing the right one."},
+  {"label": "Water bottle", "found": "FOUND: OCT 2", "sub": "Name in Sharpie. Rubbed off by week two.", "cap": "Water bottle. Name in Sharpie, rubbed off by week two."},
+  {"label": "One hockey sock", "found": "FOUND: SEPT 9", "sub": "Been here since tryouts. Still damp.", "cap": "One hockey sock. Been here since tryouts. Still damp."},
+  {"label": "Travel mug, half full", "found": "FOUND: TODAY", "sub": "Still warm. Somebody's 5 AM.", "cap": "Travel mug, half full. Still warm. Somebody's 5 AM."},
+  {"label": "Winter hat (x 37)", "found": "FOUND: ALL SEASON", "sub": "They're all navy. They're all a small.", "cap": "Winter hats. Thirty-seven of them. All navy. All a small."},
+  {"label": "Mouthguard, case open", "found": "FOUND: NOV 29", "sub": "We don't ask. We don't touch.", "cap": "Mouthguard, case open. We don't ask. We don't touch."}
+ ],
+ "end": "Went in to drop off a hat. Came out with our glove from October.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 86, "seed": 257, "prog": "bm_g_d_a", "drums": true, "arp_density": 0.8}
+}
