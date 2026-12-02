@@ -1,0 +1,65 @@
+{
+ "name": "reel-b-4am-club-wednesday-one-glove",
+ "layout": "dashboard",
+ "seed": 263,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.4,
+ "kicker": "4 AM CLUB",
+ "title_small": "WEDNESDAY. MORNING SKATE.",
+ "head": [
+  "WEDNESDAY.",
+  "4:46 AM."
+ ],
+ "cover_sub": "Midweek ice. One glove missing.",
+ "start_clock": "4:46",
+ "end_clock": "6:58",
+ "temp": "21\u00b0F",
+ "items": [
+  {
+   "time": "4:46",
+   "label": "Alarm. Snoozed once.",
+   "sub": "Negotiated with myself. Lost.",
+   "cap": "Alarm. Snoozed once. Negotiated with myself. Lost."
+  },
+  {
+   "time": "4:51",
+   "label": "Coffee maker's ready.",
+   "sub": "Set it last night. Forgot the water.",
+   "cap": "Coffee maker's ready. Set it last night. Forgot the water."
+  },
+  {
+   "time": "4:58",
+   "label": "One glove.",
+   "sub": "The other one is \"in the bag.\" It is not.",
+   "cap": "One glove. The other one is in the bag. It is not."
+  },
+  {
+   "time": "5:07",
+   "label": "Found it.",
+   "sub": "In the dog's bed. Nobody asks.",
+   "cap": "Found it. In the dog's bed. Nobody asks."
+  },
+  {
+   "time": "5:14",
+   "label": "Scraping the windshield.",
+   "sub": "With a gift card. Scraper's in the other car.",
+   "cap": "Scraping the windshield with a gift card. The scraper's in the other car."
+  },
+  {
+   "time": "5:41",
+   "label": "Rink lot.",
+   "sub": "Zamboni's on its last lap.",
+   "cap": "Rink lot. Zamboni's on its last lap."
+  }
+ ],
+ "end": "6:58. Back in the driveway. The coffee maker is still waiting for water.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 70,
+  "seed": 263,
+  "prog": "eb_cm_ab_bb",
+  "drums": false,
+  "arp_density": 0.6
+ }
+}

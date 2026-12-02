@@ -145,5 +145,26 @@
   "reel": "reel-c-season-ledger-ep5-giving-tuesday",
   "headline": "Giving Tuesday. $115.50.",
   "time_et": "19:52"
+ },
+ {
+  "date": "2026-12-02",
+  "series": "Rink Field Guide",
+  "reel": "reel-a-field-guide-blanket-parent",
+  "headline": "The Blanket Parent",
+  "time_et": "12:44"
+ },
+ {
+  "date": "2026-12-02",
+  "series": "4 AM Club",
+  "reel": "reel-b-4am-club-wednesday-one-glove",
+  "headline": "Wednesday. 4:46 AM.",
+  "time_et": "16:47"
+ },
+ {
+  "date": "2026-12-02",
+  "series": "Topical one-off (The Rink Sign, Annotated)",
+  "reel": "reel-c-rink-sign-annotated",
+  "headline": "The Rink Sign, Annotated.",
+  "time_et": "19:43"
  }
 ]

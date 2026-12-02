@@ -1,0 +1,48 @@
+{
+ "name": "reel-c-rink-sign-annotated",
+ "layout": "signwall",
+ "seed": 271,
+ "duration": 22,
+ "first": 1.5,
+ "step": 3.0,
+ "kicker": "RINK RULES  \u00b7  ANNOTATED",
+ "head": [
+  "THE RINK SIGN,",
+  "ANNOTATED."
+ ],
+ "cover_sub": "Five rules. My honest notes in red.",
+ "sign_kicker": "PLEASE READ  \u00b7  ALL SPECTATORS",
+ "sign_title": "PARENT CODE OF CONDUCT",
+ "items": [
+  {
+   "rule": "Respect the officials.",
+   "note": "The ref got dropped off by her mom."
+  },
+  {
+   "rule": "No coaching from the stands.",
+   "note": "\"SKATE!\" counts. I asked."
+  },
+  {
+   "rule": "No banging on the glass.",
+   "note": "The glass has done nothing to you."
+  },
+  {
+   "rule": "Cheer effort on both teams.",
+   "note": "Their goalie is somebody's kid too."
+  },
+  {
+   "rule": "The game ends at the rink.",
+   "note": "Car ride home isn't film review."
+  }
+ ],
+ "circle": 4,
+ "end": "Signed it in September. Taping a copy to my dashboard.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 82,
+  "seed": 271,
+  "prog": "g_d_em_c",
+  "lead": "keys",
+  "arp_density": 0.75
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "name": "reel-a-field-guide-blanket-parent",
+ "layout": "fieldguide",
+ "icon": "thermos",
+ "seed": 257,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  \u00b7  NO. 5",
+ "head": [
+  "THE BLANKET",
+  "PARENT"
+ ],
+ "latin": "Fleecus maximus",
+ "cover_sub": "December brings this one out of hibernation.",
+ "entries": [
+  {
+   "label": "HABITAT",
+   "text": "Top row, center ice, under the one heater that works."
+  },
+  {
+   "label": "CALL",
+   "text": "\"Is it just me, or is it colder in here?\""
+  },
+  {
+   "label": "DIET",
+   "text": "Soup. From a thermos. At 7 AM."
+  },
+  {
+   "label": "HOW TO SPOT",
+   "text": "Stadium blanket, seat cushion, hand warmers in every pocket."
+  },
+  {
+   "label": "BEHAVIOR",
+   "text": "Shares the blanket. Quietly takes it back in the third."
+  }
+ ],
+ "end": "Laughed at them in October. Bought the seat cushion in November.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 88,
+  "seed": 257,
+  "prog": "c_am_dm_g",
+  "lead": "pluck",
+  "arp_density": 0.7
+ }
+}

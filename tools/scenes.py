@@ -20,6 +20,9 @@ Each series gets its own look instead of the shared navy page:
   corkboard -> topical: the rink LOST & FOUND corkboard. Cork texture in a wood frame, a taped paper
                sign, index cards drop in with pushpins at slight angles, caption panel, red CLAIMED
                stamp slams onto the payoff card (2026-12-01). fieldguide icon "tape" added the same day.
+  signwall  -> topical: laminated rink-rules sign taped to a painted cinderblock wall, printed rules type on,
+               red-marker notes write themselves on under each, marker circle on the payoff rule (2026-12-02).
+               fieldguide icon "thermos" added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -1692,6 +1695,236 @@ def cork_cues(spec):
 
 
 # ---------------------------------------------------------------- driver
+# ---------------------------------------------------------------- THERMOS icon (Field Guide) — added 2026-12-02
+def draw_thermos(size=260, steel=(176, 184, 194), cup=(196, 44, 52), dark=(70, 76, 88)):
+    """Original illustration: a steel vacuum thermos with a red cup-lid, side handle and a wisp of steam."""
+    S = size * 3
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x0, x1 = S * 0.34, S * 0.66
+    # body with horizontal shading (vertical stripes of varying brightness)
+    for k in range(int(x1 - x0)):
+        f = k / (x1 - x0)
+        b = 0.72 + 0.45 * math.exp(-((f - 0.3) ** 2) / 0.02) - 0.25 * f
+        col = tuple(int(min(255, c * b)) for c in steel)
+        d.line([(x0 + k, S * 0.34), (x0 + k, S * 0.90)], fill=col)
+    d.ellipse([x0, S * 0.86, x1, S * 0.94], fill=tuple(int(c * 0.7) for c in steel))
+    # grip band
+    d.rectangle([x0, S * 0.56, x1, S * 0.68], fill=dark)
+    for k in range(9):
+        yy = S * 0.57 + k * S * 0.012
+        d.line([(x0 + 6, yy), (x1 - 6, yy)], fill=tuple(c + 18 for c in dark), width=int(S * 0.004))
+    # handle
+    d.rounded_rectangle([x1 - S * 0.01, S * 0.44, x1 + S * 0.09, S * 0.78], int(S * 0.04), outline=dark, width=int(S * 0.03))
+    # shoulder + red cup lid
+    d.polygon([(x0, S * 0.36), (x1, S * 0.36), (x1 - S * 0.03, S * 0.31), (x0 + S * 0.03, S * 0.31)], fill=tuple(int(c * 0.85) for c in steel))
+    d.rounded_rectangle([x0 + S * 0.01, S * 0.17, x1 - S * 0.01, S * 0.32], int(S * 0.02), fill=cup)
+    d.rectangle([x0 + S * 0.04, S * 0.19, x0 + S * 0.08, S * 0.30], fill=tuple(min(255, c + 50) for c in cup))
+    d.rectangle([x0 + S * 0.01, S * 0.29, x1 - S * 0.01, S * 0.32], fill=tuple(int(c * 0.7) for c in cup))
+    # steam wisps
+    for j, ox in enumerate([-0.06, 0.04]):
+        pts = [(S * (0.5 + ox) + S * 0.03 * math.sin(k * 0.9 + j), S * (0.15 - k * 0.018)) for k in range(7)]
+        d.line(pts, fill=(255, 255, 255, 150), width=int(S * 0.014), joint="curve")
+    return im.resize((size, size), Image.LANCZOS)
+
+
+ICONS["thermos"] = draw_thermos
+
+
+# ---------------------------------------------------------------- SIGN WALL (added 2026-12-02)
+# A laminated rink-rules sign taped to a painted cinderblock wall. Printed rules type on one by one;
+# a red-marker note writes itself on under each (left-to-right wipe), then a marker circle lands on
+# the payoff rule and a caption panel closes it out.
+MARKER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "PermanentMarker-Regular.ttf")
+SIGN = (84, 150, W - 84, 1500)
+SHARPIE = (204, 30, 40)
+
+
+def block_bg(seed):
+    base = (186, 196, 204)
+    img = Image.new("RGB", (W, H), base)
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(seed)
+    bw, bh = 300, 150
+    for r in range(H // bh + 1):
+        off = (bw // 2) * (r % 2)
+        for c in range(-1, W // bw + 2):
+            x, y = c * bw - off, r * bh
+            v = rnd.randint(-8, 8)
+            d.rectangle([x + 5, y + 5, x + bw - 5, y + bh - 5], fill=tuple(cc + v for cc in base))
+            d.line([(x + 8, y + 8), (x + bw - 8, y + 8)], fill=(204, 212, 220), width=2)
+    # mortar stays as the base gaps; darken them slightly
+    img = noise_overlay(img, 7, seed)
+    # rink-board kick strip at the bottom
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, H - 150, W, H], fill=(236, 200, 46))
+    d.rectangle([0, H - 150, W, H - 138], fill=(196, 160, 30))
+    # vignette
+    vg = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(vg).ellipse([-300, -200, W + 300, H + 200], fill=255)
+    vg = vg.filter(ImageFilter.GaussianBlur(180))
+    dark = Image.new("RGB", (W, H), (30, 34, 40))
+    return Image.composite(img, dark, vg)
+
+
+def sign_layer(spec):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x0, y0, x1, y1 = SIGN
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x0 + 10, y0 + 16, x1 + 10, y1 + 16], fill=(0, 0, 0, 120))
+    lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    paper = noise_overlay(vgrad(x1 - x0, y1 - y0, (252, 252, 248), (240, 240, 234)), 3, 5)
+    lay.paste(paper, (x0, y0))
+    d = ImageDraw.Draw(lay)
+    d.rectangle([x0, y0, x1, y0 + 150], fill=(22, 36, 70))
+    d.rectangle([x0, y0 + 150, x1, y0 + 162], fill=RED)
+    d.text(((x0 + x1) // 2, y0 + 24), spec.get("sign_kicker", "PLEASE READ"), font=font(INTER_B, 30), fill=(200, 210, 230), anchor="ma")
+    d.text(((x0 + x1) // 2, y0 + 62), spec.get("sign_title", "PARENT CODE OF CONDUCT"), font=font(ANTON, 66), fill=(255, 255, 255), anchor="ma")
+    d.text(((x0 + x1) // 2, y1 - 54), spec.get("sign_foot", "Thank you for keeping our rink a place for kids."), font=font(INTER_M, 26), fill=(110, 116, 126), anchor="ma")
+    # lamination gloss: a soft diagonal highlight band
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).polygon([(x0 + 420, y0), (x0 + 560, y0), (x0 + 160, y1), (x0 + 20, y1)], fill=(255, 255, 255, 34))
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rectangle([x0, y0, x1, y1], fill=255)
+    gl.putalpha(Image.fromarray(np.minimum(np.asarray(gl.getchannel("A")), np.asarray(m))))
+    lay.alpha_composite(gl.filter(ImageFilter.GaussianBlur(6)))
+    # clear tape on the corners
+    for (cx, cy, ang) in [(x0 + 10, y0 + 6, 38), (x1 - 10, y0 + 6, -38), (x0 + 10, y1 - 6, -38), (x1 - 10, y1 - 6, 38)]:
+        tp = Image.new("RGBA", (170, 54), (236, 236, 222, 120))
+        ImageDraw.Draw(tp).rectangle([0, 0, 169, 53], outline=(255, 255, 255, 90), width=2)
+        tp = tp.rotate(ang, expand=True, resample=Image.BICUBIC)
+        lay.alpha_composite(tp, (int(cx - tp.size[0] / 2), int(cy - tp.size[1] / 2)))
+    return lay
+
+
+def balanced(fnt, text, maxw):
+    """Wrap, then if it takes 2 lines split near the middle so no line is a lone orphan word."""
+    lines = wrap(fnt, text, maxw)
+    if len(lines) != 2:
+        return lines
+    words = text.split()
+    best = None
+    for k in range(1, len(words)):
+        a, b = " ".join(words[:k]), " ".join(words[k:])
+        wa, wb = fnt.getlength(a), fnt.getlength(b)
+        if wa <= maxw and wb <= maxw and (best is None or abs(wa - wb) < best[0]):
+            best = (abs(wa - wb), [a, b])
+    return best[1] if best else lines
+
+
+def _sign_geom(spec):
+    """Pick the largest rule/note sizes that still fit the sign; returns rows, bottom y, sizes."""
+    x0, y0, x1, y1 = SIGN
+    for rs in (54, 52, 50, 48, 46, 44):
+        ns = rs - 4
+        rf = font(INTER_B, rs); nf = font(MARKER, ns)
+        lh_r, lh_n = int(rs * 1.25), int(ns * 1.35)
+        y = y0 + 206
+        out = []
+        for i, it in enumerate(spec["items"]):
+            rl = wrap(rf, f'{i + 1}.  ' + it["rule"], x1 - x0 - 110)
+            nl = balanced(nf, it["note"], x1 - x0 - 150)
+            out.append((y, rl, nl))
+            y += len(rl) * lh_r + 12 + len(nl) * lh_n + 30
+        gap = (y1 - 100 - y) // max(1, len(out))
+        if gap >= 0:
+            out = [(yy + k * gap, rl, nl) for k, (yy, rl, nl) in enumerate(out)]
+            return out, y, (rs, ns, lh_r, lh_n)
+    return out, y, (rs, ns, lh_r, lh_n)
+
+
+def note_img(lines, seed, ns=40, lh=56):
+    nf = font(MARKER, ns)
+    w = int(max(nf.getlength(s) for s in lines)) + 40
+    h = len(lines) * lh + 30
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k, s in enumerate(lines):
+        d.text((10, 8 + k * lh), s, font=nf, fill=SHARPIE)
+    return im.rotate(random.Random(seed).uniform(-2.2, 0.6), expand=True, resample=Image.BICUBIC)
+
+
+def render_sign(spec, t, bg, lay, geom, notes):
+    img = bg.copy().convert("RGBA")
+    img.alpha_composite(lay)
+    x0, y0, x1, y1 = SIGN
+    t0, step = spec["first"], spec["step"]
+    items = spec["items"]
+    end_t = t0 + len(items) * step
+    rows, _, (rs, ns, lh_r, lh_n) = geom
+    rf = font(INTER_B, rs)
+    for i, it in enumerate(items):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        y, rl, nl = rows[i]
+        # printed rule types on
+        full = " ".join(rl)
+        shown = typed(full, t, ti, cps=60)
+        n = len(shown); yy = y
+        for ln in rl:
+            part = ln[:max(0, n)]
+            n -= len(ln) + 1
+            if part:
+                draw_text_alpha(img, (x0 + 56, yy), part, rf, INK, 1)
+            yy += lh_r
+        # marker note wipes on
+        tn = ti + 0.55
+        if t >= tn:
+            p = min(1, (t - tn) / 0.9)
+            ni = notes[i]
+            cw = int(ni.size[0] * p)
+            if cw > 0:
+                img.alpha_composite(ni.crop((0, 0, cw, ni.size[1])), (x0 + 80, yy + 4))
+    # payoff: marker circle on one rule
+    ci = spec.get("circle")
+    if ci is not None and t >= end_t:
+        p = min(1, (t - end_t) / 0.7)
+        y, rl, nl = rows[ci]
+        cx0, cy0, cx1, cy1 = x0 + 26, y - 8, x0 + 56 + int(max(rf.getlength(r) for r in rl)) + 40, y + len(rl) * lh_r + 10
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        cx, cy = (cx0 + cx1) / 2, (cy0 + cy1) / 2
+        rx, ry = (cx1 - cx0) / 2, (cy1 - cy0) / 2
+        pts = []
+        steps = int(80 * p) + 2
+        for k in range(steps):
+            a = -2.6 + k / 80 * 2 * math.pi * 1.08
+            wob = 1 + 0.03 * math.sin(a * 3)
+            pts.append((cx + rx * wob * math.cos(a), cy + ry * wob * math.sin(a)))
+        od.line(pts, fill=SHARPIE + (235,), width=9, joint="curve")
+        img.alpha_composite(ov)
+    if t >= end_t + 0.4:
+        a = ease((t - end_t - 0.4) / 0.6)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, 1530, W - 40, 1880], 28, fill=(14, 18, 26, int(238 * a)))
+        img.alpha_composite(ov)
+        f = font(INTER_B, 48)
+        y = 1572
+        for ln in wrap(f, spec["end"], W - 2 * X - 20):
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a, dy=int(14 * (1 - a)), anchor="ma")
+            y += 62
+        a2 = ease((t - end_t - 1.6) / 0.6)
+        draw_text_alpha(img, (W // 2, 1806), spec["follow"], font(INTER_B, 38), RED, a2, anchor="ma")
+    elif t < end_t + 0.4:
+        a = ease((t - COVER_SECS) / 0.5)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, 1560, W - 40, 1740], 28, fill=(14, 18, 26, int(220 * a)))
+        img.alpha_composite(ov)
+        draw_text_alpha(img, (W // 2, 1586), spec["kicker"], font(INTER_B, 32), RED, a, anchor="ma")
+        draw_text_alpha(img, (W // 2, 1632), " ".join(spec["head"]), font(ANTON, 70), WHITE, a, anchor="ma")
+    return img
+
+
+def sign_cues(spec):
+    t0, step = spec["first"], spec["step"]; items = spec["items"]
+    end_t = t0 + len(items) * step
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, it in enumerate(items):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, f'Rule {i + 1}: {it["rule"]} My note: {it["note"]}'))
+    cues.append((end_t + 0.4, spec["duration"] - 0.1, spec["end"]))
+    return cues, end_t + 0.4
+
+
 def build(spec, outdir):
     name = spec["name"]
     kind = spec["layout"]
@@ -1762,6 +1995,14 @@ def build(spec, outdir):
         frame = render_cork(spec, spec["first"] + 4 * spec["step"] + 0.5, bg, cards, sign, stamp).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.3)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(236, 222, 204), panel=(14, 10, 8, 214))
+    elif kind == "signwall":
+        bg = block_bg(seed); lay = sign_layer(spec); geom = _sign_geom(spec)
+        notes = [note_img(r[2], seed + i, geom[2][1], geom[2][3]) for i, r in enumerate(geom[0])]
+        render = lambda t: render_sign(spec, t, bg, lay, geom, notes)
+        cues, end_t = sign_cues(spec)
+        frame = render_sign(spec, spec["first"] + 3 * spec["step"] + 1.2, bg, lay, geom, notes).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(226, 232, 240), panel=(10, 14, 22, 218))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))
