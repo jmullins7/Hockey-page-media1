@@ -1,0 +1,73 @@
+{
+ "name": "reel-a-season-ledger-ep6-normal-week",
+ "layout": "receipt",
+ "seed": 281,
+ "duration": 22,
+ "first": 1.5,
+ "step": 1.5,
+ "hold": 2.8,
+ "kicker": "THE SEASON LEDGER  ·  EP. 6",
+ "head": [
+  "A NORMAL WEEK.",
+  "$321.85."
+ ],
+ "cover_sub": "No tournament. No hotel. Still.",
+ "episode": "EP. 6  ·  A NORMAL WEEK",
+ "sub_label": "THIS WEEK",
+ "items": [
+  {
+   "label": "Skate sharpening",
+   "price": "$10.00",
+   "amt": 10.0,
+   "cap": "Skate sharpening. $10.00"
+  },
+  {
+   "label": "Black tape, 3 rolls",
+   "price": "$11.97",
+   "amt": 11.97,
+   "cap": "Black tape, three rolls. $11.97"
+  },
+  {
+   "label": "Stick (old one: RIP)",
+   "price": "$189.99",
+   "amt": 189.99,
+   "cap": "New stick. The old one died at practice. $189.99"
+  },
+  {
+   "label": "Mouthguard, #3 this yr",
+   "price": "$7.99",
+   "amt": 7.99,
+   "cap": "Mouthguard. Third one this season. $7.99"
+  },
+  {
+   "label": "Rink hot cocoa x2",
+   "price": "$4.50",
+   "amt": 4.5,
+   "cap": "Rink vending hot cocoa, two of them. $4.50"
+  },
+  {
+   "label": "Gas, 3 practices",
+   "price": "$52.40",
+   "amt": 52.4,
+   "cap": "Gas for three practices. $52.40"
+  },
+  {
+   "label": "Power skating session",
+   "price": "$45.00",
+   "amt": 45.0,
+   "cap": "One power skating session. $45.00"
+  }
+ ],
+ "today_total": 321.85,
+ "prev_std": 7277.62,
+ "new_std": 7599.47,
+ "end": "No tournament. No hotel. The ledger didn't notice.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 84,
+  "seed": 281,
+  "prog": "bm_g_d_a",
+  "arp_density": 0.7,
+  "lead": "pluck"
+ }
+}

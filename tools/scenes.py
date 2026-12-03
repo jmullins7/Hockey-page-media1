@@ -23,6 +23,9 @@ Each series gets its own look instead of the shared navy page:
   signwall  -> topical: laminated rink-rules sign taped to a painted cinderblock wall, printed rules type on,
                red-marker notes write themselves on under each, marker circle on the payoff rule (2026-12-02).
                fieldguide icon "thermos" added the same day.
+  letter    -> topical: torn-out spiral notebook page on a lamp-lit walnut kitchen table; lines write on in
+               ballpoint-blue handwriting, one item crossed out and corrected, red P.S., original margin
+               doodle (stick + puck + star) (2026-12-03). dashboard gains optional "snow" flurries.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -295,6 +298,17 @@ def render_dash(spec, t, bg, dash):
             return hz + (bot - hz) * q3, 3 + 18 * q3
         y1, w1 = pt(p); y2, w2 = pt(min(p2, 1))
         d.polygon([(W // 2 - w1, y1), (W // 2 + w1, y1), (W // 2 + w2, y2), (W // 2 - w2, y2)], fill=(210, 190, 120))
+    if spec.get("snow"):
+        # flurries drifting toward the windshield (2026-12-03): deterministic per flake, speed by depth
+        rnd = random.Random(spec.get("seed", 1) * 7)
+        sd = ImageDraw.Draw(img, "RGBA")
+        for _ in range(55):
+            x0f, y0f, z = rnd.uniform(0, W), rnd.uniform(0, 1500), rnd.uniform(0.3, 1.0)
+            ph = rnd.uniform(0, 6.28)
+            yy = (y0f + t * 150 * z) % 1500
+            xx = (x0f + 28 * math.sin(t * 1.3 + ph) + t * 22 * z) % W
+            r = 1.2 + 2.6 * z
+            sd.ellipse([xx - r, yy - r, xx + r, yy + r], fill=(236, 240, 250, int(50 + 110 * z)))
     img.alpha_composite(dash)
     items = spec["items"]
     t0, step = spec["first"], spec["step"]
@@ -1925,6 +1939,237 @@ def sign_cues(spec):
     return cues, end_t + 0.4
 
 
+# ---------------------------------------------------------------- LETTER (topical: notebook-page letter, 2026-12-03)
+# A kitchen table at night (walnut planks, lamp pool). A torn-out spiral notebook page with blue rules,
+# red margin and punched holes. Lines write themselves on in ballpoint-blue handwriting (left-to-right
+# wipe, tiny per-line tilt). An item can be crossed out and corrected; a red P.S. lands last, then a
+# caption panel. A small original ink doodle (stick + puck) sits in the margin.
+PEN = (34, 56, 138)
+LT = (90, 70, 940, 1500)           # page rect
+LT_LH = 76                          # rule spacing
+LT_FIRST = LT[1] + 250              # first rule (salutation sits on it)
+
+
+def table_bg(seed):
+    img = Image.new("RGB", (W, H), (60, 38, 24))
+    d = ImageDraw.Draw(img, "RGBA")
+    rnd = random.Random(seed)
+    pw = 210
+    for k in range(W // pw + 2):
+        x = k * pw - 40
+        tone = rnd.randint(-10, 10)
+        d.rectangle([x, 0, x + pw - 4, H], fill=(74 + tone, 46 + tone, 28 + tone // 2))
+        for _ in range(26):  # grain
+            gx = x + rnd.uniform(6, pw - 10)
+            amp = rnd.uniform(3, 12)
+            pts = [(gx + amp * math.sin(yy / rnd.uniform(90, 200) + rnd.uniform(0, 6)), yy) for yy in range(0, H + 40, 40)]
+            d.line(pts, fill=(30, 18, 10, rnd.randint(18, 46)), width=rnd.randint(1, 3))
+        d.line([(x + pw - 4, 0), (x + pw - 4, H)], fill=(20, 12, 8, 200), width=4)
+    img = noise_overlay(img, 6, seed)
+    # warm lamp pool from upper left
+    vg = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(vg).ellipse([-500, -400, W + 200, H - 200], fill=255)
+    vg = vg.filter(ImageFilter.GaussianBlur(220))
+    dark = Image.new("RGB", (W, H), (14, 9, 6))
+    img = Image.composite(img, dark, vg)
+    warm = Image.new("RGB", (W, H), (255, 190, 120))
+    return Image.blend(img, warm, 0.06)
+
+
+def draw_doodle(size=220, ink=PEN):
+    """Original ballpoint margin doodle: a hockey stick, a puck with speed lines, a lopsided star."""
+    s = size * 3
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = ink + (225,)
+    w = 9
+    d.line([(s * 0.30, s * 0.08), (s * 0.52, s * 0.74)], fill=c, width=w)          # shaft
+    d.line([(s * 0.40, s * 0.08), (s * 0.60, s * 0.70)], fill=c, width=w)
+    d.line([(s * 0.30, s * 0.08), (s * 0.40, s * 0.08)], fill=c, width=w)
+    d.line([(s * 0.52, s * 0.74), (s * 0.84, s * 0.80)], fill=c, width=w)          # blade
+    d.line([(s * 0.60, s * 0.70), (s * 0.86, s * 0.73)], fill=c, width=w)
+    d.arc([s * 0.80, s * 0.71, s * 0.92, s * 0.82], 270, 90, fill=c, width=w)
+    for k in range(3):                                                               # tape wraps
+        y = s * (0.56 + k * 0.04)
+        d.line([(s * 0.47, y), (s * 0.56, y - s * 0.01)], fill=c, width=6)
+    d.ellipse([s * 0.10, s * 0.80, s * 0.30, s * 0.90], outline=c, width=w)       # puck
+    d.ellipse([s * 0.10, s * 0.84, s * 0.30, s * 0.94], outline=c, width=w)
+    for k in range(3):
+        y = s * (0.82 + k * 0.035)
+        d.line([(s * 0.34 + k * 8, y), (s * 0.44, y)], fill=c, width=5)
+    cx, cy, r = s * 0.78, s * 0.22, s * 0.10                                         # star
+    pts = []
+    for k in range(11):
+        a = -math.pi / 2 + k * 4 * math.pi / 5
+        pts.append((cx + r * math.cos(a) * (1 + 0.06 * (k % 2)), cy + r * math.sin(a)))
+    d.line(pts, fill=c, width=7, joint="curve")
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def page_layer(seed):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x0, y0, x1, y1 = LT
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x0 + 14, y0 + 20, x1 + 14, y1 + 22], fill=(0, 0, 0, 150))
+    lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    page = noise_overlay(vgrad(x1 - x0, y1 - y0, (250, 249, 243), (240, 238, 228)), 3, seed).convert("RGBA")
+    d = ImageDraw.Draw(page)
+    pw, ph = page.size
+    for y in range(LT_FIRST - y0, ph - 30, LT_LH):
+        d.line([(0, y), (pw, y)], fill=(150, 186, 226, 255), width=2)
+    d.line([(120, 0), (120, ph)], fill=(226, 120, 130, 255), width=3)
+    # torn spiral edge along the top: small ragged bites
+    rnd = random.Random(seed)
+    for x in range(0, pw, 34):
+        d.ellipse([x + 6, -14, x + 26, 10 + rnd.randint(0, 4)], fill=(0, 0, 0, 0))
+    m = Image.new("L", page.size, 255)
+    md = ImageDraw.Draw(m)
+    for x in range(0, pw, 34):
+        md.ellipse([x + 6, -14, x + 26, 10 + rnd.randint(0, 4)], fill=0)
+    for yy in (ph * 0.18, ph * 0.5, ph * 0.82):            # punched holes
+        md.ellipse([34, yy - 18, 70, yy + 18], fill=0)
+    page.putalpha(m)
+    lay.alpha_composite(page, (x0, y0))
+    return lay
+
+
+def _letter_lines(spec):
+    """Every handwritten line in order: (kind, text, item_index). kinds: hello, item, cont, struck, ps, sign."""
+    x0, y0, x1, y1 = LT
+    maxw = x1 - x0 - 190
+    hf = font(MARKER, spec.get("hand_size", 44))
+    out = [("hello", spec.get("hello", "Dear Santa,"), -1)]
+    for i, it in enumerate(spec["items"]):
+        pre = f"{i + 1}. "
+        if it.get("struck"):
+            out.append(("struck", pre + it["struck"], i))
+            for k, ln in enumerate(balanced(hf, it["text"], maxw - 60)):
+                out.append(("cont", ln, i))
+        else:
+            for k, ln in enumerate(balanced(hf, pre + it["text"], maxw)):
+                out.append(("item" if k == 0 else "cont", ln, i))
+    out.append(("gap", "", -1))
+    for ln in balanced(hf, spec["ps"], maxw):
+        out.append(("ps", ln, -1))
+    return out
+
+
+def hand_img(s, color, size, seed):
+    f = font(MARKER, size)
+    w = int(f.getlength(s)) + 30
+    im = Image.new("RGBA", (w, int(size * 1.7)), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((10, 4), s, font=f, fill=color + (240,))
+    return im.rotate(random.Random(seed).uniform(-0.9, 0.5), expand=True, resample=Image.BICUBIC)
+
+
+def letter_setup(spec):
+    seed = spec.get("seed", 1)
+    size = spec.get("hand_size", 44)
+    lines = _letter_lines(spec)
+    imgs = []
+    for k, (kind, s, i) in enumerate(lines):
+        col = SHARPIE if kind == "ps" else PEN
+        imgs.append(hand_img(s, col, size + (6 if kind == "hello" else 0), seed + k) if s else None)
+    # timeline: hello at first-0.9; each item at first + i*step; its lines chain inside the step
+    t0, step = spec["first"], spec["step"]
+    times = []
+    for kind, s, i in lines:
+        times.append(None)
+    for k, (kind, s, i) in enumerate(lines):
+        if kind == "hello":
+            times[k] = max(COVER_SECS + 0.1, t0 - 1.0)
+        elif i >= 0:
+            base = t0 + i * step
+            prev = [j for j in range(k) if lines[j][2] == i]
+            if not prev:
+                times[k] = base
+            else:
+                j = prev[-1]
+                extra = 0.9 if lines[j][0] == "struck" else 0.0   # wait for the strike-through
+                times[k] = times[j] + 0.75 + extra
+    ps_t = t0 + len(spec["items"]) * step
+    pk = 0
+    for k, (kind, s, i) in enumerate(lines):
+        if kind == "ps":
+            times[k] = ps_t + pk * 0.8; pk += 1
+    return {"lines": lines, "imgs": imgs, "times": times, "ps_t": ps_t,
+            "doodle": draw_doodle(150), "end_t": ps_t + 0.8 * pk + 0.6}
+
+
+def render_letter(spec, t, bg, lay, st):
+    img = bg.copy().convert("RGBA")
+    img.alpha_composite(lay)
+    x0, y0, x1, y1 = LT
+    d = ImageDraw.Draw(img)
+    a = ease((t - COVER_SECS) / 0.5)
+    draw_text_alpha(img, ((x0 + x1) // 2, y0 + 44), spec["kicker"], font(INTER_B, 32), RED, a, anchor="ma")
+    draw_text_alpha(img, ((x0 + x1) // 2, y0 + 86), spec["page_title"], font(ANTON, 64), INK, a, anchor="ma")
+    row = 0
+    for k, (kind, s, i) in enumerate(st["lines"]):
+        y = LT_FIRST + row * LT_LH
+        row += 1
+        if kind == "gap" or st["times"][k] is None:
+            continue
+        tk = st["times"][k]
+        if t < tk:
+            continue
+        im = st["imgs"][k]
+        p = min(1, (t - tk) / 0.6)
+        xo = x0 + 150 + (60 if kind == "cont" and i >= 0 else 0)
+        if kind == "hello":
+            xo = x0 + 140
+        cw = int(im.size[0] * p)
+        if cw > 0:
+            img.alpha_composite(im.crop((0, 0, cw, im.size[1])), (xo, y - im.size[1] + 22))
+        if kind == "struck" and t >= tk + 0.7:
+            q = min(1, (t - tk - 0.7) / 0.35)
+            hf = font(MARKER, spec.get("hand_size", 44))
+            pre = s.split(" ", 1)[0] + " "
+            sx = xo + 10 + hf.getlength(pre)
+            ex = xo + 10 + hf.getlength(s)
+            yy = y - 24
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            od = ImageDraw.Draw(ov)
+            mid = sx + (ex - sx) * q
+            od.line([(sx - 6, yy + 3), (mid, yy - 2)], fill=PEN + (225,), width=5)
+            if q >= 1:
+                od.line([(sx - 4, yy + 12), (ex + 6, yy + 6)], fill=PEN + (200,), width=4)
+            img.alpha_composite(ov)
+    # doodle fades in with the P.S.
+    if t >= st["ps_t"]:
+        da = ease((t - st["ps_t"]) / 0.6)
+        dd = st["doodle"].copy()
+        dd.putalpha(Image.fromarray((np.asarray(dd.getchannel("A")) * da).astype(np.uint8)))
+        img.alpha_composite(dd, (x1 - 175, LT_FIRST - 150))
+    end_t = st["end_t"]
+    if t >= end_t:
+        a = ease((t - end_t) / 0.6)
+        f = font(INTER_B, 48)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1560
+        bot = top + 40 + len(el) * 62 + 90
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(14, 10, 8, int(236 * a)))
+        img.alpha_composite(ov)
+        y = top + 34
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a, dy=int(14 * (1 - a)), anchor="ma")
+            y += 62
+        a2 = ease((t - end_t - 1.2) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 14), spec["follow"], font(INTER_B, 38), RED, a2, anchor="ma")
+    return img
+
+
+def letter_cues(spec, st):
+    t0, step = spec["first"], spec["step"]
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, it in enumerate(spec["items"]):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, it["cap"]))
+    cues.append((st["ps_t"], st["end_t"], spec["ps"]))
+    cues.append((st["end_t"], spec["duration"] - 0.1, spec["end"]))
+    return cues, st["end_t"]
+
+
 def build(spec, outdir):
     name = spec["name"]
     kind = spec["layout"]
@@ -2003,6 +2248,13 @@ def build(spec, outdir):
         frame = render_sign(spec, spec["first"] + 3 * spec["step"] + 1.2, bg, lay, geom, notes).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(226, 232, 240), panel=(10, 14, 22, 218))
+    elif kind == "letter":
+        bg = table_bg(seed); lay = page_layer(seed); st = letter_setup(spec)
+        render = lambda t: render_letter(spec, t, bg, lay, st)
+        cues, end_t = letter_cues(spec, st)
+        frame = render_letter(spec, st["ps_t"] - 0.2, bg, lay, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(236, 222, 204), panel=(16, 10, 8, 218))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

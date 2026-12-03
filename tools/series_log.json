@@ -166,5 +166,26 @@
   "reel": "reel-c-rink-sign-annotated",
   "headline": "The Rink Sign, Annotated.",
   "time_et": "19:43"
+ },
+ {
+  "date": "2026-12-03",
+  "series": "The Season Ledger",
+  "reel": "reel-a-season-ledger-ep6-normal-week",
+  "headline": "A normal week. $321.85.",
+  "time_et": "12:23"
+ },
+ {
+  "date": "2026-12-03",
+  "series": "4 AM Club",
+  "reel": "reel-b-4am-club-carpool-thursday",
+  "headline": "Carpool Thursday. 4:39 AM.",
+  "time_et": "16:39"
+ },
+ {
+  "date": "2026-12-03",
+  "series": "Topical one-off (Letter to Santa)",
+  "reel": "reel-c-dear-santa-hockey-dad",
+  "headline": "Dear Santa, from a hockey dad.",
+  "time_et": "19:26"
  }
 ]

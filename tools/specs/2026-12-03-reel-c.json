@@ -1,0 +1,50 @@
+{
+ "name": "reel-c-dear-santa-hockey-dad",
+ "layout": "letter",
+ "seed": 293,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "LETTER TO THE NORTH POLE",
+ "page_title": "MY LIST.",
+ "head": [
+  "DEAR SANTA,",
+  "FROM A HOCKEY DAD."
+ ],
+ "cover_sub": "Five things. One got crossed out.",
+ "hello": "Dear Santa,",
+ "items": [
+  {
+   "text": "A rink less than 40 minutes from the house.",
+   "cap": "1. A rink less than 40 minutes from the house."
+  },
+  {
+   "struck": "A new truck.",
+   "text": "New wiper blades. The cheap ones.",
+   "cap": "2. A new truck. Crossed out. New wiper blades. The cheap ones."
+  },
+  {
+   "text": "One (1) heater in the stands that works.",
+   "cap": "3. One heater in the stands that works."
+  },
+  {
+   "text": "A game that starts after 9 AM. Just one.",
+   "cap": "4. A game that starts after 9 AM. Just one."
+  },
+  {
+   "text": "A hotel block cheaper than the website.",
+   "cap": "5. A hotel block cheaper than the website."
+  }
+ ],
+ "ps": "P.S. He wants new skates. Skip my list.",
+ "end": "Mailed it. Then priced out the skates. Santa's going to need a second job.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 76,
+  "seed": 293,
+  "prog": "f_am_bb_c",
+  "lead": "keys",
+  "arp_density": 0.8
+ },
+ "hand_size": 46
+}

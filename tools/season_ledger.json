@@ -1,5 +1,5 @@
 {
- "season_to_date": 7277.62,
+ "season_to_date": 7599.47,
  "how_set": "Started 2026-11-25 at $6,214.37 as a believable Aug-Nov travel hockey season-to-date (club dues installments, ~4 tournaments with hotels/gas, extra ice and skills sessions, gear). Each Season Ledger episode adds its receipt total exactly.",
  "episodes": [
   {
@@ -36,6 +36,13 @@
    "total": 115.5,
    "prev": 7162.12,
    "new": 7277.62
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Ep. 6: A Normal Week",
+   "total": 321.85,
+   "prev": 7277.62,
+   "new": 7599.47
   }
  ]
 }

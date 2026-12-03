@@ -1,0 +1,66 @@
+{
+ "name": "reel-b-4am-club-carpool-thursday",
+ "layout": "dashboard",
+ "seed": 283,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.4,
+ "snow": true,
+ "kicker": "4 AM CLUB",
+ "title_small": "THURSDAY. CARPOOL WEEK.",
+ "head": [
+  "CARPOOL THURSDAY.",
+  "4:39 AM."
+ ],
+ "cover_sub": "My turn to drive. Three kids. Supposedly.",
+ "start_clock": "4:39",
+ "end_clock": "6:52",
+ "temp": "19°F",
+ "items": [
+  {
+   "time": "4:39",
+   "label": "Alarm.",
+   "sub": "Carpool week. My turn to drive.",
+   "cap": "Alarm. Carpool week. My turn to drive."
+  },
+  {
+   "time": "4:48",
+   "label": "Trunk Tetris.",
+   "sub": "Making room for two more bags.",
+   "cap": "Trunk Tetris. Making room for two more bags."
+  },
+  {
+   "time": "5:02",
+   "label": "First pickup.",
+   "sub": "Kid's asleep standing up in the driveway.",
+   "cap": "First pickup. Kid's asleep standing up in the driveway."
+  },
+  {
+   "time": "5:08",
+   "label": "Second pickup.",
+   "sub": "Porch light's off. House is dark.",
+   "cap": "Second pickup. Porch light's off. House is dark."
+  },
+  {
+   "time": "5:11",
+   "label": "Text comes in.",
+   "sub": "\"Oh, he's sick. Forgot to tell you.\"",
+   "cap": "Text comes in. Oh, he's sick. Forgot to tell you."
+  },
+  {
+   "time": "5:34",
+   "label": "Rink lot. Snowing.",
+   "sub": "Two kids. Plenty of trunk space now.",
+   "cap": "Rink lot. Snowing. Two kids. Plenty of trunk space now."
+  }
+ ],
+ "end": "6:52. Home. The Tetris was for nothing. My turn again Tuesday.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 72,
+  "seed": 283,
+  "prog": "em_am_d_g",
+  "drums": false,
+  "arp_density": 0.55
+ }
+}
