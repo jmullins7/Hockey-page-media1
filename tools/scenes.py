@@ -26,6 +26,9 @@ Each series gets its own look instead of the shared navy page:
   letter    -> topical: torn-out spiral notebook page on a lamp-lit walnut kitchen table; lines write on in
                ballpoint-blue handwriting, one item crossed out and corrected, red P.S., original margin
                doodle (stick + puck + star) (2026-12-03). dashboard gains optional "snow" flurries.
+  chalkboard-> topical: the rink snack-bar menu chalkboard in a wood frame on painted paneling; chalk-textured
+               handwriting writes on item by item, chalk cup doodle, taped CASH ONLY sign, chalk box payoff (2026-12-04).
+               fieldguide icon "phone" (phone clamped to the glass, recording) and split "meter" option added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -405,6 +408,25 @@ def render_split(spec, t, bg):
     t0, step = spec["first"], spec["step"]
     pts = spec["points"]  # list of [side, text]
     ys = [690, 690]
+    if spec.get("meter"):  # tug-of-war meter (2026-12-04): needle swings toward each side as its point lands
+        ys = [730, 730]
+        pos = 0.0
+        for i, (side, _) in enumerate(pts):
+            ti = t0 + i * step
+            if t >= ti:
+                k = ease((t - ti) / 0.6)
+                target = -0.55 if side == 0 else 0.55
+                pos = pos + (target - pos) * k if i < len(pts) else pos
+        if t >= t0 + len(pts) * step:
+            pos = pos * (1 - ease((t - t0 - len(pts) * step) / 0.8))
+        mx0, mx1, my = 120, W - 120, 664
+        md = ImageDraw.Draw(img)
+        md.rounded_rectangle([mx0, my - 7, mx1, my + 7], 7, fill=(18, 18, 24))
+        md.rounded_rectangle([mx0, my - 7, W // 2, my + 7], 7, fill=(160, 40, 50))
+        md.rounded_rectangle([W // 2, my - 7, mx1, my + 7], 7, fill=(50, 90, 170))
+        md.line([(W // 2, my - 16), (W // 2, my + 16)], fill=(235, 235, 240), width=3)
+        nx = int(W // 2 + pos * (mx1 - mx0) / 2)
+        md.ellipse([nx - 20, my - 20, nx + 20, my + 20], fill=(250, 250, 252), outline=(20, 20, 24), width=4)
     end_t = t0 + len(pts) * step
     for i, (side, txt) in enumerate(pts):
         ti = t0 + i * step
@@ -2170,6 +2192,242 @@ def letter_cues(spec, st):
     return cues, st["end_t"]
 
 
+
+# ---------------------------------------------------------------- CHALKBOARD (added 2026-12-04)
+# The rink snack-bar menu board: chalkboard in a wood frame on a concession-wall of painted paneling,
+# chalk-textured handwriting writes on left-to-right item by item (name + price + dry sub-line),
+# chalk doodle of a steaming cup, taped "CASH ONLY" paper sign, chalk box around the payoff item,
+# caption panel at the end.
+BOARD = (70, 190, W - 70, 1540)
+CHALK = (236, 236, 228)
+CHALK_Y = (246, 222, 120)
+CHALK_B = (168, 206, 232)
+
+
+def chalk_wall_bg(seed):
+    rnd = random.Random(seed)
+    img = vgrad(W, H, (196, 72, 58), (128, 40, 34))  # painted concession paneling
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 90):
+        d.line([(x, 0), (x, H)], fill=(110, 34, 28), width=4)
+        d.line([(x + 4, 0), (x + 4, H)], fill=(214, 96, 80), width=1)
+    img = noise_overlay(img, 6, seed)
+    # wood frame
+    x0, y0, x1, y1 = BOARD
+    fr = 26
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0 - fr, y0 - fr, x1 + fr, y1 + fr], fill=(118, 80, 46))
+    for k in range(0, 2 * fr + (x1 - x0), 7):
+        c = 100 + rnd.randint(-12, 12)
+        d.line([(x0 - fr + k, y0 - fr), (x0 - fr + k + rnd.randint(-3, 3), y0 - fr + 6)], fill=(c, 66, 36))
+    d.rectangle([x0 - fr, y0 - fr, x1 + fr, y1 + fr], outline=(70, 46, 26), width=4)
+    # slate
+    arr = np.zeros((y1 - y0, x1 - x0, 3), np.float32)
+    arr[:] = (36, 48, 44)
+    nz = np.random.default_rng(seed).normal(0, 1, (y1 - y0, x1 - x0))
+    arr += nz[..., None] * 3
+    slate = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    # old eraser smears
+    sm = Image.new("L", slate.size, 0)
+    sd = ImageDraw.Draw(sm)
+    for _ in range(9):
+        cx, cy = rnd.randint(0, x1 - x0), rnd.randint(0, y1 - y0)
+        w, h = rnd.randint(260, 620), rnd.randint(50, 120)
+        sd.ellipse([cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2], fill=rnd.randint(14, 30))
+    sm = sm.filter(ImageFilter.GaussianBlur(30))
+    slate = Image.composite(Image.new("RGB", slate.size, (150, 160, 152)), slate, sm)
+    img.paste(slate, (x0, y0))
+    # chalk tray
+    d.rectangle([x0 - fr - 6, y1 + fr - 4, x1 + fr + 6, y1 + fr + 22], fill=(92, 60, 32))
+    d.rounded_rectangle([x1 - 200, y1 + fr - 14, x1 - 130, y1 + fr - 2], 5, fill=(238, 238, 230))
+    d.rounded_rectangle([x1 - 110, y1 + fr - 22, x1 - 10, y1 + fr - 2], 6, fill=(60, 60, 64))
+    return img
+
+
+def chalk_text(s, fnt, color, seed, alpha=1.0):
+    """Text rendered with a grainy chalk texture. Returns an RGBA image tight to the text."""
+    l, t, r, b = fnt.getbbox(s)
+    w, h = r - l + 8, b - t + 8
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).text((4 - l, 4 - t), s, font=fnt, fill=255)
+    g = np.random.default_rng(seed).uniform(0.45, 1.0, (h, w))
+    g[np.random.default_rng(seed + 1).random((h, w)) < 0.08] = 0.15
+    a = (np.asarray(m, np.float32) * g * alpha).astype(np.uint8)
+    im = Image.new("RGBA", (w, h), color + (0,))
+    im.putalpha(Image.fromarray(a))
+    return im, -l + 4, -t + 4
+
+
+def chalk_line_img(size, pts, width, seed, color=CHALK):
+    im = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(im).line(pts, fill=color + (255,), width=width, joint="curve")
+    a = np.asarray(im.getchannel("A"), np.float32) * np.random.default_rng(seed).uniform(0.4, 1.0, (size[1], size[0]))
+    im.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return im
+
+
+def draw_chalk_cup(seed):
+    S = 200
+    pts_cup = [(50, 80), (62, 170), (138, 170), (150, 80), (50, 80)]
+    im = chalk_line_img((S, S), pts_cup, 7, seed)
+    hd = chalk_line_img((S, S), [(150, 100), (176, 108), (174, 138), (144, 148)], 6, seed + 1)
+    im.alpha_composite(hd)
+    for j, ox in enumerate([80, 112]):
+        st = chalk_line_img((S, S), [(ox + 8 * math.sin(k * 1.1 + j), 70 - k * 9) for k in range(7)], 5, seed + 2 + j)
+        im.alpha_composite(st)
+    return im
+
+
+def chalk_setup(spec):
+    seed = spec.get("seed", 3)
+    x0, y0, x1, y1 = BOARD
+    st = {"rows": []}
+    st["title"] = chalk_text(spec["board_title"], font(ANTON, 118), CHALK, seed)
+    st["subtitle"] = chalk_text(spec["board_sub"], font(MARKER, 44), CHALK_Y, seed + 3)
+    items = spec["items"]
+    top, bottom = y0 + 330, y1 - 180
+    rh = (bottom - top) // len(items)
+    for i, it in enumerate(items):
+        nm = chalk_text(it["name"], font(MARKER, 52), CHALK, seed + 10 + i)
+        pr = chalk_text(it["price"], font(MARKER, 54), CHALK_Y, seed + 30 + i)
+        sb = chalk_text(it["sub"], font(MARKER, 34), CHALK_B, seed + 50 + i)
+        st["rows"].append((top + i * rh, nm, pr, sb))
+    st["rh"] = rh
+    st["cup"] = draw_chalk_cup(seed)
+    # taped paper sign
+    f = font(MARKER, 46)
+    sg = Image.new("RGBA", (300, 150), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sg)
+    sd.rectangle([10, 14, 290, 140], fill=(248, 246, 236, 255))
+    sd.text((150, 78), spec.get("paper_sign", "CASH ONLY"), font=f, fill=SHARPIE, anchor="mm")
+    sd.rectangle([110, 0, 190, 30], fill=(226, 220, 180, 200))
+    st["sign"] = sg.rotate(-6, expand=True, resample=Image.BICUBIC)
+    return st
+
+
+def _wipe(im, p):
+    if p >= 1:
+        return im
+    w = max(1, int(im.width * p))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im.crop((0, 0, w, im.height)), (0, 0))
+    return out
+
+
+def render_chalk(spec, t, bg, st):
+    img = bg.copy().convert("RGBA")
+    x0, y0, x1, y1 = BOARD
+    a = ease((t - COVER_SECS) / 0.5)
+    ti, ox, oy = st["title"]
+    img.alpha_composite(_wipe(ti, a), (W // 2 - ti.width // 2, y0 + 40))
+    sb, _, _ = st["subtitle"]
+    img.alpha_composite(_wipe(sb, ease((t - COVER_SECS - 0.3) / 0.6)), (W // 2 - sb.width // 2, y0 + 200))
+    # dotted divider
+    p = ease((t - COVER_SECS - 0.4) / 0.6)
+    dv = chalk_line_img((x1 - x0, 20), [(60, 10), (60 + int((x1 - x0 - 120) * p), 10)], 4, 7)
+    img.alpha_composite(dv, (x0, y0 + 290))
+    img.alpha_composite(st["cup"], (x1 - 220, y0 + 30))
+    t0, step = spec["first"], spec["step"]
+    n = len(st["rows"])
+    for i, (y, nm, pr, sbt) in enumerate(st["rows"]):
+        tt = t0 + i * step
+        if t < tt:
+            continue
+        p1 = ease((t - tt) / 0.7)
+        img.alpha_composite(_wipe(nm[0], p1), (x0 + 60, y))
+        p2 = ease((t - tt - 0.5) / 0.4)
+        img.alpha_composite(_wipe(pr[0], p2), (x1 - 60 - pr[0].width, y))
+        p3 = ease((t - tt - 0.6) / 0.7)
+        img.alpha_composite(_wipe(sbt[0], p3), (x0 + 64, y + 76))
+    end_t = t0 + n * step
+    # payoff: chalk box around last item
+    if t >= end_t - 0.4:
+        y = st["rows"][-1][0]
+        p = ease((t - end_t + 0.4) / 0.8)
+        L, T, R, B = x0 + 34, y - 18, x1 - 34, y + 136
+        per = [(L, T), (R, T + 4), (R - 4, B), (L + 4, B - 3), (L, T - 6)]
+        segs = []
+        tot = sum(math.dist(per[k], per[k + 1]) for k in range(4)) * p
+        segs.append(per[0])
+        for k in range(4):
+            dd = math.dist(per[k], per[k + 1])
+            if tot >= dd:
+                segs.append(per[k + 1]); tot -= dd
+            else:
+                f = tot / dd
+                segs.append((per[k][0] + (per[k + 1][0] - per[k][0]) * f, per[k][1] + (per[k + 1][1] - per[k][1]) * f))
+                break
+        if len(segs) > 1:
+            img.alpha_composite(chalk_line_img((W, H), segs, 6, 11, CHALK_Y))
+    # taped sign drops in late
+    if t >= end_t + 0.3:
+        p = ease((t - end_t - 0.3) / 0.35)
+        sg = st["sign"]
+        img.alpha_composite(sg, (x1 - sg.width - 40, y1 - sg.height + 10 - int(40 * (1 - p))))
+    if t >= end_t + 0.9:
+        a = ease((t - end_t - 0.9) / 0.6)
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rectangle([0, 1590, W, H], fill=(14, 10, 8, int(236 * a)))
+        img.alpha_composite(ov)
+        f = font(INTER_SB, 44)
+        yy = 1625
+        for ln in wrap(f, spec["end"], W - 2 * X):
+            draw_text_alpha(img, (W // 2, yy), ln, f, WHITE, a, dy=int(16 * (1 - a)), anchor="ma")
+            yy += 58
+        a2 = ease((t - end_t - 2.1) / 0.6)
+        draw_text_alpha(img, (W // 2, yy + 22), spec["follow"], font(INTER_B, 38), RED, a2, anchor="ma")
+    return img
+
+
+def chalk_cues(spec):
+    t0, step = spec["first"], spec["step"]; its = spec["items"]
+    end_t = t0 + len(its) * step
+    cues = [(0.3, t0 - 0.05, spec["board_title"].title() + ". " + spec["board_sub"])]
+    for i, it in enumerate(its):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, it.get("cap", f"{it['name']}. {it['price']}. {it['sub']}")))
+    cues.append((end_t + 0.9, end_t + 1.2 + 3.0, spec["end"]))
+    return cues, end_t + 3.0
+
+
+def draw_phone_clamp(size=260, body=(26, 28, 34), clamp=(150, 156, 166), red=(214, 40, 48)):
+    """Original illustration: a phone in a clamp mount on the rink glass, recording (red REC dot), tiny rink on screen."""
+    S = size * 3
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # glass edge (pale blue pane + top rail)
+    d.rectangle([S * 0.08, S * 0.70, S * 0.92, S * 0.96], fill=(200, 226, 236, 120))
+    d.rectangle([S * 0.08, S * 0.68, S * 0.92, S * 0.72], fill=(210, 214, 220))
+    # clamp
+    # clamp: short neck + two jaws gripping the rail from both sides
+    d.rectangle([S * 0.47, S * 0.56, S * 0.53, S * 0.66], fill=clamp)
+    d.rectangle([S * 0.40, S * 0.64, S * 0.60, S * 0.67], fill=tuple(c - 40 for c in clamp))
+    d.rectangle([S * 0.40, S * 0.64, S * 0.43, S * 0.78], fill=tuple(c - 40 for c in clamp))
+    d.rectangle([S * 0.57, S * 0.64, S * 0.60, S * 0.78], fill=tuple(c - 40 for c in clamp))
+    d.ellipse([S * 0.585, S * 0.72, S * 0.65, S * 0.76], fill=tuple(c - 60 for c in clamp))
+    # phone (landscape, thin)
+    px0, py0, px1, py1 = S * 0.10, S * 0.28, S * 0.90, S * 0.56
+    d.rounded_rectangle([px0, py0, px1, py1], int(S * 0.05), fill=body)
+    sx0, sy0, sx1, sy1 = px0 + S * 0.05, py0 + S * 0.025, px1 - S * 0.05, py1 - S * 0.025
+    d.ellipse([px0 + S * 0.015, (py0 + py1) / 2 - S * 0.012, px0 + S * 0.039, (py0 + py1) / 2 + S * 0.012], fill=(70, 74, 86))
+    d.rounded_rectangle([sx0, sy0, sx1, sy1], int(S * 0.02), fill=(236, 242, 248))
+    cx = (sx0 + sx1) / 2
+    d.line([(cx, sy0), (cx, sy1)], fill=(214, 60, 66), width=int(S * 0.008))
+    for k in (-0.17, 0.17):
+        d.line([(cx + S * k, sy0), (cx + S * k, sy1)], fill=(70, 110, 200), width=int(S * 0.008))
+    d.ellipse([cx - S * 0.06, (sy0 + sy1) / 2 - S * 0.06, cx + S * 0.06, (sy0 + sy1) / 2 + S * 0.06], outline=(70, 110, 200), width=int(S * 0.006))
+    # little players
+    for (fx, fy, c) in [(0.30, 0.55, (196, 44, 52)), (0.42, 0.42, (28, 44, 78)), (0.62, 0.58, (196, 44, 52))]:
+        xx, yy = sx0 + (sx1 - sx0) * fx, sy0 + (sy1 - sy0) * fy
+        d.ellipse([xx - S * 0.018, yy - S * 0.018, xx + S * 0.018, yy + S * 0.018], fill=c)
+    # REC
+    d.ellipse([sx0 + S * 0.02, sy0 + S * 0.02, sx0 + S * 0.06, sy0 + S * 0.06], fill=red)
+    d.rectangle([sx0 + S * 0.075, sy0 + S * 0.03, sx0 + S * 0.16, sy0 + S * 0.05], fill=red)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+ICONS["phone"] = draw_phone_clamp
+
+
 def build(spec, outdir):
     name = spec["name"]
     kind = spec["layout"]
@@ -2255,6 +2513,13 @@ def build(spec, outdir):
         frame = render_letter(spec, st["ps_t"] - 0.2, bg, lay, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(236, 222, 204), panel=(16, 10, 8, 218))
+    elif kind == "chalkboard":
+        bg = chalk_wall_bg(seed); st = chalk_setup(spec)
+        render = lambda t: render_chalk(spec, t, bg, st)
+        cues, end_t = chalk_cues(spec)
+        frame = render_chalk(spec, spec["first"] + 3 * spec["step"] + 0.9, bg, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 214, 120), scolor=(236, 226, 210), panel=(16, 12, 10, 220))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

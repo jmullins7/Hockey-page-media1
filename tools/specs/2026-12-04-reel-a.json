@@ -1,0 +1,47 @@
+{
+ "name": "reel-a-field-guide-livestream-parent",
+ "layout": "fieldguide",
+ "icon": "phone",
+ "seed": 291,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  \u00b7  NO. 6",
+ "head": [
+  "THE LIVESTREAM",
+  "PARENT"
+ ],
+ "latin": "Streamus perpetuus",
+ "cover_sub": "Grandma's whole season depends on this one.",
+ "entries": [
+  {
+   "label": "HABITAT",
+   "text": "Behind the glass at the red line, next to the clamp."
+  },
+  {
+   "label": "CALL",
+   "text": "\"Can you see it now? Grandma says it froze.\""
+  },
+  {
+   "label": "DIET",
+   "text": "Battery percentage. The rink Wi-Fi password."
+  },
+  {
+   "label": "HOW TO SPOT",
+   "text": "Phone on the glass, power bank on the bleacher."
+  },
+  {
+   "label": "BEHAVIOR",
+   "text": "Films every shift. Misses the goal fixing the angle."
+  }
+ ],
+ "end": "Teased them in October. Grandma's three states away and hasn't missed a game.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 92,
+  "seed": 291,
+  "prog": "d_bm_em_a",
+  "lead": "pluck",
+  "arp_density": 0.75
+ }
+}

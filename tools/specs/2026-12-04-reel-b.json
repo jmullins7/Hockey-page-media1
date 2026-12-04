@@ -1,0 +1,64 @@
+{
+ "name": "reel-b-rink-snack-bar-menu",
+ "layout": "chalkboard",
+ "seed": 293,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.3,
+ "kicker": "RINK SNACK BAR",
+ "head": [
+  "THE SNACK BAR",
+  "MENU. HONESTLY."
+ ],
+ "cover_sub": "Friday doubleheader. One working cheese pump.",
+ "board_title": "SNACK BAR",
+ "board_sub": "FRIDAY NIGHT MENU",
+ "paper_sign": "CASH ONLY",
+ "items": [
+  {
+   "name": "Coffee",
+   "price": "$2.50",
+   "sub": "Brewed at 5 AM. Still going.",
+   "cap": "Coffee. $2.50. Brewed at 5 AM. Still going."
+  },
+  {
+   "name": "Soft pretzel",
+   "price": "$4.00",
+   "sub": "On the warmer since warmups.",
+   "cap": "Soft pretzel. $4.00. On the warmer since warmups."
+  },
+  {
+   "name": "Nachos",
+   "price": "$6.00",
+   "sub": "The cheese pump makes a noise.",
+   "cap": "Nachos. $6.00. The cheese pump makes a noise. That's it."
+  },
+  {
+   "name": "Hot cocoa",
+   "price": "$2.00",
+   "sub": "Mostly hot. Some cocoa.",
+   "cap": "Hot cocoa. $2.00. Mostly hot. Some cocoa."
+  },
+  {
+   "name": "Popcorn",
+   "price": "$3.00",
+   "sub": "Popped Tuesday. Bag says fresh.",
+   "cap": "Popcorn. $3.00. Popped Tuesday. Bag says fresh."
+  },
+  {
+   "name": "Card reader",
+   "price": "DOWN",
+   "sub": "Has been since 2019.",
+   "cap": "Card reader. Down. Has been since 2019."
+  }
+ ],
+ "end": "Twenty bucks cash in the glovebox. Every rink parent learns it eventually.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 96,
+  "seed": 293,
+  "prog": "fm_db_ab_eb",
+  "lead": "keys",
+  "arp_density": 0.8
+ }
+}

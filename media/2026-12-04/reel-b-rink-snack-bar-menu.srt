@@ -1,0 +1,36 @@
+1
+00:00:00,300 --> 00:00:01,450
+Snack Bar. FRIDAY NIGHT MENU
+
+2
+00:00:01,500 --> 00:00:03,800
+Coffee. $2.50. Brewed at 5 AM. Still going.
+
+3
+00:00:03,800 --> 00:00:06,100
+Soft pretzel. $4.00. On the warmer since warmups.
+
+4
+00:00:06,100 --> 00:00:08,400
+Nachos. $6.00. The cheese pump makes a noise. That's it.
+
+5
+00:00:08,400 --> 00:00:10,700
+Hot cocoa. $2.00. Mostly hot. Some cocoa.
+
+6
+00:00:10,700 --> 00:00:13,000
+Popcorn. $3.00. Popped Tuesday. Bag says fresh.
+
+7
+00:00:13,000 --> 00:00:15,300
+Card reader. Down. Has been since 2019.
+
+8
+00:00:16,200 --> 00:00:19,500
+Twenty bucks cash in the glovebox. Every rink parent learns it eventually.
+
+9
+00:00:19,500 --> 00:00:21,000
+Follow for more from the rink.
+

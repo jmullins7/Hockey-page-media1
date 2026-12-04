@@ -1,0 +1,59 @@
+{
+ "name": "reel-c-debate-night-the-ride-home",
+ "layout": "split",
+ "meter": true,
+ "seed": 297,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.3,
+ "kicker": "DEBATE NIGHT",
+ "question": [
+  "THE RIDE HOME.",
+  "AFTER A BAD GAME."
+ ],
+ "head": [
+  "THE RIDE HOME.",
+  "TALK OR NOT?"
+ ],
+ "cover_sub": "Rough loss. Forty minutes in the car. Pick a side.",
+ "sides": [
+  "TALK IT OUT",
+  "SAY NOTHING"
+ ],
+ "points": [
+  [
+   0,
+   "Say nothing and it looks like I didn't notice."
+  ],
+  [
+   1,
+   "He knows how it went. He was there."
+  ],
+  [
+   0,
+   "Wait till tomorrow and the details are gone."
+  ],
+  [
+   1,
+   "Coach already said it. He doesn't need two coaches."
+  ],
+  [
+   0,
+   "Sometimes he wants to talk and won't go first."
+  ],
+  [
+   1,
+   "Radio on. Let him bring it up."
+  ]
+ ],
+ "end": "Our rule now: he talks first. Usually it's about where we're getting food.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 80,
+  "seed": 297,
+  "prog": "am_em_f_g",
+  "drums": false,
+  "arp_density": 0.6,
+  "lead": "keys"
+ }
+}
