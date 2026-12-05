@@ -1,0 +1,57 @@
+{
+ "name": "reel-c-team-party-gift-exchange",
+ "layout": "gifttags",
+ "seed": 297,
+ "duration": 21,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "TEAM HOLIDAY PARTY",
+ "head": [
+  "THE GIFT EXCHANGE.",
+  "$20 LIMIT."
+ ],
+ "cover_sub": "Twelve kids. One aisle at the store.",
+ "stamp": "OVER $20",
+ "stamp_tag": 4,
+ "items": [
+  {
+   "label": "Black tape, 6 rolls",
+   "sub": "Opened first. Polite applause.",
+   "tag": "TO: WHOEVER   \u00b7   GIFT #1",
+   "cap": "Black tape, 6 rolls. Opened first. Polite applause."
+  },
+  {
+   "label": "Black tape, 6 rolls",
+   "sub": "Different kid. Same aisle. Same rolls.",
+   "tag": "TO: WHOEVER   \u00b7   GIFT #2",
+   "cap": "Black tape, 6 rolls. Different kid. Same aisle. Same rolls."
+  },
+  {
+   "label": "A puck with googly eyes",
+   "sub": "Homemade. Best gift in the room.",
+   "tag": "TO: WHOEVER   \u00b7   GIFT #3",
+   "cap": "A puck with googly eyes. Homemade. Best gift in the room."
+  },
+  {
+   "label": "White sock tape",
+   "sub": "Technically not black tape.",
+   "tag": "TO: WHOEVER   \u00b7   GIFT #4",
+   "cap": "White sock tape. Technically not black tape."
+  },
+  {
+   "label": "A $40 stick bag",
+   "sub": "Someone skipped the email.",
+   "tag": "TO: WHOEVER   \u00b7   GIFT #5",
+   "cap": "A $40 stick bag. Someone skipped the email."
+  }
+ ],
+ "end": "Twelve kids. Nine went home with tape. Nobody complained.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 96,
+  "seed": 297,
+  "prog": "g_c_d_em",
+  "arp_density": 0.9,
+  "lead": "pluck"
+ }
+}

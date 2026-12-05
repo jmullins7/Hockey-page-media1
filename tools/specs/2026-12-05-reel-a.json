@@ -1,0 +1,79 @@
+{
+ "name": "reel-a-season-ledger-ep7-one-saturday",
+ "layout": "receipt",
+ "seed": 291,
+ "duration": 23,
+ "first": 1.5,
+ "step": 1.4,
+ "hold": 2.8,
+ "kicker": "THE SEASON LEDGER  \u00b7  EP. 7",
+ "head": [
+  "ONE SATURDAY.",
+  "$147.28."
+ ],
+ "cover_sub": "Two games. One rink. No hotel.",
+ "episode": "EP. 7  \u00b7  ONE SATURDAY",
+ "sub_label": "TODAY",
+ "items": [
+  {
+   "label": "Gas, 142 mi round trip",
+   "price": "$38.62",
+   "amt": 38.62,
+   "cap": "Gas, a hundred forty-two miles round trip. $38.62"
+  },
+  {
+   "label": "Tolls, both ways",
+   "price": "$9.50",
+   "amt": 9.5,
+   "cap": "Tolls, both ways. $9.50"
+  },
+  {
+   "label": "Gate fee, 2 adults",
+   "price": "$16.00",
+   "amt": 16.0,
+   "cap": "Gate fee to watch. Two adults. $16.00"
+  },
+  {
+   "label": "Rink parking",
+   "price": "$10.00",
+   "amt": 10.0,
+   "cap": "Rink parking. At a rink. In the middle of nowhere. $10.00"
+  },
+  {
+   "label": "Gas station breakfast",
+   "price": "$17.37",
+   "amt": 17.37,
+   "cap": "Gas station breakfast for three. $17.37"
+  },
+  {
+   "label": "Team lunch, between gms",
+   "price": "$41.80",
+   "amt": 41.8,
+   "cap": "Team lunch between games. $41.80"
+  },
+  {
+   "label": "Laces (snapped warmups)",
+   "price": "$8.99",
+   "amt": 8.99,
+   "cap": "New laces. Snapped in warmups. $8.99"
+  },
+  {
+   "label": "Cocoa x2 (both cold)",
+   "price": "$5.00",
+   "amt": 5.0,
+   "cap": "Two hot cocoas. Both cold. $5.00"
+  }
+ ],
+ "today_total": 147.28,
+ "prev_std": 7599.47,
+ "new_std": 7746.75,
+ "end": "Ninety minutes of actual hockey. I'd do it again tomorrow. We are, actually.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 88,
+  "seed": 291,
+  "prog": "a_fsm_d_e",
+  "arp_density": 0.75,
+  "lead": "pluck"
+ }
+}

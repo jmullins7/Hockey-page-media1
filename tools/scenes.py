@@ -29,6 +29,9 @@ Each series gets its own look instead of the shared navy page:
   chalkboard-> topical: the rink snack-bar menu chalkboard in a wood frame on painted paneling; chalk-textured
                handwriting writes on item by item, chalk cup doodle, taped CASH ONLY sign, chalk box payoff (2026-12-04).
                fieldguide icon "phone" (phone clamped to the glass, recording) and split "meter" option added the same day.
+  gifttags  -> topical: team holiday-party gift exchange. Original wrapping paper (green, drawn pucks + snowflakes),
+               satin ribbon + drawn bow, kraft gift tags on twine swing in and settle (damped pendulum about the
+               punched hole), marker-written gift names, red stamp payoff on one tag (2026-12-05).
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -2428,6 +2431,207 @@ def draw_phone_clamp(size=260, body=(26, 28, 34), clamp=(150, 156, 166), red=(21
 ICONS["phone"] = draw_phone_clamp
 
 
+# ---------------------------------------------------------------- GIFT TAGS (added 2026-12-05)
+# topical: team holiday-party gift exchange. Original wrapping paper (deep green, tiny drawn pucks +
+# snowflake asterisks), a red satin ribbon + bow, kraft gift tags on twine that swing in and settle
+# (damped pendulum about the punched hole), marker-written gift names, red stamp payoff on one tag.
+KRAFT = (206, 168, 116)
+TWINE = (232, 222, 200)
+TAG_W, TAG_H, TAG_P = 840, 176, 70
+TAG_X, TAG_Y0, TAG_GAP = 150, 486, 204
+RIB_X = W - 150
+
+
+def wrap_bg(seed):
+    img = vgrad(W, H, (24, 78, 54), (12, 44, 32)).convert("RGBA")
+    pat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pat)
+    rnd = random.Random(seed)
+    for gy in range(0, H + 120, 120):
+        for gx in range(-60 if (gy // 120) % 2 else 0, W + 120, 120):
+            x, y = gx + rnd.uniform(-10, 10), gy + rnd.uniform(-10, 10)
+            if (gx // 120 + gy // 120) % 2:
+                d.ellipse([x - 20, y - 8, x + 20, y + 8], fill=(8, 22, 16, 150))      # puck, top
+                d.rectangle([x - 20, y, x + 20, y + 8], fill=(8, 22, 16, 150))
+                d.ellipse([x - 20, y, x + 20, y + 16], fill=(8, 22, 16, 150))        # puck, side
+            else:
+                for k in range(3):
+                    ang = math.pi * k / 3 + 0.3
+                    dx, dy = 15 * math.cos(ang), 15 * math.sin(ang)
+                    d.line([(x - dx, y - dy), (x + dx, y + dy)], fill=(236, 244, 238, 70), width=3)
+    img.alpha_composite(pat)
+    img = noise_overlay(img.convert("RGB"), 5, seed).convert("RGBA")
+    # satin ribbon, vertical, with a soft sheen
+    rib = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rib)
+    rd.rectangle([RIB_X - 42, 0, RIB_X + 42, H], fill=(176, 26, 38, 255))
+    rd.rectangle([RIB_X - 14, 0, RIB_X + 4, H], fill=(222, 70, 80, 200))
+    rd.line([(RIB_X - 42, 0), (RIB_X - 42, H)], fill=(120, 14, 24, 255), width=3)
+    rd.line([(RIB_X + 42, 0), (RIB_X + 42, H)], fill=(120, 14, 24, 255), width=3)
+    img.alpha_composite(rib)
+    return img.convert("RGB")
+
+
+def draw_bow(size=300):
+    S = size * 2
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    red, dark, hi = (192, 32, 44, 255), (120, 14, 24, 255), (232, 90, 98, 220)
+    # tails
+    d.polygon([(c - 20, c), (c - 120, S * 0.95), (c - 70, S * 0.9), (c - 40, S * 0.98), (c + 10, c)], fill=dark)
+    d.polygon([(c + 20, c), (c + 130, S * 0.92), (c + 80, S * 0.9), (c + 60, S * 0.99), (c - 10, c)], fill=red)
+    # loops
+    for sgn in (-1, 1):
+        loop = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(loop)
+        ld.ellipse([c - 130, c - 70, c + 130, c + 70], fill=red, outline=dark, width=8)
+        ld.ellipse([c - 70, c - 30, c + 70, c + 30], fill=dark)
+        ld.arc([c - 110, c - 56, c + 110, c + 56], 200, 300, fill=hi, width=10)
+        loop = loop.rotate(sgn * 28, center=(c, c), resample=Image.BICUBIC)
+        im.alpha_composite(loop, (int(sgn * 120), -40))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([c - 46, c - 76, c + 46, c + 30], 24, fill=red, outline=dark, width=6)
+    d.line([(c - 20, c - 60), (c - 20, c + 14)], fill=hi, width=8)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def gift_tag(it, i, seed, stamp_text=None):
+    """Kraft tag with clipped left corners, punched reinforced hole, marker gift name, Inter sub."""
+    s = 2
+    w, h, p = TAG_W * s, TAG_H * s, TAG_P * s
+    im = Image.new("RGBA", (w + 2 * p, h + 2 * p), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    poly = [(p + 70 * s, p), (p + w, p), (p + w, p + h), (p + 70 * s, p + h), (p, p + h - 64 * s), (p, p + 64 * s)]
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).polygon([(x + 10 * s, y + 14 * s) for x, y in poly], fill=(0, 0, 0, 110))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10 * s)))
+    d = ImageDraw.Draw(im)
+    d.polygon(poly, fill=KRAFT + (255,))
+    # paper fibres
+    rnd = random.Random(seed * 31 + i)
+    for _ in range(260):
+        x = rnd.uniform(p + 10, p + w - 10); y = rnd.uniform(p + 10, p + h - 10)
+        L = rnd.uniform(6, 26) * s
+        col = (170, 132, 84, 90) if rnd.random() < 0.6 else (232, 204, 160, 90)
+        d.line([(x, y), (x + L, y + rnd.uniform(-3, 3))], fill=col, width=2)
+    # inner border (printed)
+    d.line([(p + 84 * s, p + 14 * s), (p + w - 14 * s, p + 14 * s), (p + w - 14 * s, p + h - 14 * s), (p + 84 * s, p + h - 14 * s)],
+           fill=(150, 108, 60, 200), width=2 * s)
+    # hole + reinforcement ring
+    hx, hy = p + 40 * s, p + h // 2
+    d.ellipse([hx - 24 * s, hy - 24 * s, hx + 24 * s, hy + 24 * s], fill=(236, 226, 206, 255))
+    d.ellipse([hx - 12 * s, hy - 12 * s, hx + 12 * s, hy + 12 * s], fill=(0, 0, 0, 0))
+    # text
+    tx = p + 104 * s
+    d.text((tx, p + 26 * s), it.get("tag", f"TO: THE TEAM   ·   GIFT #{i + 1}"), font=font(MONO_M, 24 * s), fill=(110, 76, 40, 255))
+    nf = font(MARKER, 50 * s)
+    name = it["label"]
+    while nf.getlength(name) > (TAG_W - 150) * s and nf.size > 34 * s:
+        nf = font(MARKER, nf.size - 2 * s)
+    d.text((tx, p + 58 * s), name, font=nf, fill=(28, 26, 30, 255))
+    d.text((tx, p + 128 * s), it["sub"], font=font(INTER_M, 32 * s), fill=(84, 58, 32, 255))
+    im = im.resize((im.width // s, im.height // s), Image.LANCZOS)
+    if stamp_text:
+        st = stamp_img(stamp_text)
+        st = st.resize((int(st.width * 0.62), int(st.height * 0.62)), Image.LANCZOS)
+    else:
+        st = None
+    return im, st
+
+
+def gift_setup(spec):
+    seed = spec.get("seed", 1)
+    si = spec.get("stamp_tag", len(spec["items"]) - 1)
+    tags = [gift_tag(it, i, seed, spec.get("stamp") if i == si else None) for i, it in enumerate(spec["items"])]
+    return {"tags": tags, "bow": draw_bow(260), "si": si}
+
+
+def tag_angle(s):
+    if s < 0:
+        return 0
+    return -7 * math.exp(-3.2 * s) * math.cos(8.5 * s)   # negative = right end droops down, never up into the header
+
+
+def render_gifts(spec, t, bg, st):
+    img = bg.copy().convert("RGBA")
+    # header panel
+    a = ease((t - COVER_SECS) / 0.5)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle([54, 120, W - 54, 420], 30, fill=(8, 20, 14, int(226 * a)))
+    img.alpha_composite(ov)
+    draw_text_alpha(img, (X, 154), spec["kicker"], font(INTER_B, 36), (255, 150, 140), a)
+    hs = fit_size(ANTON, spec["head"], W - 2 * X - 40, 104, 70)
+    y = 206
+    for ln in spec["head"]:
+        draw_text_alpha(img, (X, y), ln, font(ANTON, hs), WHITE, a, dy=int(16 * (1 - a)))
+        y += int(hs * 1.04)
+    b = st["bow"]
+    img.alpha_composite(b, (RIB_X - b.width // 2, 330))
+    t0, step = spec["first"], spec["step"]
+    items = spec["items"]
+    n = len(items)
+    end_t = t0 + n * step
+    d = ImageDraw.Draw(img)
+    for i, (tag, stamp) in enumerate(st["tags"]):
+        tt = t0 + i * step
+        if t < tt:
+            continue
+        s = t - tt
+        k = ease(s / 0.45)
+        ty = TAG_Y0 + i * TAG_GAP
+        x = int(TAG_X - (1 - k) * 1000)
+        hx, hy = x + 40, ty + TAG_H // 2
+        # twine from the ribbon edge-left of the screen to the hole
+        sag = 18
+        pts = [(0, hy - 46 + i * 3), (hx * 0.5, hy - 46 + sag), (hx, hy)]
+        d.line(pts, fill=TWINE, width=4, joint="curve")
+        ang = tag_angle(s - 0.3) if s > 0.3 else -7 * (1 - k)
+        im = tag
+        if abs(ang) > 0.05:
+            im = tag.rotate(ang, center=(TAG_P + 40, TAG_P + TAG_H // 2), resample=Image.BICUBIC)
+        img.alpha_composite(im, (x - TAG_P, ty - TAG_P))
+        d = ImageDraw.Draw(img)
+        # twine knot over the hole
+        d.ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=TWINE)
+        if stamp is not None and t >= end_t:
+            q = ease((t - end_t) / 0.3)
+            sc = 1.5 - 0.5 * q
+            s_ = stamp.resize((int(stamp.width * sc), int(stamp.height * sc)), Image.BILINEAR)
+            s_.putalpha(s_.getchannel("A").point(lambda v: int(v * q)))
+            cx, cy = TAG_X + TAG_W - 130, ty + 66
+            img.alpha_composite(s_, (int(cx - s_.width / 2), int(cy - s_.height / 2)))
+            d = ImageDraw.Draw(img)
+    if t >= end_t + 0.5:
+        a2 = ease((t - end_t - 0.5) / 0.6)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([54, 1520, W - 54, 1800], 28, fill=(8, 18, 12, int(236 * a2)))
+        img.alpha_composite(ov)
+        f = font(INTER_B, 46)
+        yy = 1556
+        for ln in wrap(f, spec["end"], W - 2 * X - 20)[:3]:
+            draw_text_alpha(img, (X, yy), ln, f, WHITE, a2, dy=int(14 * (1 - a2)))
+            yy += 60
+        a3 = ease((t - end_t - 1.7) / 0.6)
+        draw_text_alpha(img, (W // 2, 1736), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
+def gift_cues(spec):
+    t0, step = spec["first"], spec["step"]; items = spec["items"]
+    end_t = t0 + n_items(items) * step
+    cues = [(0.3, t0 - 0.05, spec["kicker"].title() + ". " + " ".join(spec["head"]).capitalize())]
+    for i, it in enumerate(items):
+        cues.append((t0 + i * step, t0 + (i + 1) * step, it["cap"]))
+    cues.append((end_t + 0.5, spec["duration"] - 0.1, spec["end"]))
+    return cues, end_t
+
+
+def n_items(items):
+    return len(items)
+
+
+
 def build(spec, outdir):
     name = spec["name"]
     kind = spec["layout"]
@@ -2520,6 +2724,13 @@ def build(spec, outdir):
         frame = render_chalk(spec, spec["first"] + 3 * spec["step"] + 0.9, bg, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 214, 120), scolor=(236, 226, 210), panel=(16, 12, 10, 220))
+    elif kind == "gifttags":
+        bg = wrap_bg(seed); st = gift_setup(spec)
+        render = lambda t: render_gifts(spec, t, bg, st)
+        cues, end_t = gift_cues(spec)
+        frame = render_gifts(spec, spec["first"] + len(spec["items"]) * spec["step"] + 0.4, bg, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(222, 236, 226), panel=(6, 18, 12, 220))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

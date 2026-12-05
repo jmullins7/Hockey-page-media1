@@ -1,0 +1,66 @@
+{
+ "name": "reel-b-4am-club-road-game-saturday",
+ "layout": "dashboard",
+ "seed": 293,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.4,
+ "snow": false,
+ "kicker": "4 AM CLUB",
+ "title_small": "SATURDAY. ROAD GAME.",
+ "head": [
+  "ROAD GAME.",
+  "4:18 AM."
+ ],
+ "cover_sub": "Puck drop 7:45. Two hours away.",
+ "start_clock": "4:18",
+ "end_clock": "7:02",
+ "temp": "22\u00b0F",
+ "items": [
+  {
+   "time": "4:18",
+   "label": "Alarm.",
+   "sub": "Puck drop 7:45. Rink's two hours out.",
+   "cap": "Alarm. Puck drop 7:45. Rink's two hours out."
+  },
+  {
+   "time": "4:26",
+   "label": "Coffee maker.",
+   "sub": "Forgot to set it. Standing there. Waiting.",
+   "cap": "Coffee maker. Forgot to set it. Standing there. Waiting."
+  },
+  {
+   "time": "4:41",
+   "label": "Loading the car.",
+   "sub": "Bag, sticks, bottle. Kid still in bed.",
+   "cap": "Loading the car. Bag, sticks, bottle. Kid still in bed."
+  },
+  {
+   "time": "4:49",
+   "label": "Kid in the car.",
+   "sub": "Pillow, blanket. Asleep by the corner.",
+   "cap": "Kid in the car. Pillow, blanket. Asleep by the corner."
+  },
+  {
+   "time": "5:31",
+   "label": "Gas station.",
+   "sub": "One other car. Other team's dad. A nod.",
+   "cap": "Gas station. One other car. Other team's dad. A nod."
+  },
+  {
+   "time": "6:12",
+   "label": "Highway.",
+   "sub": "Sun's not up. Neither is anyone else.",
+   "cap": "Highway. Sun's not up. Neither is anyone else."
+  }
+ ],
+ "end": "7:02. Rink lot. First car here. Kid wakes up: \"Are we there yet?\"",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 70,
+  "seed": 293,
+  "prog": "cm_ab_eb_bb",
+  "drums": false,
+  "arp_density": 0.5
+ }
+}
