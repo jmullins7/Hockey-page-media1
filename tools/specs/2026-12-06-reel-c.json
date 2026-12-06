@@ -1,0 +1,24 @@
+{
+ "name": "reel-c-debate-night-where-do-you-sit",
+ "layout": "whiteboard",
+ "seed": 307,
+ "duration": 23,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": ["I SIT ALONE AT GAMES.", "AM I THE PROBLEM?"],
+ "head": ["WHERE DO YOU SIT?", "PARENTS OR ALONE?"],
+ "cover_sub": "Three hours a weekend in the bleachers. Pick a side.",
+ "sides": ["WITH THE PARENTS", "ALONE"],
+ "points": [
+  [0, "Three hours a weekend. These are my people now."],
+  [1, "I can't talk and watch at the same time."],
+  [0, "Someone always has hand warmers and the score."],
+  [1, "Nobody hears me groan at a line change."],
+  [0, "Sit alone long enough and people think you're mad."],
+  [1, "I don't need the play-by-play from behind me."]
+ ],
+ "end": "I sit alone by the Zamboni door. By the third period I drift toward the coffee crowd.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 84, "seed": 307, "prog": "dm_bb_f_c", "drums": false, "lead": "keys", "arp_density": 0.6}
+}

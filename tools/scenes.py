@@ -32,6 +32,10 @@ Each series gets its own look instead of the shared navy page:
   gifttags  -> topical: team holiday-party gift exchange. Original wrapping paper (green, drawn pucks + snowflakes),
                satin ribbon + drawn bow, kraft gift tags on twine swing in and settle (damped pendulum about the
                punched hole), marker-written gift names, red stamp payoff on one tag (2026-12-05).
+  whiteboard-> Debate Night variant: locker-room dry-erase board (aluminum frame, ghosted old marker, faint printed
+               rink diagram), question written on in marker, red vs blue columns with tally marks per side,
+               points write on, yellow sticky-note payoff, marker tray (2026-12-06). fieldguide icon "cowbell" and
+               optional fieldguide "hook" (a stance line under the kicker, by ~1 s) added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -560,8 +564,14 @@ def render_field(spec, t, bg, card, icon):
     cx = W // 2
     a = ease((t - COVER_SECS) / 0.5)
     draw_text_alpha(img, (cx, y0 + 62), spec["kicker"], font(INTER_B, 34), RED, a, anchor="ma")
+    # optional stance hook under the kicker (2026-12-06): lands by ~1 s so the first line is a take
+    hk = 0
+    if spec.get("hook"):
+        hk = 92
+        ah = ease((t - COVER_SECS - 0.25) / 0.4)
+        draw_text_alpha(img, (cx, y0 + 112), spec["hook"], font(ANTON, 58), RED, ah, dy=int(10 * (1 - ah)), anchor="ma")
     # icon plate
-    py = y0 + 270
+    py = y0 + 270 + hk
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
     od.ellipse([cx - 150, py - 150, cx + 150, py + 150], fill=(214, 224, 200, int(255 * a)), outline=MOSS + (int(255 * a),), width=4)
@@ -2627,6 +2637,233 @@ def gift_cues(spec):
     return cues, end_t
 
 
+# ---------------------------------------------------------------- COWBELL icon (added 2026-12-06, Rink Field Guide)
+def draw_cowbell(size=260, metal=(214, 178, 92), dark=(120, 92, 40), strap=(196, 44, 52)):
+    s = size / 260
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    P = lambda x, y: (int(x * s), int(y * s))
+    # strap loop
+    d.rounded_rectangle([*P(104, 14), *P(156, 70)], int(18 * s), outline=strap, width=int(12 * s))
+    d.rectangle([*P(96, 58), *P(164, 82)], fill=(70, 76, 88))
+    # bell body: trapezoid, flared mouth
+    body = [P(92, 78), P(168, 78), P(206, 214), P(54, 214)]
+    d.polygon(body, fill=metal)
+    # shading: darker right flank, highlight stripe left
+    d.polygon([P(140, 78), P(168, 78), P(206, 214), P(160, 214)], fill=tuple(int(c * 0.82) for c in metal))
+    d.polygon([P(102, 86), P(114, 86), P(86, 206), P(72, 206)], fill=(246, 226, 170))
+    # mouth rim (ellipse) + dark inside
+    d.ellipse([*P(50, 198), *P(210, 238)], fill=dark)
+    d.ellipse([*P(60, 204), *P(200, 230)], fill=(52, 38, 18))
+    # clapper
+    d.line([P(130, 214), P(136, 236)], fill=(70, 76, 88), width=int(6 * s))
+    d.ellipse([*P(124, 228), *P(146, 250)], fill=(90, 96, 108))
+    # motion "clang" lines
+    for k, (x0, y0, x1, y1) in enumerate([(26, 120, 6, 108), (22, 150, 0, 150), (26, 180, 6, 192)]):
+        d.line([P(x0, y0), P(x1, y1)], fill=strap, width=int(7 * s))
+        d.line([P(260 - x0, y0), P(260 - x1, y1)], fill=strap, width=int(7 * s))
+    return im
+
+
+ICONS["cowbell"] = draw_cowbell
+
+
+# ---------------------------------------------------------------- WHITEBOARD (added 2026-12-06, Debate Night variant)
+# The locker-room dry-erase board: brushed aluminum frame on a dark painted wall, glossy board with ghosted
+# old marker and a faint printed rink diagram, question written on in black marker, red vs blue columns,
+# tally marks that tick for each side as its point lands, points written on line by line (marker wipe),
+# a yellow sticky note slaps on for the payoff, marker tray with markers + eraser under the board.
+WB = (46, 150, W - 46, 1620)
+WB_RED, WB_BLUE, WB_BLACK = (204, 38, 46), (30, 74, 168), (28, 28, 32)
+
+
+def wb_bg(seed):
+    rng = random.Random(seed)
+    img = noise_overlay(vgrad(W, H, (52, 58, 70), (22, 24, 30)), 5, seed).convert("RGBA")
+    x0, y0, x1, y1 = WB
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x0 + 10, y0 + 20, x1 + 10, y1 + 26], fill=(0, 0, 0, 150))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    d = ImageDraw.Draw(img)
+    # aluminum frame (vertical brushed gradient)
+    fr = vgrad(x1 - x0, y1 - y0, (214, 218, 224), (150, 156, 166)).convert("RGBA")
+    img.alpha_composite(fr, (x0, y0))
+    bx0, by0, bx1, by1 = x0 + 18, y0 + 18, x1 - 18, y1 - 18
+    board = vgrad(bx1 - bx0, by1 - by0, (250, 251, 249), (238, 240, 238)).convert("RGBA")
+    # ghosted old marker smudges
+    gh = Image.new("RGBA", board.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(gh)
+    for _ in range(14):
+        cx, cy = rng.randint(40, board.width - 40), rng.randint(40, board.height - 40)
+        pts = [(cx + rng.randint(-160, 160), cy + rng.randint(-40, 40)) for _ in range(4)]
+        gd.line(pts, fill=(150, 156, 170, rng.randint(14, 30)), width=rng.randint(6, 16), joint="curve")
+    gh = gh.filter(ImageFilter.GaussianBlur(5))
+    board.alpha_composite(gh)
+    # faint printed rink diagram (lower half), like the pre-printed coaching boards
+    rk = Image.new("RGBA", board.size, (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rk)
+    rc = (120, 170, 220, 46)
+    rx0, ry0, rx1, ry1 = 70, 560, board.width - 70, board.height - 60
+    rd.rounded_rectangle([rx0, ry0, rx1, ry1], 150, outline=rc, width=4)
+    mid = (ry0 + ry1) // 2
+    rd.line([(rx0, mid), (rx1, mid)], fill=(220, 90, 90, 40), width=5)
+    for yy in (ry0 + (ry1 - ry0) // 3, ry0 + 2 * (ry1 - ry0) // 3):
+        rd.line([(rx0, yy), (rx1, yy)], fill=rc, width=5)
+    rd.ellipse([board.width // 2 - 90, mid - 90, board.width // 2 + 90, mid + 90], outline=rc, width=4)
+    for fx in (rx0 + 170, rx1 - 170):
+        for fy in (ry0 + 150, ry1 - 150):
+            rd.ellipse([fx - 80, fy - 80, fx + 80, fy + 80], outline=(220, 90, 90, 34), width=3)
+    board.alpha_composite(rk)
+    # gloss sheen
+    gl = Image.new("RGBA", board.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).polygon([(board.width * 0.55, 0), (board.width * 0.72, 0), (board.width * 0.38, board.height), (board.width * 0.2, board.height)], fill=(255, 255, 255, 34))
+    board.alpha_composite(gl.filter(ImageFilter.GaussianBlur(30)))
+    img.alpha_composite(board, (bx0, by0))
+    # marker tray + markers + eraser
+    ty = y1 + 4
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0 + 40, ty, x1 - 40, ty + 34], 8, fill=(168, 174, 184))
+    d.rectangle([x0 + 40, ty, x1 - 40, ty + 8], fill=(208, 212, 220))
+    mx = x0 + 120
+    for col in (WB_BLACK, WB_RED, WB_BLUE):
+        d.rounded_rectangle([mx, ty - 30, mx + 160, ty - 2], 12, fill=(240, 240, 242), outline=(150, 154, 162), width=2)
+        d.rounded_rectangle([mx + 160, ty - 27, mx + 200, ty - 5], 8, fill=col)
+        d.rectangle([mx + 40, ty - 30, mx + 72, ty - 2], fill=col)
+        mx += 220
+    ex = x1 - 300
+    d.rounded_rectangle([ex, ty - 44, ex + 190, ty + 2], 10, fill=(40, 44, 54))
+    d.rectangle([ex, ty - 12, ex + 190, ty + 2], fill=(214, 206, 190))
+    return img.convert("RGB")
+
+
+def marker_line(s, color, size, seed):
+    f = font(MARKER, size)
+    w = int(f.getlength(s)) + 24
+    im = Image.new("RGBA", (w, int(size * 1.6)), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((8, 2), s, font=f, fill=color + (255,))
+    # dry-erase streak: slight horizontal alpha variation
+    rng = np.random.default_rng(seed)
+    a = np.asarray(im.getchannel("A"), np.float32)
+    streak = 0.82 + 0.18 * rng.random((im.height, 1))
+    im.putalpha(Image.fromarray(np.clip(a * streak, 0, 255).astype(np.uint8)))
+    return im.rotate(random.Random(seed).uniform(-0.8, 0.6), expand=True, resample=Image.BICUBIC)
+
+
+def wb_setup(spec):
+    seed = spec.get("seed", 3)
+    bx0, by0, bx1, by1 = WB[0] + 18, WB[1] + 18, WB[2] - 18, WB[3] - 18
+    st = {}
+    q = spec["question"]
+    qsize = 78
+    while qsize > 50 and max(font(MARKER, qsize).getlength(s) for s in q) > bx1 - bx0 - 90:
+        qsize -= 4
+    st["q"] = [marker_line(s, WB_BLACK, qsize, seed + i) for i, s in enumerate(q)]
+    st["qy"] = by0 + 70
+    st["qlh"] = int(qsize * 1.25)
+    colw = (bx1 - bx0) // 2 - 70
+    ssize = 56
+    while ssize > 34 and max(font(MARKER, ssize).getlength(s) for s in spec["sides"]) > colw - 10:
+        ssize -= 2
+    st["sides"] = [marker_line(s, c, ssize, seed + 10 + i) for i, (s, c) in enumerate(zip(spec["sides"], (WB_RED, WB_BLUE)))]
+    st["colx"] = [bx0 + 40, (bx0 + bx1) // 2 + 30]
+    st["colw"] = colw
+    hdr = st["qy"] + len(q) * st["qlh"] + 40
+    st["sidey"] = hdr
+    st["tallyy"] = hdr + 100
+    st["ptsy"] = hdr + 190
+    f = font(MARKER, 38)
+    pts = []
+    ys = [st["ptsy"], st["ptsy"]]
+    for i, (side, txt) in enumerate(spec["points"]):
+        lines = wrap(f, txt, colw)
+        ims = [marker_line(ln, (WB_RED, WB_BLUE)[side], 38, seed + 40 + i * 7 + k) for k, ln in enumerate(lines)]
+        pts.append((side, ims, ys[side]))
+        ys[side] += len(lines) * 52 + 34
+    st["pts"] = pts
+    st["ymax"] = max(ys)
+    st["divider_bottom"] = max(ys) + 10
+    # sticky note for the payoff
+    nf = font(INTER_SB, 44)
+    lines = wrap(nf, spec["end"], 720)
+    nh = 90 + len(lines) * 58 + 40
+    note = Image.new("RGBA", (820, nh), (0, 0, 0, 0))
+    nd = ImageDraw.Draw(note)
+    nd.rectangle([10, 14, 818, nh - 2], fill=(0, 0, 0, 70))
+    nd.rectangle([0, 0, 808, nh - 14], fill=(255, 226, 92, 255))
+    nd.rectangle([0, 0, 808, 40], fill=(246, 210, 70, 255))
+    yy = 70
+    for ln in lines:
+        nd.text((44, yy), ln, font=nf, fill=(40, 34, 20))
+        yy += 58
+    st["note"] = note.rotate(-2.5, expand=True, resample=Image.BICUBIC)
+    return st
+
+
+def render_wb(spec, t, bg, st):
+    img = bg.copy().convert("RGBA")
+    bx0, by0, bx1, by1 = WB[0] + 18, WB[1] + 18, WB[2] - 18, WB[3] - 18
+    cx = (bx0 + bx1) // 2
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (cx, WB[1] - 74), spec["kicker"], font(INTER_B, 38), (255, 120, 110), a, anchor="ma")
+    # question writes on line by line (by ~1.4 s)
+    for i, im in enumerate(st["q"]):
+        p = ease((t - COVER_SECS - i * 0.45) / 0.5)
+        if p > 0:
+            img.alpha_composite(_wipe(im, p), (cx - im.width // 2, st["qy"] + i * st["qlh"]))
+    # underline stroke
+    p = ease((t - COVER_SECS - 0.95) / 0.4)
+    uy = st["qy"] + len(st["q"]) * st["qlh"] + 6
+    if p > 0:
+        ImageDraw.Draw(img).line([(bx0 + 120, uy), (bx0 + 120 + int((bx1 - bx0 - 240) * p), uy - 4)], fill=WB_BLACK, width=6)
+    # side headers + divider
+    p = ease((t - COVER_SECS - 0.9) / 0.5)
+    for k, im in enumerate(st["sides"]):
+        x = st["colx"][k] + st["colw"] // 2 - im.width // 2
+        img.alpha_composite(_wipe(im, p), (x, st["sidey"]))
+    d = ImageDraw.Draw(img)
+    if p > 0:
+        dy0 = st["sidey"] - 6
+        dy1 = dy0 + int((st["divider_bottom"] - dy0) * p)
+        d.line([(cx, dy0), (cx + 3, dy1)], fill=WB_BLACK, width=6)
+    t0, step = spec["first"], spec["step"]
+    pts = st["pts"]
+    end_t = t0 + len(pts) * step
+    # tally marks
+    counts = [0, 0]
+    for i, (side, _, _) in enumerate(pts):
+        ti = t0 + i * step
+        if t >= ti:
+            counts[side] += 1
+            n = counts[side]
+            pp = ease((t - ti) / 0.25)
+            tx = st["colx"][side] + st["colw"] // 2 - 70 + (n - 1) * 34
+            ty = st["tallyy"]
+            col = (WB_RED, WB_BLUE)[side]
+            d.line([(tx, ty), (tx + 4, ty + int(60 * pp))], fill=col, width=7)
+    # points write on
+    for i, (side, ims, y) in enumerate(pts):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        for k, im in enumerate(ims):
+            p = ease((t - ti - k * 0.35) / 0.45)
+            if p > 0:
+                img.alpha_composite(_wipe(im, p), (st["colx"][side], y + k * 52))
+    if t >= end_t:
+        a2 = ease((t - end_t) / 0.35)
+        note = st["note"]
+        sc = 1.12 - 0.12 * a2
+        nw, nh = int(note.width * sc), int(note.height * sc)
+        n2 = note.resize((nw, nh), Image.BICUBIC)
+        if a2 < 1:
+            n2.putalpha(n2.getchannel("A").point(lambda v: int(v * a2)))
+        ny = min(by1 - nh - 30, max(st["ymax"] + 10, 1180))
+        img.alpha_composite(n2, (cx - nw // 2, ny))
+        a3 = ease((t - end_t - 1.2) / 0.6)
+        draw_text_alpha(img, (cx, WB[3] + 96), spec["follow"], font(INTER_B, 40), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -2731,6 +2968,13 @@ def build(spec, outdir):
         frame = render_gifts(spec, spec["first"] + len(spec["items"]) * spec["step"] + 0.4, bg, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 150, 140), scolor=(222, 236, 226), panel=(6, 18, 12, 220))
+    elif kind == "whiteboard":
+        bg = wb_bg(seed); st = wb_setup(spec)
+        render = lambda t: render_wb(spec, t, bg, st)
+        cues, end_t = split_cues(spec)
+        frame = render_wb(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, bg, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(230, 232, 238), panel=(10, 12, 18, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

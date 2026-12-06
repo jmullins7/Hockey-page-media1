@@ -1,0 +1,24 @@
+{
+ "name": "reel-a-field-guide-cowbell-parent",
+ "layout": "fieldguide",
+ "icon": "cowbell",
+ "seed": 301,
+ "duration": 21,
+ "first": 1.6,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  ·  NO. 7",
+ "hook": "LOVE THEM OR MOVE SEATS?",
+ "head": ["THE COWBELL", "PARENT"],
+ "latin": "Clangus maximus",
+ "cover_sub": "Every rink has one. Love them or move seats?",
+ "entries": [
+  {"label": "HABITAT", "text": "Top row of the bleachers, center ice. Best acoustics."},
+  {"label": "CALL", "text": "One clang for a shot. Three for a goal. Five for a save."},
+  {"label": "DIET", "text": "Hot chocolate. Throat lozenges by the third."},
+  {"label": "HOW TO SPOT", "text": "Bell on a lanyard. Parents in earmuffs two rows down."},
+  {"label": "BEHAVIOR", "text": "Shushed in October. Begged for in the playoffs."}
+ ],
+ "end": "Rolled my eyes at the bell all fall. Down one in the third, I asked where it was.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 98, "seed": 301, "prog": "c_am_dm_g", "lead": "pluck", "arp_density": 0.8}
+}

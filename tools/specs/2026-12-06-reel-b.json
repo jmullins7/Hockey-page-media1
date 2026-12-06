@@ -1,0 +1,55 @@
+{
+ "name": "reel-b-group-chat-skates-under-the-tree",
+ "layout": "groupchat",
+ "seed": 303,
+ "duration": 22,
+ "first": 1.2,
+ "step": 2.3,
+ "kicker": "THE TEAM GROUP CHAT",
+ "title_small": "SKATES: GIFT OR BILL?",
+ "head": [
+  "NEW SKATES",
+  "AREN'T A GIFT."
+ ],
+ "cover_sub": "Or are they? Our group chat can't decide.",
+ "group": "U12 Parents",
+ "members": "16 members",
+ "clock": "9:14",
+ "battery": 0.41,
+ "chip": "Sun 9:14 PM",
+ "messages": [
+  {
+   "from": "Goalie Mom",
+   "text": "New skates aren't a gift. They're a bill with a bow on it."
+  },
+  {
+   "from": "Trailer Dad",
+   "text": "Mine's getting skates under the tree. He asked for them."
+  },
+  {
+   "from": "Goalie Mom",
+   "text": "He needed them anyway. That's maintenance."
+  },
+  {
+   "from": "Team Manager",
+   "text": "Mine unwrapped shin pads last year and hugged them."
+  },
+  {
+   "from": "Me",
+   "text": "Mine asked for skates. Then said \"and a real present.\""
+  },
+  {
+   "from": "Trailer Dad",
+   "text": "So skates AND a present? Who's paying for that?"
+  }
+ ],
+ "end": "I'm wrapping the skates. Plus a bag of candy so it still feels like Christmas.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 88,
+  "seed": 303,
+  "prog": "g_c_d_em",
+  "lead": "keys",
+  "arp_density": 0.7
+ }
+}
