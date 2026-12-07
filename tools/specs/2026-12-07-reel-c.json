@@ -1,0 +1,64 @@
+{
+ "name": "reel-c-debate-night-up-9-0-keep-scoring",
+ "layout": "scoresheet",
+ "seed": 347,
+ "duration": 23,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": [
+  "IT'S 9-0. STOP SHOOTING.",
+  "OR IS THAT THE INSULT?"
+ ],
+ "head": [
+  "UP 9-0.",
+  "KEEP SCORING?"
+ ],
+ "cover_sub": "Third period. Your kid has the puck. Pick a side.",
+ "score": [
+  "9",
+  "0",
+  "3"
+ ],
+ "sides": [
+  "KEEP PLAYING",
+  "EASE OFF"
+ ],
+ "points": [
+  [
+   0,
+   "Telling kids to stop trying teaches them to stop trying."
+  ],
+  [
+   1,
+   "Those are 10-year-olds on the other bench."
+  ],
+  [
+   0,
+   "The other team would rather lose than be pitied."
+  ],
+  [
+   1,
+   "Five passes, then shoot. Work on something."
+  ],
+  [
+   0,
+   "That's what the running clock is for. Not me."
+  ],
+  [
+   1,
+   "Nobody remembers 9-0. They remember how it felt."
+  ]
+ ],
+ "stamp": "YOUR CALL",
+ "end": "I yelled \"keep skating\" at 6-0. At 9-0 I was clapping for their goalie.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 88,
+  "seed": 347,
+  "prog": "a_fsm_d_e",
+  "drums": true,
+  "lead": "pluck",
+  "arp_density": 0.7
+ }
+}

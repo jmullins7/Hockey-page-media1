@@ -36,6 +36,10 @@ Each series gets its own look instead of the shared navy page:
                rink diagram), question written on in marker, red vs blue columns with tally marks per side,
                points write on, yellow sticky-note payoff, marker tray (2026-12-06). fieldguide icon "cowbell" and
                optional fieldguide "hook" (a stance line under the kicker, by ~1 s) added the same day.
+  scoresheet-> Debate Night variant: the official game report on the scorekeeper's clipboard (hardboard, steel clip,
+               printed HOME/VISITOR/PER. boxes filled in by hand, red-Sharpie question, red/blue printed table, ballpoint
+               points with check marks, running COUNT row, rubber-stamp payoff) (2026-12-07). dashboard gains "frost"
+               [t_start, t_end] (windshield frost cleared by the defroster) and an optional "hook" stance line.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -287,6 +291,65 @@ def dash_layer():
     return lay
 
 
+# Windshield frost + defroster (added 2026-12-07): fern-like frost crystals cover the glass at
+# first light; the defroster clears a soft-edged oval growing from the dash, corners stay frosted.
+_FROST = {}
+
+
+def frost_layer(seed):
+    if seed in _FROST:
+        return _FROST[seed]
+    rng = random.Random(seed)
+    h = 1460
+    a = np.zeros((h, W), np.float32)
+    # fractal noise base
+    nrng = np.random.default_rng(seed)
+    for sc, amp in ((8, 0.5), (24, 0.3), (72, 0.2)):
+        small = nrng.random((h // sc + 2, W // sc + 2)).astype(np.float32)
+        big = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((W + sc * 2, h + sc * 2), Image.BICUBIC), np.float32)[:h, :W] / 255
+        a += amp * big
+    a = 0.35 + 0.45 * a
+    im = Image.fromarray((a.clip(0, 1) * 150).astype(np.uint8))
+    # ice fern branches
+    fern = Image.new("L", (W, h), 0)
+    fd = ImageDraw.Draw(fern)
+    def branch(x, y, ang, ln, depth):
+        if depth == 0 or ln < 8:
+            return
+        x2, y2 = x + ln * math.cos(ang), y + ln * math.sin(ang)
+        fd.line([(x, y), (x2, y2)], fill=rng.randint(90, 170), width=max(1, depth))
+        n = rng.randint(2, 4)
+        for k in range(n):
+            q = (k + 1) / (n + 1)
+            bx, by = x + (x2 - x) * q, y + (y2 - y) * q
+            for sgn in (-1, 1):
+                branch(bx, by, ang + sgn * rng.uniform(0.6, 1.0), ln * rng.uniform(0.3, 0.5), depth - 1)
+    for _ in range(26):
+        branch(rng.uniform(0, W), rng.uniform(0, h), rng.uniform(0, 6.28), rng.uniform(90, 220), 3)
+    fern = fern.filter(ImageFilter.GaussianBlur(0.7))
+    alpha = Image.fromarray(np.clip(np.asarray(im, np.float32) + np.asarray(fern, np.float32) * 0.8, 0, 230).astype(np.uint8))
+    col = Image.new("RGBA", (W, h), (206, 222, 238, 0))
+    col.putalpha(alpha)
+    yy, xx = np.mgrid[0:h, 0:W].astype(np.float32)
+    edge = np.asarray(Image.fromarray((nrng.random((h // 40 + 2, W // 40 + 2)) * 255).astype(np.uint8)).resize((W + 80, h + 80), Image.BICUBIC), np.float32)[:h, :W] / 255
+    r = np.sqrt(((xx - W / 2) / (W * 0.64)) ** 2 + ((yy - 920) / 1000) ** 2) + (edge - 0.5) * 0.12
+    _FROST[seed] = (col, r)
+    return _FROST[seed]
+
+
+def frost_apply(img, t, spec):
+    t_a, t_b = spec["frost"]
+    col, r = frost_layer(spec.get("seed", 1))
+    p = ease((t - t_a) / (t_b - t_a)) if t > t_a else 0.0
+    rad = p * 1.0          # cleared radius in normalized units; 1.0 leaves the corners frosted
+    m = np.clip((r - rad) / 0.10 + 0.5, 0, 1) if p > 0 else np.ones_like(r)
+    fa = (np.asarray(col.getchannel("A"), np.float32) * m).astype(np.uint8)
+    f2 = col.copy()
+    f2.putalpha(Image.fromarray(fa))
+    img.alpha_composite(f2, (0, 0))
+    return img
+
+
 def glow_text(img, xy, s, fnt, color, anchor="ma", radius=10):
     g = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ImageDraw.Draw(g).text(xy, s, font=fnt, fill=color + (200,), anchor=anchor)
@@ -319,6 +382,8 @@ def render_dash(spec, t, bg, dash):
             xx = (x0f + 28 * math.sin(t * 1.3 + ph) + t * 22 * z) % W
             r = 1.2 + 2.6 * z
             sd.ellipse([xx - r, yy - r, xx + r, yy + r], fill=(236, 240, 250, int(50 + 110 * z)))
+    if spec.get("frost"):
+        img = frost_apply(img, t, spec)
     img.alpha_composite(dash)
     items = spec["items"]
     t0, step = spec["first"], spec["step"]
@@ -340,8 +405,13 @@ def render_dash(spec, t, bg, dash):
     a = ease((t - COVER_SECS) / 0.5)
     draw_text_alpha(img, (X, 120), spec["kicker"], font(INTER_B, 36), RED, a)
     draw_text_alpha(img, (X, 172), spec["title_small"], font(ANTON, 88), WHITE, a)
-    # log
     y = 330
+    if spec.get("hook"):
+        # stance line under the title (2026-12-07), lands by ~0.9 s
+        ah = ease((t - COVER_SECS - 0.25) / 0.4)
+        draw_text_alpha(img, (X, 280), spec["hook"], font(INTER_B, 46), (255, 196, 120), ah, dy=int(10 * (1 - ah)))
+        y = 380
+    # log
     for i, it in enumerate(items):
         ti = t0 + i * step
         if t < ti:
@@ -2864,6 +2934,201 @@ def render_wb(spec, t, bg, st):
     return img
 
 
+# ---------------------------------------------------------------- SCORESHEET (Debate Night, added 2026-12-07)
+# The official game report on the scorekeeper's clipboard: hardboard clipboard with a steel clip, printed
+# form (header, HOME / VISITOR / PER. boxes filled in by hand), the debate question in red Sharpie, a printed
+# two-column table (red side A / blue side B header cells), ballpoint points write into rows with a check in
+# each row's box, a running COUNT row per side, and a red rubber stamp slamming onto the sheet as the payoff.
+SS_CB = (56, 150, W - 56, 1560)
+SS_P = (92, 214, W - 92, 1530)
+SS_RED, SS_BLUE = (200, 40, 48), (36, 80, 170)
+
+
+def ss_bg(seed):
+    img = noise_overlay(vgrad(W, H, (34, 38, 48), (10, 12, 16)), 5, seed).convert("RGBA")
+    # rink lights out of focus behind the table
+    rng = random.Random(seed)
+    bok = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bok)
+    for _ in range(16):
+        x, y, r = rng.uniform(0, W), rng.uniform(0, 260), rng.uniform(20, 60)
+        bd.ellipse([x - r, y - r, x + r, y + r], fill=(255, 236, 200, rng.randint(18, 46)))
+    img.alpha_composite(bok.filter(ImageFilter.GaussianBlur(10)))
+    x0, y0, x1, y1 = SS_CB
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0 + 14, y0 + 24, x1 + 14, y1 + 30], 34, fill=(0, 0, 0, 170))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(20)))
+    # hardboard with fibre grain
+    hb = noise_overlay(vgrad(x1 - x0, y1 - y0, (150, 108, 66), (120, 84, 50)), 9, seed + 1)
+    hb = hb.filter(ImageFilter.GaussianBlur(0.6)).convert("RGBA")
+    m = Image.new("L", hb.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, hb.width - 1, hb.height - 1], 34, fill=255)
+    img.paste(hb, (x0, y0), m)
+    # paper with soft shadow, faint blue rules and a red margin
+    px0, py0, px1, py1 = SS_P
+    psh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(psh).rectangle([px0 + 4, py0 + 8, px1 + 6, py1 + 10], fill=(0, 0, 0, 90))
+    img.alpha_composite(psh.filter(ImageFilter.GaussianBlur(6)))
+    paper = noise_overlay(vgrad(px1 - px0, py1 - py0, (250, 249, 243), (240, 238, 228)), 3, seed + 2).convert("RGBA")
+    pd = ImageDraw.Draw(paper)
+    for yy in range(330, paper.height - 20, 64):
+        pd.line([(20, yy), (paper.width - 20, yy)], fill=(150, 186, 220, 110), width=2)
+    img.alpha_composite(paper, (px0, py0))
+    d = ImageDraw.Draw(img)
+    # printed form header
+    d.text((W // 2, py0 + 104), "OFFICIAL GAME REPORT", font=font(INTER_B, 30), fill=INK, anchor="ma")
+    d.line([(px0 + 40, py0 + 148), (px1 - 40, py0 + 148)], fill=INK, width=3)
+    # steel clip with rivets
+    cx = W // 2
+    clip = vgrad(360, 120, (226, 230, 236), (140, 146, 156)).convert("RGBA")
+    cm = Image.new("L", clip.size, 0)
+    ImageDraw.Draw(cm).rounded_rectangle([0, 0, 359, 119], 22, fill=255)
+    csh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(csh).rounded_rectangle([cx - 176, y0 + 8, cx + 188, y0 + 140], 24, fill=(0, 0, 0, 120))
+    img.alpha_composite(csh.filter(ImageFilter.GaussianBlur(8)))
+    img.paste(clip, (cx - 180, y0 - 10), cm)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx - 110, y0 - 40, cx + 110, y0 + 6], 18, outline=(120, 126, 136), width=10)
+    for rx in (cx - 130, cx + 130):
+        d.ellipse([rx - 13, y0 + 36, rx + 13, y0 + 62], fill=(110, 114, 124), outline=(230, 232, 236), width=2)
+    return img
+
+
+def ss_setup(spec):
+    seed = spec.get("seed", 3)
+    px0, py0, px1, py1 = SS_P
+    st = {}
+    # score boxes row
+    labels = spec.get("box_labels", ["HOME", "VISITOR", "PER."])
+    vals = spec.get("score", ["9", "0", "3"])
+    st["boxes"] = []
+    bw, gap = 220, 30
+    total = len(labels) * bw + (len(labels) - 1) * gap
+    bx = W // 2 - total // 2
+    for k, (lb, v) in enumerate(zip(labels, vals)):
+        st["boxes"].append((bx + k * (bw + gap), py0 + 178, bw, lb, hand_img(v, PEN, 64, seed + k)))
+    # question in red sharpie
+    q = spec["question"]
+    qs = 62
+    while qs > 44 and max(font(MARKER, qs).getlength(x) for x in q) > px1 - px0 - 100:
+        qs -= 2
+    st["q"] = [marker_line(x, SHARPIE, qs, seed + 20 + i) for i, x in enumerate(q)]
+    st["qy"] = py0 + 360
+    st["qlh"] = int(qs * 1.32)
+    ty = st["qy"] + len(q) * st["qlh"] + 26
+    st["ty"] = ty
+    colw = (px1 - px0 - 48) // 2
+    st["colx"] = [px0 + 24, px0 + 24 + colw]
+    st["colw"] = colw
+    hf = 42
+    pts, ys = [], [ty + 96, ty + 96]
+    for i, (side, txt) in enumerate(spec["points"]):
+        lines = balanced(font(MARKER, hf - 6), txt, colw - 76)
+        ims = [hand_img(ln, PEN, hf - 6, seed + 40 + i * 5 + k) for k, ln in enumerate(lines)]
+        pts.append((side, ims, ys[side]))
+        ys[side] += len(lines) * 52 + 22
+    st["pts"] = pts
+    st["rows_bottom"] = max(ys) + 4
+    st["count_y"] = max(st["rows_bottom"] + 6, SS_P[3] - 110)
+    assert st["rows_bottom"] < SS_P[3] - 80, str(st["rows_bottom"]) + " scoresheet points overflow the page"
+    st["stamp"] = stamp_img(spec.get("stamp", "YOUR CALL"))
+    return st
+
+
+def render_ss(spec, t, bg, st):
+    img = bg.copy()
+    px0, py0, px1, py1 = SS_P
+    d = ImageDraw.Draw(img)
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (W // 2, 46), spec["kicker"], font(INTER_B, 40), (255, 120, 110), a, anchor="ma")
+    # score boxes (printed) + handwritten numbers
+    for k, (bx, by, bw, lb, im) in enumerate(st["boxes"]):
+        d.rectangle([bx, by, bx + bw, by + 120], outline=INK, width=3)
+        d.text((bx + 12, by + 8), lb, font=font(INTER_B, 22), fill=(90, 86, 80))
+        p = ease((t - COVER_SECS - k * 0.12) / 0.35)
+        if p > 0:
+            img.alpha_composite(_wipe(im, p), (bx + bw // 2 - im.width // 2, by + 22))
+    # question writes on (first line by ~1.0 s)
+    for i, im in enumerate(st["q"]):
+        p = ease((t - COVER_SECS - 0.15 - i * 0.45) / 0.5)
+        if p > 0:
+            img.alpha_composite(_wipe(im, p), (W // 2 - im.width // 2, st["qy"] + i * st["qlh"]))
+    # printed table: header cells
+    ty = st["ty"]
+    p = ease((t - COVER_SECS - 0.9) / 0.4)
+    d = ImageDraw.Draw(img)
+    if p > 0:
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        for k, col in enumerate((SS_RED, SS_BLUE)):
+            x = st["colx"][k]
+            od.rectangle([x, ty, x + st["colw"], ty + 74], fill=col + (int(240 * p),))
+            od.text((x + st["colw"] // 2, ty + 37), spec["sides"][k], font=font(INTER_B, 34), fill=(255, 255, 255, int(255 * p)), anchor="mm")
+        bot = ty + 74 + int((st["count_y"] + 70 - ty - 74) * p)
+        od.line([(W // 2, ty + 74), (W // 2, bot)], fill=INK + (int(220 * p),), width=3)
+        od.rectangle([st["colx"][0], ty, st["colx"][1] + st["colw"], bot], outline=INK + (int(220 * p),), width=3)
+        img.alpha_composite(ov)
+    t0, step = spec["first"], spec["step"]
+    pts = st["pts"]
+    end_t = t0 + len(pts) * step
+    counts = [0, 0]
+    d = ImageDraw.Draw(img)
+    for i, (side, ims, y) in enumerate(pts):
+        ti = t0 + i * step
+        x = st["colx"][side]
+        if p > 0:   # printed checkbox for each row
+            d.rectangle([x + 18, y + 12, x + 52, y + 46], outline=(110, 104, 96), width=3)
+        if t < ti:
+            continue
+        counts[side] += 1
+        for k, im in enumerate(ims):
+            q = ease((t - ti - k * 0.35) / 0.45)
+            if q > 0:
+                img.alpha_composite(_wipe(im, q), (x + 58, y + k * 52 - 6))
+        c = ease((t - ti) / 0.3)
+        col = (SS_RED, SS_BLUE)[side]
+        if c > 0:
+            mx, my = x + 24 + 10 * c, y + 30 + 10 * c
+            d.line([(x + 22, y + 28), (mx, my)], fill=col, width=6)
+            if c > 0.5:
+                e = (c - 0.5) * 2
+                d.line([(x + 34, y + 40), (x + 34 + 26 * e, y + 40 - 40 * e)], fill=col, width=6)
+    # COUNT row: running tally per side
+    if p > 0:
+        cy = st["count_y"]
+        d.line([(st["colx"][0], cy), (st["colx"][1] + st["colw"], cy)], fill=INK, width=3)
+        for k in range(2):
+            x = st["colx"][k]
+            d.text((x + 20, cy + 22), "COUNT", font=font(INTER_B, 24), fill=(90, 86, 80))
+            n = counts[k]
+            if n:
+                d.text((x + st["colw"] - 40, cy - 2), str(n), font=font(MARKER, 50), fill=(SS_RED, SS_BLUE)[k], anchor="ra")
+    if t >= end_t:
+        # stamp slams on
+        sa = ease((t - end_t) / 0.22)
+        stp = st["stamp"]
+        sc = 1.5 - 0.5 * sa
+        s2 = stp.resize((int(stp.width * sc), int(stp.height * sc)), Image.BICUBIC)
+        if sa < 1:
+            s2.putalpha(s2.getchannel("A").point(lambda v: int(v * sa)))
+        img.alpha_composite(s2, (W // 2 - s2.width // 2 + 120, py0 + 150 - s2.height // 2 + 40))
+        a2 = ease((t - end_t - 0.4) / 0.6)
+        f = font(INTER_B, 46)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1590
+        bot = top + 34 + len(el) * 60 + 80
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(10, 10, 14, int(236 * a2)))
+        img.alpha_composite(ov)
+        y = top + 30
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a2, dy=int(14 * (1 - a2)), anchor="ma")
+            y += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 10), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -2885,7 +3150,10 @@ def build(spec, outdir):
         bg = dash_bg(seed); dash = dash_layer()
         render = lambda t: render_dash(spec, t, bg, dash)
         cues, end_t = dash_cues(spec)
-        base = bg.copy().convert("RGBA"); base.alpha_composite(dash)
+        base = bg.copy().convert("RGBA")
+        if spec.get("frost"):
+            base = frost_apply(base, 0, spec)
+        base.alpha_composite(dash)
         glow_text(base, (W // 2, 1478), spec["start_clock"], font(MONO_M, 128), TEAL, radius=12)
         cov = cover_card(base.convert("RGB"), spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=TEAL, panel=(4, 6, 14, 190))
     elif kind == "split":
@@ -2975,6 +3243,13 @@ def build(spec, outdir):
         frame = render_wb(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, bg, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(230, 232, 238), panel=(10, 12, 18, 222))
+    elif kind == "scoresheet":
+        bg = ss_bg(seed); st = ss_setup(spec)
+        render = lambda t: render_ss(spec, t, bg, st)
+        cues, end_t = split_cues(spec)
+        frame = render_ss(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, bg, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(236, 228, 214), panel=(12, 10, 10, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

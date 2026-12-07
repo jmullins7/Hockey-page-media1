@@ -1,0 +1,50 @@
+{
+ "name": "reel-a-note-to-the-ref-from-row-3",
+ "layout": "letter",
+ "seed": 331,
+ "duration": 22,
+ "first": 1.5,
+ "step": 2.6,
+ "kicker": "A NOTE TO THE REF",
+ "page_title": "MAKE US REF ONE GAME.",
+ "head": [
+  "EVERY PARENT",
+  "SHOULD REF ONCE."
+ ],
+ "cover_sub": "A note to the kid in stripes, from row 3.",
+ "hello": "Dear ref,",
+ "items": [
+  {
+   "text": "You're 15. You make $30 a game. I yelled \"offside.\"",
+   "cap": "1. You're 15. You make 30 dollars a game. I yelled offside."
+  },
+  {
+   "struck": "It was offside.",
+   "text": "It wasn't. I watched the stream.",
+   "cap": "2. It was offside. Crossed out. It wasn't. I watched the stream."
+  },
+  {
+   "text": "You skated 50 minutes. I sat there in a parka.",
+   "cap": "3. You skated 50 minutes. I sat there in a parka."
+  },
+  {
+   "text": "Rinks can't find refs. I think I know why.",
+   "cap": "4. Rinks can't find refs. I think I know why."
+  },
+  {
+   "text": "Next season, put me in stripes for one game.",
+   "cap": "5. Next season, put me in stripes for one game."
+  }
+ ],
+ "ps": "P.S. I'd last about four minutes.",
+ "end": "Taped it to the ref room door. Then went back to row 3. Quieter.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 74,
+  "seed": 331,
+  "prog": "c_am_dm_g",
+  "lead": "keys",
+  "arp_density": 0.7
+ },
+ "hand_size": 44
+}

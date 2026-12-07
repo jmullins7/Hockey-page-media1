@@ -1,0 +1,71 @@
+{
+ "name": "reel-b-4am-club-frozen-windshield-monday",
+ "layout": "dashboard",
+ "seed": 337,
+ "duration": 22,
+ "first": 1.4,
+ "step": 2.5,
+ "snow": false,
+ "frost": [
+  0.5,
+  5.0
+ ],
+ "kicker": "4 AM CLUB",
+ "title_small": "MONDAY. ICE AT 6.",
+ "hook": "Before-school ice is worth it. Mostly.",
+ "head": [
+  "5:12 AM PRACTICE.",
+  "WORTH IT?"
+ ],
+ "cover_sub": "Ice at 6. Bus at 7:40. Windshield: frozen.",
+ "start_clock": "5:12",
+ "end_clock": "7:52",
+ "temp": "19\u00b0F",
+ "items": [
+  {
+   "time": "5:12",
+   "label": "Alarm.",
+   "sub": "Ice at 6:00. School bus at 7:40.",
+   "cap": "Alarm. Ice at 6. School bus at 7:40."
+  },
+  {
+   "time": "5:19",
+   "label": "Windshield.",
+   "sub": "Frozen solid. Defroster on full.",
+   "cap": "Windshield. Frozen solid. Defroster on full."
+  },
+  {
+   "time": "5:27",
+   "label": "Kid in the car.",
+   "sub": "Hood up. Not one word.",
+   "cap": "Kid in the car. Hood up. Not one word."
+  },
+  {
+   "time": "5:44",
+   "label": "Rink lot.",
+   "sub": "Three cars. Lobby lights still off.",
+   "cap": "Rink lot. Three cars. Lobby lights still off."
+  },
+  {
+   "time": "6:58",
+   "label": "Back in the car.",
+   "sub": "Wet hair. Wants a breakfast sandwich.",
+   "cap": "Back in the car. Wet hair. Wants a breakfast sandwich."
+  },
+  {
+   "time": "7:36",
+   "label": "School drop-off.",
+   "sub": "First one there. Smells like the rink.",
+   "cap": "School drop-off. First one there. Smells like the rink."
+  }
+ ],
+ "end": "7:52. Home. Sun's finally up. He says it was the best practice all week.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 68,
+  "seed": 337,
+  "prog": "fm_db_ab_eb",
+  "drums": false,
+  "arp_density": 0.55
+ }
+}
