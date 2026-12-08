@@ -40,6 +40,10 @@ Each series gets its own look instead of the shared navy page:
                printed HOME/VISITOR/PER. boxes filled in by hand, red-Sharpie question, red/blue printed table, ballpoint
                points with check marks, running COUNT row, rubber-stamp payoff) (2026-12-07). dashboard gains "frost"
                [t_start, t_end] (windshield frost cleared by the defroster) and an optional "hook" stance line.
+  lockers   -> Debate Night variant: two open wooden locker-room stalls on painted cinderblock; side labels on
+               nameplate tape, points slapped on as torn white hockey-tape strips in marker, a puck drops onto that
+               stall's bench per point (physical tally) + count badge, stance question on the wall, YOUR CALL stamp
+               (2026-12-08). fieldguide icon "mitten" and receipt "hook" (stance line above the printer) added the same day.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -182,6 +186,11 @@ def render_receipt(spec, t, bg, paper_cache):
         paper_cache[key] = paper_layer(top - 40, bottom, spec.get("seed", 1))
     img.alpha_composite(paper_cache[key])
     d = ImageDraw.Draw(img)
+    # optional stance hook above the printer (2026-12-08): lands by ~1 s so the first line is a take
+    if spec.get("hook"):
+        ah = ease((t - COVER_SECS - 0.2) / 0.4)
+        draw_text_alpha(img, (W // 2, 10), spec["hook"], font(ANTON, 58), (255, 214, 120), ah, dy=int(10 * (1 - ah)), anchor="ma")
+        d = ImageDraw.Draw(img)
     # printer slot
     d.rounded_rectangle([PX0 - 40, top - 70, PX1 + 40, top - 30], 14, fill=(18, 16, 15))
     d.rectangle([PX0 - 10, top - 44, PX1 + 10, top - 36], fill=(5, 5, 5))
@@ -3129,6 +3138,254 @@ def render_ss(spec, t, bg, st):
     return img
 
 
+
+
+# ---------------------------------------------------------------- MITTEN icon (added 2026-12-08, Field Guide)
+def draw_mitten(size=260, knit=(196, 44, 52), cuff=(240, 232, 214), stripe=(28, 44, 78)):
+    """A knit winter mitten mid-knock, with impact lines (for the Glass Banger)."""
+    s = size / 260
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    P = lambda x, y: (int(x * s), int(y * s))
+    # cuff (ribbed)
+    d.rounded_rectangle([*P(70, 176), *P(170, 236)], int(12 * s), fill=cuff)
+    for k in range(7):
+        x = 80 + k * 13
+        d.line([P(x, 182), P(x, 230)], fill=(214, 204, 184), width=max(1, int(3 * s)))
+    d.rectangle([*P(70, 196), *P(170, 208)], fill=stripe)
+    # hand body + thumb
+    d.rounded_rectangle([*P(66, 54), *P(176, 186)], int(52 * s), fill=knit)
+    d.ellipse([*P(150, 96), *P(206, 156)], fill=knit)
+    d.ellipse([*P(156, 104), *P(198, 146)], fill=tuple(int(c * 0.88) for c in knit))
+    # knit texture: little v stitches
+    dk = tuple(int(c * 0.78) for c in knit)
+    for row in range(6):
+        for col in range(4):
+            x, y = 88 + col * 20 + (row % 2) * 10, 74 + row * 18
+            d.line([P(x, y), P(x + 5, y + 7), P(x + 10, y)], fill=dk, width=max(1, int(3 * s)))
+    # impact lines on the knuckle side (left)
+    for (x0, y0, x1, y1) in [(46, 70, 18, 52), (40, 112, 8, 112), (46, 154, 18, 172)]:
+        d.line([P(x0, y0), P(x1, y1)], fill=stripe, width=int(8 * s))
+    return im
+
+
+ICONS["mitten"] = draw_mitten
+
+
+# ---------------------------------------------------------------- LOCKERS (added 2026-12-08, Debate Night variant)
+# Two open wooden locker-room stalls side by side on a painted cinderblock wall over rubber floor.
+# Each stall's nameplate shows a side. Points land as strips of white hockey tape slapped onto the
+# stall's painted back panel, written in marker; every point also drops a puck onto that stall's
+# bench (a physical tally). Question is a stance in big type on the wall by ~1 s. YOUR CALL stamp payoff.
+LK_TOP, LK_PANEL, LK_BENCH, LK_BOT = 330, 432, 1404, 1540
+LK_X = [(40, W // 2 - 14), (W // 2 + 14, W - 40)]
+LK_COLS = [(196, 40, 48), (34, 78, 168)]
+
+
+def _wood(w, h, seed, base=(150, 102, 58)):
+    rng = random.Random(seed)
+    img = noise_overlay(vgrad(w, h, base, tuple(int(c * 0.86) for c in base)), 6, seed)
+    d = ImageDraw.Draw(img)
+    for _ in range(max(4, w // 14)):
+        x = rng.uniform(0, w)
+        col = tuple(int(c * rng.uniform(0.7, 0.92)) for c in base)
+        pts = [(x + 3 * math.sin(yy / rng.uniform(40, 90) + rng.uniform(0, 6)), yy) for yy in range(0, h + 20, 20)]
+        d.line(pts, fill=col, width=rng.randint(1, 3))
+    return img.filter(ImageFilter.GaussianBlur(0.5))
+
+
+def lk_bg(seed, spec):
+    rng = random.Random(seed)
+    # painted cinderblock wall
+    wall = noise_overlay(vgrad(W, H, (58, 62, 72), (34, 36, 42)), 5, seed).convert("RGBA")
+    d = ImageDraw.Draw(wall)
+    for r, y in enumerate(range(0, H, 96)):
+        d.line([(0, y), (W, y)], fill=(24, 26, 30), width=3)
+        off = 0 if r % 2 == 0 else 120
+        for x in range(-off, W, 240):
+            d.line([(x, y), (x, y + 96)], fill=(24, 26, 30), width=3)
+    # team-colour stripe painted across the wall behind the stalls
+    d.rectangle([0, 1150, W, 1188], fill=(160, 36, 44, 255))
+    d.rectangle([0, 1196, W, 1206], fill=(236, 236, 236, 255))
+    # rubber floor
+    fl = noise_overlay(vgrad(W, H - LK_BOT, (30, 31, 34), (14, 14, 16)), 7, seed + 1)
+    wall.paste(fl, (0, LK_BOT))
+    d = ImageDraw.Draw(wall)
+    for k in range(10):
+        y = LK_BOT + 20 + k * 42
+        d.line([(0, y), (W, y)], fill=(40, 41, 45), width=2)
+    for k, (x0, x1) in enumerate(LK_X):
+        # drop shadow of the stall
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([x0 + 10, LK_TOP + 14, x1 + 12, LK_BOT + 12], fill=(0, 0, 0, 150))
+        wall.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+        w = x1 - x0
+        # side posts + header + bench (wood)
+        post = _wood(26, LK_BOT - LK_TOP, seed + 10 + k)
+        wall.paste(post, (x0, LK_TOP)); wall.paste(post.transpose(Image.FLIP_LEFT_RIGHT), (x1 - 26, LK_TOP))
+        head = _wood(w, LK_PANEL - LK_TOP, seed + 20 + k, base=(140, 94, 52))
+        wall.paste(head, (x0, LK_TOP))
+        # painted back panel (team colour, darker), with vertical slats
+        bp = noise_overlay(vgrad(w - 52, LK_BENCH - LK_PANEL, (40, 46, 60), (26, 30, 40)), 4, seed + 30 + k)
+        bd = ImageDraw.Draw(bp)
+        for sx in range(0, bp.width, 74):
+            bd.line([(sx, 0), (sx, bp.height)], fill=(20, 22, 30), width=3)
+        # soft top shadow under the header shelf
+        sh2 = Image.new("RGBA", bp.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh2).rectangle([0, 0, bp.width, 60], fill=(0, 0, 0, 120))
+        bp = bp.convert("RGBA"); bp.alpha_composite(sh2.filter(ImageFilter.GaussianBlur(18)))
+        wall.alpha_composite(bp, (x0 + 26, LK_PANEL))
+        # coat hooks
+        dd = ImageDraw.Draw(wall)
+        for hx in (x0 + 90, x1 - 90):
+            dd.rounded_rectangle([hx - 8, LK_PANEL + 26, hx + 8, LK_PANEL + 56], 6, fill=(170, 176, 186))
+            dd.arc([hx - 4, LK_PANEL + 40, hx + 30, LK_PANEL + 84], 0, 200, fill=(170, 176, 186), width=7)
+        # bench seat (front edge) + shadow on floor
+        bench = _wood(w, 44, seed + 40 + k, base=(166, 116, 66))
+        wall.paste(bench, (x0, LK_BENCH))
+        dd.rectangle([x0, LK_BENCH + 44, x1, LK_BENCH + 70], fill=(70, 48, 28))
+        dd.rectangle([x0 + 26, LK_BENCH + 70, x1 - 26, LK_BOT], fill=(16, 16, 18))
+        # nameplate on the header: printed label tape in the side colour
+        col = LK_COLS[k]
+        label = spec["sides"][k]
+        f = font(ANTON, fit_size(ANTON, [label], w - 110, 64, 36))
+        lw = int(f.getlength(label)) + 56
+        cx = (x0 + x1) // 2
+        dd.rounded_rectangle([cx - lw // 2, LK_TOP + 18, cx + lw // 2, LK_TOP + 88], 8, fill=col)
+        dd.text((cx, LK_TOP + 53), label, font=f, fill=(255, 255, 255), anchor="mm")
+    return wall
+
+
+def tape_strip(lines, seed, maxw, fs=34):
+    """White hockey tape with torn ends, marker text."""
+    rng = random.Random(seed)
+    f = font(MARKER, fs)
+    tw = max(f.getlength(s) for s in lines)
+    w = int(min(maxw, tw + 64)); h = int(len(lines) * fs * 1.28 + 34)
+    im = Image.new("RGBA", (w + 20, h + 20), (0, 0, 0, 0))
+    m = Image.new("L", im.size, 0)
+    md = ImageDraw.Draw(m)
+    pts = []
+    y = 10
+    while y <= h + 10:   # left torn edge
+        pts.append((10 + rng.uniform(0, 9), y)); y += 9
+    y = h + 10
+    while y >= 10:       # right torn edge
+        pts.append((w + 10 - rng.uniform(0, 9), y)); y -= 9
+    md.polygon(pts, fill=255)
+    tape = noise_overlay(vgrad(*im.size, (248, 248, 244), (226, 228, 226)), 4, seed).convert("RGBA")
+    # cloth weave lines
+    td = ImageDraw.Draw(tape)
+    for yy in range(0, im.height, 6):
+        td.line([(0, yy), (im.width, yy)], fill=(214, 216, 214, 255), width=1)
+    im.paste(tape, (0, 0), m)
+    d = ImageDraw.Draw(im)
+    for i, s in enumerate(lines):
+        d.text((im.width // 2, 24 + i * int(fs * 1.28)), s, font=f, fill=(26, 26, 30), anchor="ma")
+    sh = Image.new("RGBA", (im.width + 24, im.height + 24), (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 130), (14, 16), m)
+    sh = sh.filter(ImageFilter.GaussianBlur(5))
+    sh.alpha_composite(im, (0, 0))
+    return sh.rotate(rng.uniform(-3.2, 3.2), expand=True, resample=Image.BICUBIC)
+
+
+def draw_puck_side(w=92, h=34):
+    im = Image.new("RGBA", (w, h + 10), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([4, h - 6, w - 4, h + 8], fill=(0, 0, 0, 120))
+    d.rounded_rectangle([0, 6, w - 1, h], 6, fill=(18, 18, 20))
+    d.ellipse([0, 0, w - 1, 14], fill=(46, 46, 52))
+    d.line([(6, 18), (w - 6, 18)], fill=(36, 36, 40), width=2)
+    return im
+
+
+def lk_setup(spec):
+    seed = spec.get("seed", 3)
+    st = {"bg": lk_bg(seed, spec)}
+    q = spec["question"]
+    qs = fit_size(ANTON, q, W - 2 * 60, 88, 60)
+    st["qf"] = font(ANTON, qs); st["qlh"] = int(qs * 1.06)
+    tapes, ys = [], [LK_PANEL + 96, LK_PANEL + 96]
+    for i, (side, txt) in enumerate(spec["points"]):
+        x0, x1 = LK_X[side]
+        maxw = x1 - x0 - 70
+        lines = wrap(font(MARKER, 34), txt, maxw - 64)
+        if len(lines) == 2:
+            lines = balanced(font(MARKER, 34), txt, maxw - 64)
+        im = tape_strip(lines, seed + 50 + i, maxw)
+        cx = (x0 + x1) // 2 + random.Random(seed + i).randint(-14, 14)
+        tapes.append((side, im, cx - im.width // 2, ys[side]))
+        ys[side] += im.height + 14
+    assert max(ys) < LK_BENCH - 30, f"tape overflow {ys}"
+    st["tapes"] = tapes
+    st["puck"] = draw_puck_side()
+    st["stamp"] = stamp_img(spec.get("stamp", "YOUR CALL"))
+    return st
+
+
+def render_lockers(spec, t, st):
+    img = st["bg"].copy()
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (W // 2, 44), spec["kicker"], font(INTER_B, 40), (255, 120, 110), a, anchor="ma")
+    for i, ln in enumerate(spec["question"]):
+        qa = ease((t - COVER_SECS - 0.1 - i * 0.35) / 0.35)
+        draw_text_alpha(img, (W // 2, 102 + i * st["qlh"]), ln, st["qf"], WHITE if i == 0 else (255, 214, 120), qa,
+                        dy=int(18 * (1 - qa)), anchor="ma")
+    t0, step = spec["first"], spec["step"]
+    end_t = t0 + len(st["tapes"]) * step
+    counts = [0, 0]
+    for i, (side, im, x, y) in enumerate(st["tapes"]):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        # slap: starts 12% larger and lifted, settles with a tiny overshoot
+        p = min(1.0, (t - ti) / 0.22)
+        sc = 1.12 - 0.12 * ease(p) + (0.015 * math.sin(min(1, (t - ti - 0.22) / 0.25) * math.pi) if t - ti > 0.22 else 0)
+        im2 = im if abs(sc - 1) < 0.003 else im.resize((int(im.width * sc), int(im.height * sc)), Image.BICUBIC)
+        if p < 1:
+            im2 = im2.copy(); im2.putalpha(im2.getchannel("A").point(lambda v: int(v * min(1, p * 1.6))))
+        img.alpha_composite(im2, (x - (im2.width - im.width) // 2, y - (im2.height - im.height) // 2))
+        # puck drops on the bench of that stall
+        k = counts[side]; counts[side] += 1
+        x0, x1 = LK_X[side]
+        px = x0 + 50 + k * 104
+        dp = (t - ti - 0.15) / 0.35
+        if dp > 0:
+            fall = 1 - ease(min(1, dp))
+            bounce = int(10 * abs(math.sin(min(1, max(0, dp - 1) / 0.4) * math.pi))) if dp > 1 else 0
+            py = LK_BENCH - st["puck"].height + 10 - int(260 * fall) - bounce
+            img.alpha_composite(st["puck"], (px, py))
+    # running tally chalked in the dark gap under each bench
+    d = ImageDraw.Draw(img)
+    for k in range(2):
+        if counts[k]:
+            x0, x1 = LK_X[k]
+            d.text(((x0 + x1) // 2, LK_BENCH + 104), f"PUCKS: {counts[k]}", font=font(MARKER, 40), fill=(236, 236, 228), anchor="mm")
+    if t >= end_t:
+        sa = ease((t - end_t) / 0.22)
+        stp = st["stamp"]
+        sc = 1.5 - 0.5 * sa
+        s2 = stp.resize((int(stp.width * sc), int(stp.height * sc)), Image.BICUBIC)
+        if sa < 1:
+            s2.putalpha(s2.getchannel("A").point(lambda v: int(v * sa)))
+        img.alpha_composite(s2, (W // 2 - s2.width // 2, 1262 - s2.height // 2))
+        a2 = ease((t - end_t - 0.4) / 0.6)
+        f = font(INTER_B, 46)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1576
+        bot = top + 34 + len(el) * 60 + 80
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(10, 10, 14, int(236 * a2)))
+        img.alpha_composite(ov)
+        y = top + 30
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a2, dy=int(14 * (1 - a2)), anchor="ma")
+            y += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 10), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -3250,6 +3507,13 @@ def build(spec, outdir):
         frame = render_ss(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, bg, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(236, 228, 214), panel=(12, 10, 10, 222))
+    elif kind == "lockers":
+        st = lk_setup(spec)
+        render = lambda t: render_lockers(spec, t, st)
+        cues, end_t = split_cues(spec)
+        frame = render_lockers(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(230, 232, 238), panel=(10, 12, 18, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

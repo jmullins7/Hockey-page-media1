@@ -1,0 +1,48 @@
+{
+ "name": "reel-b-field-guide-glass-banger",
+ "layout": "fieldguide",
+ "icon": "mitten",
+ "seed": 405,
+ "duration": 21,
+ "first": 1.6,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  ·  NO. 8",
+ "hook": "IT DOESN'T HELP. WE ALL DO IT.",
+ "head": [
+  "THE GLASS",
+  "BANGER"
+ ],
+ "latin": "Poundus plexiglassus",
+ "cover_sub": "Every rink has one. Some rinks have forty.",
+ "entries": [
+  {
+   "label": "HABITAT",
+   "text": "The glass at the blue line. Never sits."
+  },
+  {
+   "label": "CALL",
+   "text": "Two thuds per hit. Drumroll per goal."
+  },
+  {
+   "label": "DIET",
+   "text": "Coffee, adrenaline, more coffee."
+  },
+  {
+   "label": "HOW TO SPOT",
+   "text": "One mitten. The other's by the glass."
+  },
+  {
+   "label": "BEHAVIOR",
+   "text": "Sign says don't. Bangs anyway."
+  }
+ ],
+ "end": "Swore I'd never be this guy. Tie game, third period, guess who.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 100,
+  "seed": 405,
+  "prog": "g_c_d_em",
+  "lead": "pluck",
+  "arp_density": 0.8
+ }
+}

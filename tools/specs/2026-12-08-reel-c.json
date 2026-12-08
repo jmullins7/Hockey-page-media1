@@ -1,0 +1,25 @@
+{
+ "name": "reel-c-debate-night-five-dollars-a-goal",
+ "layout": "lockers",
+ "seed": 412,
+ "duration": 22,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": ["$5 A GOAL IS FINE.", "CHANGE MY MIND."],
+ "head": ["$5 A GOAL.", "FAIR OR NOT?"],
+ "cover_sub": "Paying your kid for goals. Pick a side.",
+ "sides": ["PAY FOR GOALS", "NEVER PAY"],
+ "points": [
+  [0, "Grown-ups get paid for results. Why not kids?"],
+  [1, "Now he won't pass on a 2-on-1."],
+  [0, "It's five bucks. He's buying gum, not a boat."],
+  [1, "So what does the goalie get paid for?"],
+  [0, "Pay for assists too. Problem solved."],
+  [1, "Play for the logo on the front. Not the cash."]
+ ],
+ "stamp": "YOUR CALL",
+ "end": "We did $5 a goal for one season. Our goalie still brings it up.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 92, "seed": 412, "prog": "em_c_g_d", "drums": true, "lead": "pluck", "arp_density": 0.7}
+}

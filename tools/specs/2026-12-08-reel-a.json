@@ -1,0 +1,29 @@
+{
+ "name": "reel-a-season-ledger-ep8-deposit-day",
+ "layout": "receipt",
+ "seed": 408,
+ "duration": 21,
+ "first": 1.5,
+ "step": 1.45,
+ "hold": 2.6,
+ "kicker": "THE SEASON LEDGER  ·  EP. 8",
+ "hook": "THIS COSTS MORE THAN CHRISTMAS.",
+ "head": ["PAST $8,000.", "STILL WORTH IT?"],
+ "cover_sub": "Holiday tournament deposit day.",
+ "episode": "EP. 8  ·  DEPOSIT DAY",
+ "sub_label": "TODAY",
+ "items": [
+  {"label": "Holiday tourney deposit", "price": "$175.00", "amt": 175.00, "cap": "Holiday tournament deposit. $175.00"},
+  {"label": "Hotel, 1 night deposit", "price": "$149.00", "amt": 149.00, "cap": "Hotel deposit, one night, team rate. $149.00"},
+  {"label": "Coach gift, team pool", "price": "$20.00", "amt": 20.00, "cap": "Coach gift, team pool. $20.00"},
+  {"label": "Tape, 6 rolls", "price": "$21.00", "amt": 21.00, "cap": "Tape. Six rolls. $21.00"},
+  {"label": "Skate sharpening", "price": "$10.00", "amt": 10.00, "cap": "Skate sharpening. $10.00"},
+  {"label": "Gas station cocoa x2", "price": "$5.58", "amt": 5.58, "cap": "Two gas station cocoas. $5.58"}
+ ],
+ "today_total": 380.58,
+ "prev_std": 7746.75,
+ "new_std": 8127.33,
+ "end": "Passed eight grand tonight. Nobody in this house wants to stop. Including me.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 84, "seed": 408, "prog": "f_am_bb_c", "arp_density": 0.7, "lead": "keys"}
+}
