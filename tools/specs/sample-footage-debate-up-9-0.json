@@ -1,0 +1,64 @@
+{
+ "clips": [
+  {
+   "file": "stock/6339369.mp4",
+   "start": 0,
+   "dur": 11.0,
+   "pan": "lr"
+  },
+  {
+   "file": "stock/6848143.mp4",
+   "start": 0.5,
+   "dur": 8.0,
+   "pan": "none"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.4,
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "Up 9-0.",
+    "3rd period.",
+    "*Keep scoring?*"
+   ]
+  },
+  {
+   "t0": 3.4,
+   "t1": 8.0,
+   "tag": "SIDE A",
+   "lines": [
+    "Keep playing.",
+    "*Easing off*",
+    "is the insult."
+   ]
+  },
+  {
+   "t0": 8.0,
+   "t1": 12.6,
+   "tag": "SIDE B",
+   "lines": [
+    "Work on passes.",
+    "Nobody needs",
+    "*to win 14-0.*"
+   ]
+  },
+  {
+   "t0": 12.6,
+   "t1": 19.0,
+   "tag": "BE HONEST",
+   "lines": [
+    "I'm torn.",
+    "*Where do*",
+    "*you land?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 23,
+  "bpm": 88,
+  "prog": "am_f_c_g"
+ }
+}
