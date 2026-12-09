@@ -1,0 +1,27 @@
+{
+ "name": "reel-c-debate-night-tournament-hotel-room",
+ "layout": "hoteldoors",
+ "seed": 509,
+ "duration": 22,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": ["KIDS ROOM WITH THE TEAM.", "CHANGE MY MIND."],
+ "head": ["TOURNAMENT HOTEL:", "TEAM ROOM OR YOURS?"],
+ "cover_sub": "Where does your kid sleep? Pick a side.",
+ "sides": ["WITH THE TEAM", "WITH US"],
+ "rooms": ["214", "216"],
+ "hanger": ["DO NOT DISTURB", "GAME AT 7"],
+ "points": [
+  [0, "Best memories of the season happen in that room."],
+  [1, "Nobody sleeps. Game is at 7 AM."],
+  [0, "Learning to be away from us is the point."],
+  [1, "Somebody's always homesick at 11 PM."],
+  [0, "One parent on hallway duty. It's fine."],
+  [1, "I'm paying for this room. He's sleeping in it."]
+ ],
+ "stamp": "YOUR CALL",
+ "end": "We tried the team room once. They won Sunday. Nobody slept Saturday.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 96, "seed": 509, "prog": "gm_eb_bb_f", "drums": true, "lead": "pluck", "arp_density": 0.72}
+}

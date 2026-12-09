@@ -1,0 +1,32 @@
+1
+00:00:00,300 --> 00:00:01,450
+Hockey parents have it worst.
+
+2
+00:00:01,500 --> 00:00:04,000
+Alarm for a 7 am game: 4:40
+
+3
+00:00:04,000 --> 00:00:06,500
+Rink lobby temp (°f): 41
+
+4
+00:00:06,500 --> 00:00:09,000
+Hockey bag (lbs): 28
+
+5
+00:00:09,000 --> 00:00:11,500
+Miles driven, november: 614
+
+6
+00:00:11,500 --> 00:00:14,000
+Cost of one stick ($): 239
+
+7
+00:00:14,000 --> 00:00:19,900
+Then a swim mom told me her meets start at 6 AM and run nine hours. Might be a tie.
+
+8
+00:00:15,200 --> 00:00:20,000
+Follow for more from the rink.
+

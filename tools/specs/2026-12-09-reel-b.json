@@ -1,0 +1,28 @@
+{
+ "name": "reel-b-4am-club-an-hour-early",
+ "layout": "dashboard",
+ "seed": 521,
+ "duration": 22,
+ "first": 1.4,
+ "step": 2.5,
+ "snow": true,
+ "kicker": "4 AM CLUB",
+ "title_small": "AWAY GAME. 7:15 DROP.",
+ "hook": "An hour early to the rink is on time.",
+ "head": ["AN HOUR EARLY.", "TOO EARLY?"],
+ "cover_sub": "Puck drop 7:15. Rink 90 minutes away.",
+ "start_clock": "4:14",
+ "end_clock": "6:31",
+ "temp": "22°F",
+ "items": [
+  {"time": "4:14", "label": "Alarm.", "sub": "Puck drop 7:15. Rink 90 minutes away.", "cap": "Alarm. Puck drop 7:15. Rink 90 minutes away."},
+  {"time": "4:22", "label": "Kid's up.", "sub": "Slept in his base layer. Smart.", "cap": "Kid's up. Slept in his base layer. Smart."},
+  {"time": "4:38", "label": "On the road.", "sub": "Light snow. GPS says 1 hr 29.", "cap": "On the road. Light snow. GPS says 1 hour 29."},
+  {"time": "5:43", "label": "Gas station.", "sub": "Coffee two. He wants beef jerky.", "cap": "Gas station. Coffee two. He wants beef jerky."},
+  {"time": "6:12", "label": "Rink lot.", "sub": "First car. Doors open at 6:30.", "cap": "Rink lot. First car. Doors open at 6:30."},
+  {"time": "6:31", "label": "Lobby.", "sub": "Coach walks in. Sees us. Just nods.", "cap": "Lobby. Coach walks in. Sees us. Just nods."}
+ ],
+ "end": "Puck drop 7:15. We sat in that lobby 44 minutes. Half our team calls that crazy.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 64, "seed": 521, "prog": "cm_ab_eb_bb", "drums": false, "arp_density": 0.5}
+}

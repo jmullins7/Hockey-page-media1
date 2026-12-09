@@ -44,6 +44,10 @@ Each series gets its own look instead of the shared navy page:
                nameplate tape, points slapped on as torn white hockey-tape strips in marker, a puck drops onto that
                stall's bench per point (physical tally) + count badge, stance question on the wall, YOUR CALL stamp
                (2026-12-08). fieldguide icon "mitten" and receipt "hook" (stance line above the printer) added the same day.
+  hoteldoors-> Debate Night variant: tournament-hotel hallway (striped wallpaper, sconce glow, patterned carpet), two
+               numbered room doors as the sides; points are pen-written hotel-notepad sheets taped to that door, the
+               door's key-card LED blinks green per point, engraved kick-plate VOTES count, swinging DO NOT DISTURB
+               hanger, YOUR CALL stamp (2026-12-09).
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -2290,7 +2294,7 @@ def letter_cues(spec, st):
 # chalk-textured handwriting writes on left-to-right item by item (name + price + dry sub-line),
 # chalk doodle of a steaming cup, taped "CASH ONLY" paper sign, chalk box around the payoff item,
 # caption panel at the end.
-BOARD = (70, 190, W - 70, 1540)
+CHALK_BOARD = (70, 190, W - 70, 1540)
 CHALK = (236, 236, 228)
 CHALK_Y = (246, 222, 120)
 CHALK_B = (168, 206, 232)
@@ -2305,7 +2309,7 @@ def chalk_wall_bg(seed):
         d.line([(x + 4, 0), (x + 4, H)], fill=(214, 96, 80), width=1)
     img = noise_overlay(img, 6, seed)
     # wood frame
-    x0, y0, x1, y1 = BOARD
+    x0, y0, x1, y1 = CHALK_BOARD
     fr = 26
     d = ImageDraw.Draw(img)
     d.rectangle([x0 - fr, y0 - fr, x1 + fr, y1 + fr], fill=(118, 80, 46))
@@ -2372,7 +2376,7 @@ def draw_chalk_cup(seed):
 
 def chalk_setup(spec):
     seed = spec.get("seed", 3)
-    x0, y0, x1, y1 = BOARD
+    x0, y0, x1, y1 = CHALK_BOARD
     st = {"rows": []}
     st["title"] = chalk_text(spec["board_title"], font(ANTON, 118), CHALK, seed)
     st["subtitle"] = chalk_text(spec["board_sub"], font(MARKER, 44), CHALK_Y, seed + 3)
@@ -2408,7 +2412,7 @@ def _wipe(im, p):
 
 def render_chalk(spec, t, bg, st):
     img = bg.copy().convert("RGBA")
-    x0, y0, x1, y1 = BOARD
+    x0, y0, x1, y1 = CHALK_BOARD
     a = ease((t - COVER_SECS) / 0.5)
     ti, ox, oy = st["title"]
     img.alpha_composite(_wipe(ti, a), (W // 2 - ti.width // 2, y0 + 40))
@@ -3386,6 +3390,268 @@ def render_lockers(spec, t, st):
     return img
 
 
+
+# ---------------------------------------------------------------- HOTEL DOORS (Debate Night variant) — added 2026-12-09
+# Tournament-hotel hallway: striped wallpaper, warm sconce glow, patterned carpet, two numbered room doors
+# (one per side) with brass plates, peephole, key-card reader + lever. Points are hotel-notepad sheets
+# written in pen and stuck to that side's door; the door's card-reader LED blinks green per point and an
+# engraved kick-plate keeps the VOTES count. A pen-written DO NOT DISTURB hanger swings on one lever.
+HD_TOP, HD_BOT = 430, 1470
+HD_X = [(70, 500), (580, 1010)]
+HD_COLS = [(196, 40, 48), (34, 78, 168)]
+HD_NOTE_W = 318
+BRASS = (196, 160, 84)
+
+
+def hd_carpet(w, h, seed):
+    img = vgrad(w, h, (92, 26, 34), (40, 10, 16)).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    gold = (176, 138, 64, 255)
+    navy = (28, 30, 60, 255)
+    for r, y in enumerate(range(10, h + 60, 64)):
+        off = 0 if r % 2 == 0 else 60
+        for x in range(-off, w + 120, 120):
+            d.polygon([(x, y - 22), (x + 22, y), (x, y + 22), (x - 22, y)], outline=gold, fill=navy)
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=gold)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for k in range(h):
+        sd.line([(0, k), (w, k)], fill=(0, 0, 0, int(40 + 150 * k / h)))
+    img.alpha_composite(shade)
+    return noise_overlay(img.convert("RGB"), 6, seed)
+
+
+def hd_bg(seed, spec):
+    rng = random.Random(seed)
+    # wallpaper: warm beige with thin vertical stripes, darker toward the ceiling
+    wall = noise_overlay(vgrad(W, H, (110, 96, 78), (170, 150, 120)), 4, seed).convert("RGBA")
+    d = ImageDraw.Draw(wall)
+    for x in range(0, W, 54):
+        d.line([(x, 0), (x, HD_BOT)], fill=(150, 132, 104, 255), width=3)
+        d.line([(x + 27, 0), (x + 27, HD_BOT)], fill=(126, 110, 88, 255), width=1)
+    # crown shadow at the ceiling so the stance question stays readable
+    top = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(top)
+    for k in range(380):
+        td.line([(0, k), (W, k)], fill=(14, 10, 8, int(235 * (1 - k / 380) ** 1.3)))
+    wall.alpha_composite(top)
+    # sconce glow between the doors
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).ellipse([W // 2 - 260, 460, W // 2 + 260, 1100], fill=(255, 214, 150, 120))
+    wall.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
+    # chair rail
+    d = ImageDraw.Draw(wall)
+    d.rectangle([0, 1130, W, 1146], fill=(214, 200, 176, 255))
+    d.rectangle([0, 1146, W, 1152], fill=(120, 104, 82, 255))
+    # baseboard + carpet
+    wall.paste(hd_carpet(W, H - HD_BOT, seed + 3), (0, HD_BOT))
+    d = ImageDraw.Draw(wall)
+    d.rectangle([0, HD_BOT - 34, W, HD_BOT], fill=(226, 214, 192, 255))
+    d.line([(0, HD_BOT - 34), (W, HD_BOT - 34)], fill=(150, 136, 112, 255), width=3)
+    for k, (x0, x1) in enumerate(HD_X):
+        # shadow, casing, door slab
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([x0 - 8, HD_TOP - 8, x1 + 22, HD_BOT + 6], fill=(0, 0, 0, 140))
+        wall.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+        d = ImageDraw.Draw(wall)
+        d.rectangle([x0 - 24, HD_TOP - 24, x1 + 24, HD_BOT], fill=(232, 222, 200, 255))
+        d.rectangle([x0 - 24, HD_TOP - 24, x1 + 24, HD_TOP - 18], fill=(250, 244, 230, 255))
+        slab = _wood(x1 - x0, HD_BOT - HD_TOP, seed + 11 + k, base=(104, 66, 40))
+        wall.paste(slab, (x0, HD_TOP))
+        d = ImageDraw.Draw(wall)
+        # two recessed panels (bevel lines)
+        for (py0, py1) in ((HD_TOP + 150, HD_TOP + 560), (HD_TOP + 620, HD_BOT - 120)):
+            d.rectangle([x0 + 34, py0, x1 - 34, py1], outline=(70, 42, 24, 255), width=4)
+            d.line([(x0 + 38, py1 - 2), (x1 - 38, py1 - 2)], fill=(140, 96, 60, 255), width=2)
+            d.line([(x1 - 38, py0 + 2), (x1 - 38, py1 - 2)], fill=(140, 96, 60, 255), width=2)
+        cx = (x0 + x1) // 2
+        # brass room-number plate
+        d.rounded_rectangle([cx - 84, HD_TOP + 26, cx + 84, HD_TOP + 92], 12, fill=BRASS + (255,), outline=(120, 92, 40, 255), width=3)
+        d.text((cx, HD_TOP + 59), spec["rooms"][k], font=font(INTER_B, 44), fill=(52, 36, 14), anchor="mm")
+        # peephole
+        d.ellipse([cx - 11, HD_TOP + 112, cx + 11, HD_TOP + 134], fill=BRASS + (255,))
+        d.ellipse([cx - 5, HD_TOP + 118, cx + 5, HD_TOP + 128], fill=(20, 16, 12, 255))
+        # kick plate
+        d.rectangle([x0 + 10, HD_BOT - 96, x1 - 10, HD_BOT - 14], fill=(206, 172, 96, 255), outline=(140, 108, 50, 255), width=3)
+        d.line([(x0 + 14, HD_BOT - 90), (x1 - 14, HD_BOT - 90)], fill=(236, 210, 150, 255), width=2)
+        # side label above the door, like a lit wing sign
+        label = spec["sides"][k]
+        f = font(ANTON, fit_size(ANTON, [label], x1 - x0 - 40, 62, 34))
+        lw = int(f.getlength(label)) + 56
+        d.rounded_rectangle([cx - lw // 2, HD_TOP - 108, cx + lw // 2, HD_TOP - 36], 10, fill=HD_COLS[k] + (255,))
+        d.text((cx, HD_TOP - 72), label, font=f, fill=(255, 255, 255), anchor="mm")
+    # sconce fixture
+    d = ImageDraw.Draw(wall)
+    sx = W // 2
+    d.rounded_rectangle([sx - 12, 760, sx + 12, 860], 6, fill=BRASS + (255,))
+    d.polygon([(sx - 30, 660), (sx + 30, 660), (sx + 38, 760), (sx - 38, 760)], fill=(252, 236, 200, 255))
+    d.line([(sx - 38, 760), (sx + 38, 760)], fill=(200, 170, 110, 255), width=4)
+    return wall
+
+
+def hd_lock(lit):
+    """Key-card reader: dark body, card slot, LED (red idle / green when lit)."""
+    im = Image.new("RGBA", (64, 150), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4, 4, 60, 146], 10, fill=(30, 30, 34), outline=(90, 90, 98), width=3)
+    d.rectangle([16, 30, 48, 36], fill=(8, 8, 10))
+    col = (70, 230, 120) if lit else (220, 40, 40)
+    d.ellipse([24, 56, 40, 72], fill=col)
+    if lit:
+        g = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse([14, 46, 50, 82], fill=col + (150,))
+        im.alpha_composite(g.filter(ImageFilter.GaussianBlur(7)))
+    d.rounded_rectangle([12, 104, 52, 126], 8, fill=(176, 180, 188))   # lever hub
+    return im
+
+
+def hd_lever(right_side):
+    im = Image.new("RGBA", (130, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 10, 129, 30], 10, fill=(186, 190, 198), outline=(110, 114, 122), width=2)
+    return im if right_side else im.transpose(Image.FLIP_LEFT_RIGHT)
+
+
+def hd_note(lines, seed):
+    """Hotel notepad sheet: cream paper, printed letterhead, ruled, pen handwriting."""
+    rng = random.Random(seed)
+    fs = 30
+    f = font(MARKER, fs)
+    w = HD_NOTE_W; lh = int(fs * 1.26)
+    h = 58 + len(lines) * lh + 18
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    paper = noise_overlay(vgrad(w, h, (252, 249, 238), (240, 234, 216)), 3, seed).convert("RGBA")
+    d = ImageDraw.Draw(paper)
+    d.text((w // 2, 12), "THE RINKSIDE INN", font=font(INTER_B, 17), fill=(150, 120, 70), anchor="ma")
+    d.line([(20, 38), (w - 20, 38)], fill=(190, 160, 110), width=2)
+    for k in range(len(lines)):
+        y = 56 + (k + 1) * lh - 2
+        d.line([(16, y), (w - 16, y)], fill=(196, 210, 228), width=1)
+    for k, s in enumerate(lines):
+        d.text((w // 2, 52 + k * lh), s, font=f, fill=PEN + (255,), anchor="ma")
+    im.paste(paper, (0, 0))
+    sh = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([20, 24, w + 20, h + 24], fill=(0, 0, 0, 110))
+    sh = sh.filter(ImageFilter.GaussianBlur(6))
+    sh.alpha_composite(im, (10, 10))
+    # a strip of blue painter's tape across the top
+    tp = Image.new("RGBA", (76, 26), (90, 150, 214, 210)).rotate(-28, expand=True, resample=Image.BICUBIC)
+    sh.alpha_composite(tp, (-6, -10))
+    sh.alpha_composite(tp.transpose(Image.FLIP_LEFT_RIGHT), (w - tp.width + 16, -10))
+    return sh.rotate(rng.uniform(-3.0, 3.0), expand=True, resample=Image.BICUBIC)
+
+
+def hd_hanger(text_lines, seed):
+    im = Image.new("RGBA", (88, 250), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4, 0, 84, 246], 14, fill=(244, 240, 228), outline=(176, 160, 130), width=2)
+    d.ellipse([24, 14, 64, 54], outline=(176, 160, 130), width=2)
+    # erase hole
+    hole = Image.new("L", im.size, 255)
+    ImageDraw.Draw(hole).ellipse([26, 16, 62, 52], fill=0)
+    im.putalpha(Image.fromarray(np.minimum(np.asarray(im.getchannel("A")), np.asarray(hole))))
+    txt = Image.new("RGBA", (180, 80), (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt)
+    td.text((90, 6), text_lines[0], font=font(INTER_B, 22), fill=(170, 40, 48), anchor="ma")
+    td.text((90, 38), text_lines[1], font=font(MARKER, 26), fill=PEN, anchor="ma")
+    txt = txt.rotate(90, expand=True)
+    im.alpha_composite(txt, (4, 64))
+    return im
+
+
+def hd_setup(spec):
+    seed = spec.get("seed", 3)
+    st = {"bg": hd_bg(seed, spec)}
+    q = spec["question"]
+    qs = fit_size(ANTON, q, W - 2 * 60, 88, 60)
+    st["qf"] = font(ANTON, qs); st["qlh"] = int(qs * 1.06)
+    nf = font(MARKER, 30)
+    notes, ys = [], [HD_TOP + 150, HD_TOP + 150]
+    for i, (side, txt) in enumerate(spec["points"]):
+        x0, x1 = HD_X[side]
+        lines = wrap(nf, txt, HD_NOTE_W - 40)
+        if len(lines) == 2:
+            lines = balanced(nf, txt, HD_NOTE_W - 40)
+        im = hd_note(lines, seed + 60 + i)
+        # hinge side gets the note; latch side keeps the reader + lever clear
+        nx = x0 + 4 if side == 0 else x1 + 4 - im.width
+        notes.append((side, im, nx + random.Random(seed + i).randint(-4, 4), ys[side]))
+        ys[side] += im.height + 8
+    assert max(ys) < HD_BOT - 110, f"note overflow {ys}"
+    st["notes"] = notes
+    st["locks"] = [hd_lock(False), hd_lock(True)]
+    st["levers"] = [hd_lever(True), hd_lever(False)]
+    st["hanger"] = hd_hanger(spec.get("hanger", ["DO NOT DISTURB", "GAME AT 7"]), seed)
+    st["stamp"] = stamp_img(spec.get("stamp", "YOUR CALL"))
+    return st
+
+
+def _latch_x(side):
+    x0, x1 = HD_X[side]
+    return x1 - 82 if side == 0 else x0 + 18
+
+
+def render_hoteldoors(spec, t, st):
+    img = st["bg"].copy()
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (W // 2, 40), spec["kicker"], font(INTER_B, 40), (255, 120, 110), a, anchor="ma")
+    for i, ln in enumerate(spec["question"]):
+        qa = ease((t - COVER_SECS - 0.1 - i * 0.35) / 0.35)
+        draw_text_alpha(img, (W // 2, 96 + i * st["qlh"]), ln, st["qf"], WHITE if i == 0 else (255, 214, 120), qa,
+                        dy=int(18 * (1 - qa)), anchor="ma")
+    t0, step = spec["first"], spec["step"]
+    end_t = t0 + len(st["notes"]) * step
+    counts = [0, 0]; last = [-9, -9]
+    for i, (side, im, x, y) in enumerate(st["notes"]):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        counts[side] += 1; last[side] = ti
+        p = min(1.0, (t - ti) / 0.24)
+        sc = 1.1 - 0.1 * ease(p)
+        im2 = im if abs(sc - 1) < 0.003 else im.resize((int(im.width * sc), int(im.height * sc)), Image.BICUBIC)
+        if p < 1:
+            im2 = im2.copy(); im2.putalpha(im2.getchannel("A").point(lambda v: int(v * min(1, p * 1.6))))
+        img.alpha_composite(im2, (x - (im2.width - im.width) // 2, y - (im2.height - im.height) // 2 - int(14 * (1 - ease(p)))))
+    for k in range(2):
+        lx = _latch_x(k)
+        lit = 0 <= t - last[k] - 0.1 < 0.7
+        img.alpha_composite(st["locks"][1 if lit else 0], (lx, 930))
+        lev = st["levers"][k]
+        img.alpha_composite(lev, (lx + 40 - (0 if k == 0 else 106), 1036))
+        x0, x1 = HD_X[k]
+        ImageDraw.Draw(img).text(((x0 + x1) // 2, HD_BOT - 55), f"VOTES: {counts[k]}", font=font(ANTON, 50),
+                                 fill=(70, 50, 18), anchor="mm")
+    # do-not-disturb hanger swinging on the right door's lever (damped pendulum)
+    hg = st["hanger"]
+    ang = 7 * math.exp(-0.5 * t) * math.sin(3.2 * t) + 1.5
+    h2 = hg.rotate(ang, center=(44, 34), resample=Image.BICUBIC, expand=False)
+    img.alpha_composite(h2, (_latch_x(1) - 26, 1050))
+    if t >= end_t:
+        sa = ease((t - end_t) / 0.22)
+        stp = st["stamp"]
+        sc = (1.5 - 0.5 * sa) * 0.72
+        s2 = stp.resize((int(stp.width * sc), int(stp.height * sc)), Image.BICUBIC)
+        if sa < 1:
+            s2.putalpha(s2.getchannel("A").point(lambda v: int(v * sa)))
+        img.alpha_composite(s2, (W // 2 - s2.width // 2, 1282 - s2.height // 2))
+        a2 = ease((t - end_t - 0.4) / 0.6)
+        f = font(INTER_B, 46)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1560
+        bot = top + 34 + len(el) * 60 + 80
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(10, 10, 14, int(236 * a2)))
+        img.alpha_composite(ov)
+        y = top + 30
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a2, dy=int(14 * (1 - a2)), anchor="ma")
+            y += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 10), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -3514,6 +3780,13 @@ def build(spec, outdir):
         frame = render_lockers(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(230, 232, 238), panel=(10, 12, 18, 222))
+    elif kind == "hoteldoors":
+        st = hd_setup(spec)
+        render = lambda t: render_hoteldoors(spec, t, st)
+        cues, end_t = split_cues(spec)
+        frame = render_hoteldoors(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(236, 226, 210), panel=(16, 10, 8, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

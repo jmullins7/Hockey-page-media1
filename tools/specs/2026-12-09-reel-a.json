@@ -1,0 +1,23 @@
+{
+ "name": "reel-a-scoreboard-hockey-parents-have-it-worst",
+ "layout": "scoreboard",
+ "seed": 533,
+ "duration": 20,
+ "first": 1.5,
+ "step": 2.5,
+ "kicker": "HOCKEY PARENTS vs. EVERYBODY",
+ "title_small": "WE HAVE IT WORST.",
+ "head": ["HOCKEY PARENTS", "HAVE IT WORST."],
+ "cover_sub": "Every other sport parent: make your case.",
+ "score": ["5", "0", "3"],
+ "rows": [
+  {"label": "ALARM FOR A 7 AM GAME", "value": "4:40"},
+  {"label": "RINK LOBBY TEMP (°F)", "value": "41"},
+  {"label": "HOCKEY BAG (LBS)", "value": "28"},
+  {"label": "MILES DRIVEN, NOVEMBER", "value": "614"},
+  {"label": "COST OF ONE STICK ($)", "value": "239"}
+ ],
+ "end": "Then a swim mom told me her meets start at 6 AM and run nine hours. Might be a tie.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 88, "seed": 533, "prog": "d_a_bm_g", "lead": "keys", "arp_density": 0.75}
+}
