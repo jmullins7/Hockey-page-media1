@@ -1,0 +1,128 @@
+{
+ "accent": [
+  226,
+  54,
+  66
+ ],
+ "clips": [
+  {
+   "file": "6848149.mp4",
+   "start": 0,
+   "dur": 7.0,
+   "pan": "none"
+  },
+  {
+   "file": "6339369.mp4",
+   "start": 0.3,
+   "dur": 8.0,
+   "pan": "lr"
+  },
+  {
+   "file": "6340064.mp4",
+   "start": 0,
+   "dur": 6.0,
+   "pan": "rl"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 1.4,
+   "tag": "THE SEASON LEDGER \u00b7 EP. 9",
+   "lines": [
+    "The small stuff.",
+    "*$152.90.*",
+    "Small?"
+   ]
+  },
+  {
+   "t0": 1.4,
+   "t1": 4.6,
+   "tag": "MY TAKE",
+   "lines": [
+    "It's never the",
+    "big purchase.",
+    "*It's the tape.*"
+   ]
+  },
+  {
+   "t0": 4.6,
+   "t1": 13.0,
+   "tag": "ONE MONTH OF SMALL STUFF",
+   "panel": {
+    "style": "receipt",
+    "title": "Small Stuff",
+    "subtitle": "NOV 10 - DEC 9",
+    "rows": [
+     [
+      "Skate sharpening x4",
+      "$48.00"
+     ],
+     [
+      "Stick tape, 6 rolls",
+      "$23.94"
+     ],
+     [
+      "Laces (snapped)",
+      "$8.99"
+     ],
+     [
+      "Mouthguard (lost #2)",
+      "$14.99"
+     ],
+     [
+      "Water bottle (lost #3)",
+      "$12.99"
+     ],
+     [
+      "Sock tape",
+      "$6.49"
+     ],
+     [
+      "Rink coffee x9",
+      "$22.50"
+     ],
+     [
+      "Tournament parking",
+      "$15.00"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$152.90"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$8,280.23"
+    ]
+   },
+   "srt": "Skate sharpening x4 $48.00. Stick tape, 6 rolls $23.94. Laces $8.99. Mouthguard, lost number 2, $14.99. Water bottle, lost number 3, $12.99. Sock tape $6.49. Rink coffee x9 $22.50. Tournament parking $15.00. Total $152.90."
+  },
+  {
+   "t0": 13.0,
+   "t1": 16.8,
+   "tag": "SEASON TO DATE",
+   "lines": [
+    "$8,127.33",
+    "+ $152.90",
+    "*= $8,280.23*"
+   ]
+  },
+  {
+   "t0": 16.8,
+   "t1": 21.0,
+   "tag": "BE HONEST",
+   "lines": [
+    "What small thing",
+    "*eats your*",
+    "*budget?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 103,
+  "bpm": 86,
+  "prog": "fm_db_ab_eb"
+ }
+}

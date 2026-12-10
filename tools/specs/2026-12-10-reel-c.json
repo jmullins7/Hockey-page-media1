@@ -1,0 +1,94 @@
+{
+ "accent": [
+  226,
+  54,
+  66
+ ],
+ "clips": [
+  {
+   "file": "6847317.mp4",
+   "start": 0.2,
+   "dur": 8.0,
+   "pan": "lr"
+  },
+  {
+   "file": "8960556.mp4",
+   "start": 1.0,
+   "dur": 7.0,
+   "pan": "rl"
+  },
+  {
+   "file": "8970119.mp4",
+   "start": 2.0,
+   "dur": 6.6,
+   "pan": "none"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 1.4,
+   "tag": "HOLIDAY TAKE",
+   "lines": [
+    "Christmas week.",
+    "*No ice. At all?*"
+   ]
+  },
+  {
+   "t0": 1.4,
+   "t1": 5.0,
+   "tag": "MY TAKE",
+   "lines": [
+    "Teams should take",
+    "the whole *week off.*",
+    "Fight me."
+   ]
+  },
+  {
+   "t0": 5.0,
+   "t1": 9.6,
+   "tag": "WHY",
+   "lines": [
+    "They've skated",
+    "since August.",
+    "*Let them sleep in.*"
+   ]
+  },
+  {
+   "t0": 9.6,
+   "t1": 14.2,
+   "tag": "THE OTHER SIDE",
+   "lines": [
+    "A week off and",
+    "January's first game",
+    "*is ugly.*"
+   ]
+  },
+  {
+   "t0": 14.2,
+   "t1": 17.8,
+   "tag": "WHERE I'M TORN",
+   "lines": [
+    "One optional",
+    "*shinny skate?*",
+    "No coaches."
+   ]
+  },
+  {
+   "t0": 17.8,
+   "t1": 21.6,
+   "tag": "YOUR CALL",
+   "lines": [
+    "Full break",
+    "or one skate?",
+    "*Where do you land?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 317,
+  "bpm": 74,
+  "prog": "g_c_d_em"
+ }
+}

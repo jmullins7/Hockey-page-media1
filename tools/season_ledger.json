@@ -1,5 +1,5 @@
 {
- "season_to_date": 8127.33,
+ "season_to_date": 8280.23,
  "how_set": "Started 2026-11-25 at $6,214.37 as a believable Aug-Nov travel hockey season-to-date (club dues installments, ~4 tournaments with hotels/gas, extra ice and skills sessions, gear). Each Season Ledger episode adds its receipt total exactly.",
  "episodes": [
   {
@@ -57,6 +57,13 @@
    "total": 380.58,
    "prev": 7746.75,
    "new": 8127.33
+  },
+  {
+   "date": "2026-12-10",
+   "title": "Ep. 9: The Small Stuff",
+   "total": 152.9,
+   "prev": 8127.33,
+   "new": 8280.23
   }
  ]
 }

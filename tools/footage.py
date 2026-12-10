@@ -10,6 +10,9 @@ Spec:
   "music": {"seed": 11, "bpm": 84, "prog": "am_f_c_g"},
   "srt": true
 }
+Optional: "accent": [r,g,b] per series (tag color); a beat may carry "panel" (receipt or
+fieldcard, see render_panel) instead of "lines". Clip files resolve against $STOCK_DIR
+(Pexels files downloaded at build time, not committed).
 Words wrapped in *asterisks* get the accent color. Beat 0 must start at t0=0 so
 frame 0 (Facebook's thumbnail) already shows the hook.
 """
@@ -47,8 +50,128 @@ def layout_line(fnt, toks, maxw):
     return rows
 
 
-def render_beat(beat, follow, path):
+def render_panel(img, beat, accent):
+    """Panel beats (added 2026-12-10): a typeset card laid over the footage instead of big lines.
+    style "receipt": torn thermal-paper strip, mono line items, dotted leaders, exact TOTAL and an
+      optional running line (e.g. SEASON TO DATE). Rows reveal one per beat if split into beats.
+    style "fieldcard": cream field-guide index card with a species name, a drawn skate-blade
+      rule, and HABITAT / CALL / DIET / HOW TO SPOT rows."""
+    pn = beat["panel"]
+    d = ImageDraw.Draw(img)
+    x0, x1 = SIDE, W - SIDE
+    y = SAFE_TOP + 10
+    if beat.get("tag"):
+        tag_f = lib.font(lib.INTER_B, 44)
+        tw = lib.text_w(tag_f, beat["tag"])
+        d.rounded_rectangle([x0, y, x0 + tw + 44, y + 68], 14, fill=accent + (255,))
+        d.text((x0 + 22, y + 34), beat["tag"], font=tag_f, fill=(255, 255, 255), anchor="lm")
+        y += 92
+    if pn["style"] == "receipt":
+        mono = lib.font(lib.MONO_M, 40)
+        monob = lib.font(os.path.expanduser("~/fonts/jbm/fonts/ttf/JetBrainsMono-ExtraBold.ttf"), 46)
+        rows = pn["rows"]
+        h = 150 + 62 * len(rows) + 90 + (70 if pn.get("running") else 0) + 40
+        paper = Image.new("RGBA", (x1 - x0, h), (246, 243, 234, 250))
+        pd = ImageDraw.Draw(paper)
+        # thermal-paper grain + faint fold line
+        rnd = __import__("random").Random(len(rows) * 7 + h)
+        for _ in range(1400):
+            px, py = rnd.randrange(paper.width), rnd.randrange(h)
+            pd.point((px, py), fill=(220, 215, 200, 255))
+        pd.line([(0, h // 2), (paper.width, h // 2)], fill=(232, 228, 216, 255), width=2)
+        # torn zigzag bottom edge
+        teeth = [(0, h - 18)]
+        for i, tx in enumerate(range(0, paper.width + 24, 24)):
+            teeth.append((tx, h if i % 2 else h - 18))
+        teeth += [(paper.width, h), (paper.width, h + 2), (0, h + 2)]
+        mask = Image.new("L", paper.size, 255)
+        md = ImageDraw.Draw(mask)
+        md.polygon([(0, h)] + teeth[1:-3] + [(paper.width, h)], fill=0)
+        ink = (34, 34, 38)
+        cx = paper.width // 2
+        pd.text((cx, 52), pn.get("title", "").upper(), font=monob, fill=ink, anchor="mm")
+        pd.text((cx, 100), pn.get("subtitle", ""), font=lib.font(lib.MONO, 30), fill=(110, 108, 100), anchor="mm")
+        yy = 150
+        for lab, val in rows:
+            pd.text((34, yy), lab, font=mono, fill=ink, anchor="lm")
+            vw = lib.text_w(mono, val)
+            pd.text((paper.width - 34, yy), val, font=mono, fill=ink, anchor="rm")
+            lw = lib.text_w(mono, lab)
+            for dx in range(int(34 + lw + 14), int(paper.width - 34 - vw - 10), 16):
+                pd.ellipse([dx, yy + 8, dx + 4, yy + 12], fill=(160, 156, 146))
+            yy += 62
+        pd.line([(34, yy - 18), (paper.width - 34, yy - 18)], fill=ink, width=3)
+        pd.text((34, yy + 26), pn["total"][0], font=monob, fill=ink, anchor="lm")
+        pd.text((paper.width - 34, yy + 26), pn["total"][1], font=monob, fill=lib.RED, anchor="rm")
+        yy += 90
+        if pn.get("running"):
+            pd.rectangle([20, yy - 14, paper.width - 20, yy + 50], fill=ink)
+            pd.text((40, yy + 18), pn["running"][0], font=lib.font(lib.MONO_M, 36), fill=(246, 243, 234), anchor="lm")
+            pd.text((paper.width - 40, yy + 18), pn["running"][1], font=monob, fill=accent, anchor="rm")
+        paper.putalpha(Image.composite(paper.getchannel("A"), Image.new("L", paper.size, 0), mask))
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([x0 + 10, y + 16, x1 + 10, y + h + 16], fill=(0, 0, 0, 150))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+        img.alpha_composite(paper.rotate(-1.2, expand=True, resample=Image.BICUBIC), (x0 - 8, y))
+    elif pn["style"] == "fieldcard":
+        rows = pn["rows"]
+        lab_f = lib.font(lib.INTER_B, 30)
+        val_f = lib.font(lib.INTER_SB, 44)
+        name_f = lib.font(lib.ANTON, 96)
+        cw = x1 - x0
+        # pre-wrap values
+        wrapped = []
+        for lab, val in rows:
+            words, lines, cur = val.split(), [], ""
+            for w_ in words:
+                t = (cur + " " + w_).strip()
+                if lib.text_w(val_f, t) > cw - 80 and cur:
+                    lines.append(cur); cur = w_
+                else:
+                    cur = t
+            lines.append(cur)
+            wrapped.append((lab, lines))
+        h = 236 + sum(48 + 54 * len(ls) + 18 for _, ls in wrapped) + 30
+        card = Image.new("RGBA", (cw, h), (243, 236, 219, 252))
+        cd = ImageDraw.Draw(card)
+        for ly in range(232, h, 54):   # index-card ruling
+            cd.line([(0, ly), (cw, ly)], fill=(190, 208, 226, 255), width=2)
+        cd.rectangle([0, 0, cw, 14], fill=accent)
+        cd.line([(70, 14), (70, h)], fill=(232, 160, 160, 255), width=2)
+        cd.text((90, 40), pn.get("kicker", "SPECIES NO. --"), font=lab_f, fill=(120, 100, 80))
+        cd.text((88, 72), pn["name"].upper(), font=name_f, fill=(30, 30, 34))
+        # original drawn skate-blade rule under the name
+        bx = 90
+        cd.rounded_rectangle([bx, 214, bx + 340, 222], 4, fill=(60, 64, 72))
+        cd.polygon([(bx + 340, 214), (bx + 370, 204), (bx + 372, 214), (bx + 344, 222)], fill=(60, 64, 72))
+        yy = 256
+        for lab, ls in wrapped:
+            cd.text((90, yy), lab.upper(), font=lab_f, fill=accent)
+            yy += 48
+            for ln in ls:
+                cd.text((90, yy), ln, font=val_f, fill=(30, 30, 34))
+                yy += 54
+            yy += 18
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([x0 + 12, y + 18, x1 + 12, y + h + 18], fill=(0, 0, 0, 160))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+        img.alpha_composite(card.rotate(0.8, expand=True, resample=Image.BICUBIC), (x0 - 6, y))
+    return img
+
+
+def render_beat(beat, follow, path, accent=None):
+    accent = tuple(accent) if accent else lib.RED
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if beat.get("panel"):
+        img = render_panel(img, beat, accent)
+        if follow:
+            d = ImageDraw.Draw(img)
+            ff = lib.font(lib.INTER_B, 42)
+            fw = lib.text_w(ff, follow)
+            d.rounded_rectangle([SIDE, SAFE_BOTTOM + 40, SIDE + fw + 40, SAFE_BOTTOM + 112], 12, fill=BOX)
+            d.text((SIDE + 20, SAFE_BOTTOM + 76), follow, font=ff, fill=ACCENT, anchor="lm")
+        img.save(path)
+        return
     # biggest size where every written line stays on one row (down to 104px);
     # otherwise the biggest size that wraps into <= 6 rows
     maxw = W - 2 * SIDE - 60
@@ -73,7 +196,7 @@ def render_beat(beat, follow, path):
     d = ImageDraw.Draw(img)
     if tag:
         tw = lib.text_w(tag_f, tag)
-        d.rounded_rectangle([SIDE, y, SIDE + tw + 44, y + 68], 14, fill=lib.RED + (255,))
+        d.rounded_rectangle([SIDE, y, SIDE + tw + 44, y + 68], 14, fill=accent + (255,))
         d.text((SIDE + 22, y + 34), tag, font=tag_f, fill=(255, 255, 255), anchor="lm")
         y += 90
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -120,8 +243,9 @@ def build(spec, out):
             xexpr = "(iw-ow)/2"
         vf = (f"scale=-2:2112,crop=1188:2112:'{xexpr}':0,scale={W}:{H},fps=30,"
               "eq=contrast=1.08:brightness=-0.06:saturation=1.1,setsar=1")
+        src = c["file"] if os.path.isabs(c["file"]) else os.path.join(os.environ.get("STOCK_DIR", "."), os.path.basename(c["file"]))
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(c.get("start", 0)), "-t", str(dur),
-                        "-i", c["file"], "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+                        "-i", src, "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "18", p], check=True)
         parts.append(p)
     lst = os.path.join(tmp, "list.txt")
@@ -136,7 +260,7 @@ def build(spec, out):
     inputs, chain, last = ["-i", base], [], "[0:v]"
     for i, b in enumerate(beats):
         png = os.path.join(tmp, f"b{i}.png")
-        render_beat(b, spec.get("follow") if i == len(beats) - 1 else None, png)
+        render_beat(b, spec.get("follow") if i == len(beats) - 1 else None, png, spec.get("accent"))
         inputs += ["-loop", "1", "-t", str(total), "-i", png]
         t0, t1 = b["t0"], b["t1"]
         fade_in = "" if t0 == 0 else f",fade=in:st={t0}:d=0.18:alpha=1"
@@ -156,7 +280,7 @@ def build(spec, out):
                     "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
                     "-movflags", "+faststart", out], check=True)
     if spec.get("srt", True):
-        cues = [(b["t0"], b["t1"], " ".join(l.replace("*", "") for l in b["lines"])) for b in beats]
+        cues = [(b["t0"], b["t1"], b.get("srt") or " ".join(l.replace("*", "") for l in b["lines"])) for b in beats]
         lib.write_srt(out.rsplit(".", 1)[0] + ".srt", cues)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "0", "-i", out, "-frames:v", "1",
                     out.rsplit(".", 1)[0] + "-cover.jpg"], check=True)

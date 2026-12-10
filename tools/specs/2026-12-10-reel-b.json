@@ -1,0 +1,102 @@
+{
+ "accent": [
+  46,
+  160,
+  104
+ ],
+ "clips": [
+  {
+   "file": "6338120.mp4",
+   "start": 0,
+   "dur": 9.0,
+   "pan": "lr"
+  },
+  {
+   "file": "6340277.mp4",
+   "start": 0.4,
+   "dur": 6.4,
+   "pan": "none"
+  },
+  {
+   "file": "6848142.mp4",
+   "start": 0.5,
+   "dur": 6.0,
+   "pan": "none"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 1.4,
+   "tag": "RINK FIELD GUIDE",
+   "lines": [
+    "The Skate Tier.",
+    "*Is this you?*"
+   ]
+  },
+  {
+   "t0": 1.4,
+   "t1": 4.8,
+   "tag": "MY TAKE",
+   "lines": [
+    "Past age 10,",
+    "*stop tying*",
+    "*their skates.*"
+   ]
+  },
+  {
+   "t0": 4.8,
+   "t1": 13.8,
+   "tag": "FIELD NOTES",
+   "panel": {
+    "style": "fieldcard",
+    "kicker": "SPECIES NO. 09",
+    "name": "The Skate Tier",
+    "rows": [
+     [
+      "Habitat",
+      "Locker room floor, 14 minutes before warm-ups."
+     ],
+     [
+      "Call",
+      "\"Tighter? ... Tighter? ... TIGHTER?\""
+     ],
+     [
+      "Diet",
+      "Cold coffee and lace bite."
+     ],
+     [
+      "How to spot",
+      "Kneeling on rubber mats. Kid is taller than them."
+     ]
+    ]
+   },
+   "srt": "The Skate Tier. Habitat: locker room floor, 14 minutes before warm-ups. Call: Tighter? Tighter? Tighter? Diet: cold coffee and lace bite. How to spot: kneeling on rubber mats. Kid is taller than them."
+  },
+  {
+   "t0": 13.8,
+   "t1": 17.4,
+   "tag": "IN FAIRNESS",
+   "lines": [
+    "Tight skates =",
+    "*no rolled ankles.*",
+    "I get it."
+   ]
+  },
+  {
+   "t0": 17.4,
+   "t1": 21.4,
+   "tag": "YOUR TURN",
+   "lines": [
+    "What age did",
+    "*you stop tying?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 211,
+  "bpm": 78,
+  "prog": "d_bm_em_a"
+ }
+}
