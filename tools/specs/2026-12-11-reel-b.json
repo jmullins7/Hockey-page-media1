@@ -1,0 +1,28 @@
+{
+ "name": "reel-b-4am-club-breakfast-where",
+ "layout": "dashboard",
+ "seed": 617,
+ "duration": 22,
+ "first": 1.4,
+ "step": 2.5,
+ "frost": [0.4, 7.0],
+ "kicker": "4 AM CLUB",
+ "title_small": "ICE AT 5:50. 20 MIN OUT.",
+ "hook": "Breakfast in the car doesn't count.",
+ "head": ["5:50 ICE.", "BREAKFAST WHERE?"],
+ "cover_sub": "Kitchen table, car, or rink lobby?",
+ "start_clock": "4:41",
+ "end_clock": "5:27",
+ "temp": "9°F",
+ "items": [
+  {"time": "4:41", "label": "Alarm.", "sub": "Ice at 5:50. Rink 20 minutes out.", "cap": "Alarm. Ice at 5:50. Rink 20 minutes out."},
+  {"time": "4:48", "label": "Kitchen.", "sub": "Toast in. He's asleep on the stairs.", "cap": "Kitchen. Toast in. He's asleep on the stairs."},
+  {"time": "4:56", "label": "Toast's up.", "sub": "He's on sock one. Slowly.", "cap": "Toast's up. He's on sock one. Slowly."},
+  {"time": "5:07", "label": "Pulling out.", "sub": "Toast in a napkin. Crumbs everywhere.", "cap": "Pulling out. Toast in a napkin. Crumbs everywhere."},
+  {"time": "5:19", "label": "Red light.", "sub": "Half a banana on the floor mat.", "cap": "Red light. Half a banana on the floor mat."},
+  {"time": "5:27", "label": "Rink lot.", "sub": "\"Dad, I'm starving.\"", "cap": "Rink lot. Dad, I'm starving."}
+ ],
+ "end": "I wanted a sit-down breakfast. We got toast at a red light. Again.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 70, "seed": 617, "prog": "e_csm_a_b", "drums": false, "arp_density": 0.55, "lead": "keys"}
+}

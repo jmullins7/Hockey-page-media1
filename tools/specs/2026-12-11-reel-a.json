@@ -1,0 +1,24 @@
+{
+ "name": "reel-a-24-hour-rule-annotated",
+ "layout": "signwall",
+ "seed": 619,
+ "duration": 22,
+ "first": 1.5,
+ "step": 3.0,
+ "kicker": "THE 24-HOUR RULE  ·  ANNOTATED",
+ "head": ["THE 24-HOUR RULE", "IS FOR US. NOT THEM."],
+ "cover_sub": "Genius or a gag order? My notes in red.",
+ "sign_kicker": "POSTED  ·  ALL PARENTS",
+ "sign_title": "THE 24-HOUR RULE",
+ "items": [
+  {"rule": "Wait 24 hours after a game to contact a coach.", "note": "Wrote an email at 9 PM. Deleted it at 7."},
+  {"rule": "No playing-time talk at the rink.", "note": "The lobby is not a meeting room."},
+  {"rule": "Email first. Then set up a meeting.", "note": "Feels like filing an HR complaint."},
+  {"rule": "Player talks to the coach before the parent.", "note": "The hardest one. Also the best."},
+  {"rule": "Safety concerns are the exception.", "note": "\"He looked sad\" is not one. Asked."}
+ ],
+ "circle": 3,
+ "end": "Half the parents I know call it a gag order. I call it the reason I still like our coach.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 86, "seed": 619, "prog": "a_e_fsm_d", "lead": "keys", "arp_density": 0.72}
+}

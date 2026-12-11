@@ -48,6 +48,11 @@ Each series gets its own look instead of the shared navy page:
                numbered room doors as the sides; points are pen-written hotel-notepad sheets taped to that door, the
                door's key-card LED blinks green per point, engraved kick-plate VOTES count, swinging DO NOT DISTURB
                hanger, YOUR CALL stamp (2026-12-09).
+  backyard  -> Debate Night variant: night backyard rink (stars, moon, snowy yard, homemade board-and-liner rink in
+               perspective, mini net, hose + shovel in the snowbanks); sides are hand-painted plywood signs on 2x4 stakes,
+               a string of patio lights sags between them and lights one bulb per point on that side, painted tally
+               circles, points are kraft-cardboard tags zip-tied to an orange snow fence that swing in, falling snow,
+               YOUR CALL stamp (2026-12-11). signwall bottom panel now auto-fits its headline.
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -2043,7 +2048,8 @@ def render_sign(spec, t, bg, lay, geom, notes):
         ImageDraw.Draw(ov).rounded_rectangle([40, 1560, W - 40, 1740], 28, fill=(14, 18, 26, int(220 * a)))
         img.alpha_composite(ov)
         draw_text_alpha(img, (W // 2, 1586), spec["kicker"], font(INTER_B, 32), RED, a, anchor="ma")
-        draw_text_alpha(img, (W // 2, 1632), " ".join(spec["head"]), font(ANTON, 70), WHITE, a, anchor="ma")
+        hl = " ".join(spec["head"])
+        draw_text_alpha(img, (W // 2, 1632), hl, font(ANTON, fit_size(ANTON, [hl], W - 140, 70, 44)), WHITE, a, anchor="ma")
     return img
 
 
@@ -3652,6 +3658,278 @@ def render_hoteldoors(spec, t, st):
     return img
 
 
+# ---------------------------------------------------------------- BACKYARD RINK (Debate Night) — added 2026-12-11
+# Night backyard: starry sky with a moon, snowy yard, a homemade rink in perspective (2x8 board frame, white
+# liner lip, flooded ice with a hose coiled in the snowbank, mini net, shovel). The two sides are hand-painted
+# plywood signs on 2x4 stakes. A string of patio lights sags between them; each point lights one more bulb on
+# that side (the tally), with the count painted on the sign. Points are kraft-cardboard tags written in marker,
+# zip-tied to a snow fence. Light snow falls the whole time. YOUR CALL stamp payoff.
+BY_COLS = [(198, 44, 52), (38, 86, 176)]
+BY_TAG_W = 452
+BY_X = [(64, 64 + BY_TAG_W), (W - 64 - BY_TAG_W, W - 64)]
+BY_TOP = 660          # first tag y
+BY_RINK_Y = 1330      # far edge of the rink
+BY_BULBS = 6          # bulbs per side
+
+
+def by_bg(seed, spec):
+    rng = random.Random(seed)
+    img = vgrad(W, H, (6, 10, 30), (34, 44, 82)).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    for _ in range(170):
+        x, y = rng.randrange(W), rng.randrange(0, 1050)
+        r = rng.choice([1, 1, 1, 2])
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(90, 230)))
+    # moon (crescent) with glow
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).ellipse([800, 300, 1000, 500], fill=(220, 228, 255, 90))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([850, 350, 950, 450], fill=(240, 240, 226, 255))
+    d.ellipse([872, 338, 972, 438], fill=(14, 20, 44, 255))
+    # tree line + roof silhouettes along the horizon
+    hz = 1110
+    pts = [(0, hz)]
+    x = 0
+    while x < W:
+        w = rng.randint(30, 70); h = rng.randint(60, 170)
+        pts += [(x + w // 2, hz - h), (x + w, hz)]
+        x += w
+    pts += [(W, hz), (W, H), (0, H)]
+    d.polygon(pts, fill=(10, 16, 30, 255))
+    # neighbour's house with a lit window, left
+    d.polygon([(40, hz - 40), (210, hz - 150), (380, hz - 40)], fill=(16, 20, 34, 255))
+    d.rectangle([70, hz - 40, 350, hz + 20], fill=(16, 20, 34, 255))
+    d.rectangle([250, hz - 22, 300, hz + 8], fill=(255, 208, 120, 255))
+    # snow field
+    snow = vgrad(W, H - hz, (176, 190, 214), (226, 234, 246)).convert("RGBA")
+    img.alpha_composite(snow, (0, hz))
+    d = ImageDraw.Draw(img)
+    # rink in perspective: far edge narrower
+    fy, ny = BY_RINK_Y, H + 40
+    fl, fr, nl, nr = 230, 850, -140, 1220
+    d.polygon([(fl - 22, fy - 26), (fr + 22, fy - 26), (nr + 40, ny), (nl - 40, ny)], fill=(122, 82, 46, 255))   # boards
+    d.polygon([(fl - 6, fy - 10), (fr + 6, fy - 10), (nr + 12, ny), (nl - 12, ny)], fill=(250, 252, 255, 255))  # liner lip
+    ice = vgrad(W, ny - fy, (150, 186, 220), (204, 226, 244)).convert("RGBA")
+    mask = Image.new("L", (W, ny - fy), 0)
+    ImageDraw.Draw(mask).polygon([(fl, 0), (fr, 0), (nr, ny - fy), (nl, ny - fy)], fill=255)
+    img.paste(ice, (0, fy), mask)
+    d = ImageDraw.Draw(img)
+    # skate scratches on the ice
+    for _ in range(26):
+        x = rng.uniform(320, 760); y = rng.uniform(fy + 30, H - 40)
+        d.arc([x - 90, y - 18, x + 90, y + 18], rng.uniform(180, 250), rng.uniform(290, 360), fill=(236, 244, 252, 200), width=2)
+    # moon reflection streak
+    rf = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(rf).ellipse([620, fy + 40, 760, H - 80], fill=(255, 255, 255, 60))
+    img.alpha_composite(rf.filter(ImageFilter.GaussianBlur(26)))
+    d = ImageDraw.Draw(img)
+    # board top highlight
+    d.line([(fl - 22, fy - 26), (fr + 22, fy - 26)], fill=(176, 128, 80, 255), width=6)
+    # mini net at the far end
+    cx = W // 2
+    d.rectangle([cx - 70, fy - 70, cx + 70, fy + 4], outline=(214, 40, 48, 255), width=7)
+    for k in range(-60, 70, 14):
+        d.line([(cx + k, fy - 64), (cx + k, fy)], fill=(230, 230, 236, 150), width=1)
+    for k in range(fy - 60, fy, 14):
+        d.line([(cx - 64, k), (cx + 64, k)], fill=(230, 230, 236, 150), width=1)
+    # snowbanks along both sides
+    for side in (0, 1):
+        for k in range(9):
+            bx = (-40 + k * 20) if side == 0 else (W + 40 - k * 20)
+            by = BY_RINK_Y + 40 + k * 70
+            r = 70 + k * 10
+            d.ellipse([bx - r, by - r // 2, bx + r, by + r // 2], fill=(236, 242, 250, 255))
+    # coiled green hose in the left bank, shovel in the right bank
+    for k in range(4):
+        d.ellipse([20 + k * 6, 1500 + k * 4, 170 - k * 6, 1560 - k * 4], outline=(40, 120, 70, 255), width=8)
+    d.line([(1010, 1440), (930, 1640)], fill=(120, 84, 48, 255), width=12)
+    d.polygon([(912, 1630), (968, 1650), (946, 1730), (880, 1706)], fill=(40, 40, 46, 255))
+    # snow fence across the yard behind the tags (orange plastic lattice)
+    fence_top, fence_bot = BY_TOP - 40, BY_RINK_Y - 70
+    fen = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fen)
+    for x in range(-200, W + 200, 46):
+        fd.line([(x, fence_top), (x + 120, fence_bot)], fill=(232, 120, 40, 80), width=4)
+        fd.line([(x + 120, fence_top), (x, fence_bot)], fill=(232, 120, 40, 80), width=4)
+    img.alpha_composite(fen)
+    d = ImageDraw.Draw(img)
+    # dark scrim behind the question so it stays readable
+    top = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(top)
+    for k in range(330):
+        td.line([(0, k), (W, k)], fill=(4, 6, 16, int(220 * (1 - k / 330) ** 1.2)))
+    img.alpha_composite(top)
+    # 2x4 stakes + painted plywood signs
+    d = ImageDraw.Draw(img)
+    for k in (0, 1):
+        x0, x1 = BY_X[k]
+        cxk = (x0 + x1) // 2
+        d.rectangle([cxk - 12, 400, cxk + 12, fence_bot + 30], fill=(150, 112, 70, 255))
+        ply = _wood(x1 - x0, 150, seed + 40 + k, base=(208, 176, 128)).convert("RGBA")
+        pd = ImageDraw.Draw(ply)
+        pd.rectangle([10, 10, ply.width - 10, ply.height - 10], fill=BY_COLS[k] + (230,))
+        label = spec["sides"][k]
+        f = font(ANTON, fit_size(ANTON, [label], ply.width - 150, 80, 40))
+        pd.text((24 + (ply.width - 150) // 2, ply.height // 2), label, font=f, fill=(250, 246, 236), anchor="mm")
+        # brush-edge roughness
+        for _ in range(60):
+            px = random.Random(seed + k * 99 + _).randint(10, ply.width - 10)
+            pd.line([(px, 8), (px + 3, 14)], fill=(208, 176, 128, 255), width=2)
+        sh = Image.new("RGBA", (ply.width + 40, ply.height + 40), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([20, 26, ply.width + 20, ply.height + 26], fill=(0, 0, 0, 140))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)), (x0 - 20, 350))
+        img.alpha_composite(ply, (x0, 340))
+    return img
+
+
+def by_wire():
+    """One sagging string of patio lights under each sign: [(wire points, bulb points)] per side."""
+    out = []
+    for k in (0, 1):
+        x0, x1 = BY_X[k]
+        xa, xb, ya = x0 + 6, x1 - 6, 520
+        wire = [(xa + (xb - xa) * u / 40, ya + 46 * (1 - (2 * u / 40 - 1) ** 2)) for u in range(41)]
+        bulbs = []
+        for j in range(BY_BULBS):
+            u = (j + 0.5) / BY_BULBS
+            bulbs.append((xa + (xb - xa) * u, ya + 46 * (1 - (2 * u - 1) ** 2)))
+        out.append((wire, bulbs))
+    return out
+
+
+def by_tag(lines, seed, color):
+    rng = random.Random(seed)
+    f = font(MARKER, 36)
+    lh = 46
+    w = BY_TAG_W; h = 34 + len(lines) * lh + 20
+    card = noise_overlay(vgrad(w, h, (196, 160, 112), (178, 142, 96)), 5, seed).convert("RGBA")
+    d = ImageDraw.Draw(card)
+    # corrugation lines + punched holes for the zip ties
+    for x in range(8, w, 12):
+        d.line([(x, 0), (x, h)], fill=(170, 134, 90, 120), width=1)
+    d.rectangle([0, 0, 10, h], fill=color + (255,))
+    for hx in (40, w - 40):
+        d.ellipse([hx - 8, 10, hx + 8, 26], fill=(60, 44, 30, 255))
+    for k, s in enumerate(lines):
+        d.text((w // 2 + 6, 30 + k * lh), s, font=f, fill=(24, 22, 22), anchor="ma")
+    out = Image.new("RGBA", (w + 40, h + 50), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([22, 30, w + 22, h + 30], fill=(0, 0, 0, 130))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
+    out.alpha_composite(card, (14, 18))
+    zd = ImageDraw.Draw(out)
+    for hx in (54, w - 26):   # black zip ties looping through the holes
+        zd.rounded_rectangle([hx - 6, 0, hx + 6, 40], 5, outline=(20, 20, 22, 255), width=4)
+    return out.rotate(rng.uniform(-2.5, 2.5), expand=True, resample=Image.BICUBIC)
+
+
+def by_setup(spec):
+    seed = spec.get("seed", 3)
+    st = {"bg": by_bg(seed, spec), "wire": by_wire()}
+    q = spec["question"]
+    qs = fit_size(ANTON, q, W - 2 * 60, 92, 60)
+    st["qf"] = font(ANTON, qs); st["qlh"] = int(qs * 1.06)
+    nf = font(MARKER, 36)
+    tags, ys = [], [BY_TOP, BY_TOP]
+    for i, (side, txt) in enumerate(spec["points"]):
+        lines = wrap(nf, txt, BY_TAG_W - 50)
+        if len(lines) == 2:
+            lines = balanced(nf, txt, BY_TAG_W - 50)
+        im = by_tag(lines, seed + 70 + i, BY_COLS[side])
+        x0, _ = BY_X[side]
+        tags.append((side, im, x0 - 14, ys[side]))
+        ys[side] += im.height - 2
+    assert max(ys) < BY_RINK_Y - 30, f"tag overflow {ys}"
+    st["tags"] = tags
+    st["stamp"] = stamp_img(spec.get("stamp", "YOUR CALL"))
+    rng = random.Random(seed + 5)
+    st["flakes"] = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(40, 110), rng.uniform(1.5, 4.5), rng.uniform(0, 6)) for _ in range(140)]
+    return st
+
+
+def by_bulb(img, x, y, col, lit):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x - 6, y, x + 6, y + 12], fill=(30, 30, 30, 255))
+    if lit:
+        g = Image.new("RGBA", (120, 140), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse([20, 30, 100, 120], fill=col + (170,))
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(14)), (int(x) - 60, int(y) - 40))
+        d = ImageDraw.Draw(img)
+        d.ellipse([x - 13, y + 8, x + 13, y + 42], fill=tuple(min(255, c + 70) for c in col) + (255,))
+        d.ellipse([x - 5, y + 14, x + 3, y + 24], fill=(255, 255, 255, 220))
+    else:
+        d.ellipse([x - 13, y + 8, x + 13, y + 42], fill=(70, 74, 86, 255), outline=(120, 124, 136, 255), width=2)
+
+
+def render_backyard(spec, t, st):
+    img = st["bg"].copy()
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (W // 2, 40), spec["kicker"], font(INTER_B, 40), (255, 120, 110), a, anchor="ma")
+    for i, ln in enumerate(spec["question"]):
+        qa = ease((t - COVER_SECS - 0.1 - i * 0.35) / 0.35)
+        draw_text_alpha(img, (W // 2, 96 + i * st["qlh"]), ln, st["qf"], WHITE if i == 0 else (255, 214, 120), qa,
+                        dy=int(18 * (1 - qa)), anchor="ma")
+    t0, step = spec["first"], spec["step"]
+    end_t = t0 + len(st["tags"]) * step
+    counts = [0, 0]
+    for i, (side, im, x, y) in enumerate(st["tags"]):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        counts[side] += 1
+        p = min(1.0, (t - ti) / 0.3)
+        # tag swings in from its zip ties: small damped rotation
+        ang = 9 * math.exp(-5 * (t - ti)) * math.cos(14 * (t - ti))
+        im2 = im.rotate(ang, center=(im.width // 2, 0), resample=Image.BICUBIC) if abs(ang) > 0.2 else im
+        if p < 1:
+            im2 = im2.copy(); im2.putalpha(im2.getchannel("A").point(lambda v: int(v * p)))
+        img.alpha_composite(im2, (x, y - int(30 * (1 - ease(p)))))
+    # string lights: wire, then bulbs (left half side 0, right half side 1)
+    cols = [(255, 120, 110), (130, 180, 255)]
+    for k, (wire, bulbs) in enumerate(st["wire"]):
+        ImageDraw.Draw(img).line(wire, fill=(20, 20, 24, 255), width=4)
+        for j, (bx, byy) in enumerate(bulbs):
+            by_bulb(img, bx, byy, cols[k], j < counts[k])
+    # painted tally on each sign corner
+    d = ImageDraw.Draw(img)
+    for k in (0, 1):
+        x0, x1 = BY_X[k]
+        d.ellipse([x1 - 118, 365, x1 - 18, 465], fill=(250, 246, 236, 255))
+        d.text((x1 - 68, 415), str(counts[k]), font=font(ANTON, 64), fill=BY_COLS[k], anchor="mm")
+    # falling snow
+    fl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fl)
+    for (fx, fy, sp, r, ph) in st["flakes"]:
+        y = (fy + sp * t) % H
+        x = fx + 14 * math.sin(t * 0.9 + ph)
+        fd.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 190))
+    img.alpha_composite(fl)
+    if t >= end_t:
+        sa = ease((t - end_t) / 0.22)
+        stp = st["stamp"]
+        sc = (1.5 - 0.5 * sa) * 0.72
+        s2 = stp.resize((int(stp.width * sc), int(stp.height * sc)), Image.BICUBIC)
+        if sa < 1:
+            s2.putalpha(s2.getchannel("A").point(lambda v: int(v * sa)))
+        img.alpha_composite(s2, (W // 2 - s2.width // 2, 1400 - s2.height // 2))
+        a2 = ease((t - end_t - 0.4) / 0.6)
+        f = font(INTER_B, 46)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1560
+        bot = top + 34 + len(el) * 60 + 80
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(10, 12, 22, int(236 * a2)))
+        img.alpha_composite(ov)
+        y = top + 30
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a2, dy=int(14 * (1 - a2)), anchor="ma")
+            y += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 10), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -3787,6 +4065,13 @@ def build(spec, outdir):
         frame = render_hoteldoors(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(236, 226, 210), panel=(16, 10, 8, 222))
+    elif kind == "backyard":
+        st = by_setup(spec)
+        render = lambda t: render_backyard(spec, t, st)
+        cues, end_t = split_cues(spec)
+        frame = render_backyard(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(220, 230, 246), panel=(6, 10, 26, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

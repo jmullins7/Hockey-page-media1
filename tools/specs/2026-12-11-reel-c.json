@@ -1,0 +1,25 @@
+{
+ "name": "reel-c-debate-night-backyard-rink",
+ "layout": "backyard",
+ "seed": 613,
+ "duration": 22,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": ["A BACKYARD RINK IS", "WORTH IT. FIGHT ME."],
+ "head": ["BACKYARD RINK:", "WORTH IT OR MONEY PIT?"],
+ "cover_sub": "Flooded at 11 PM in a parka. Pick a side.",
+ "sides": ["WORTH IT", "MONEY PIT"],
+ "points": [
+  [0, "Skating at 9 PM in your own boots."],
+  [1, "The water bill in January."],
+  [0, "Every kid on the street shows up."],
+  [1, "One warm week. Pond. Then puddle."],
+  [0, "Ice is $350 an hour. This is free-ish."],
+  [1, "A dead brown rectangle till May."]
+ ],
+ "stamp": "YOUR CALL",
+ "end": "Built one last winter. Flooded it at 11 PM in a parka. I'd do it again. Probably.",
+ "follow": "Follow for more from the rink.",
+ "music": {"bpm": 90, "seed": 613, "prog": "bb_f_gm_eb", "drums": true, "lead": "pluck", "arp_density": 0.7}
+}
