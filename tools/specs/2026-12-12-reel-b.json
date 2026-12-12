@@ -1,0 +1,65 @@
+{
+ "name": "reel-b-4am-club-lobby-at-615",
+ "layout": "hotel",
+ "seed": 1211,
+ "duration": 22,
+ "first": 1.6,
+ "step": 2.4,
+ "kicker": "4 AM CLUB  \u00b7  HOTEL EDITION",
+ "title_small": "TOURNAMENT SATURDAY",
+ "hook": "6:15 lobby, 7:30 game. Too early.",
+ "head": [
+  "LOBBY AT 6:15.",
+  "GAME AT 7:30?"
+ ],
+ "cover_sub": "75 minutes early. Smart, or too much?",
+ "start_clock": "5:04",
+ "end_clock": "6:15",
+ "items": [
+  {
+   "time": "5:04",
+   "label": "Alarm. Not mine.",
+   "sub": "His. He set it himself.",
+   "cap": "Alarm. Not mine. His. He set it himself."
+  },
+  {
+   "time": "5:11",
+   "label": "Bathroom line.",
+   "sub": "Three people. One mirror.",
+   "cap": "Bathroom line. Three people. One mirror."
+  },
+  {
+   "time": "5:26",
+   "label": "Whites or darks?",
+   "sub": "Group chat says both.",
+   "cap": "Whites or darks? Group chat says both."
+  },
+  {
+   "time": "5:38",
+   "label": "Waffle iron opens at 6.",
+   "sub": "We leave at 6:05. Banana.",
+   "cap": "Waffle iron opens at 6. We leave at 6:05. Banana."
+  },
+  {
+   "time": "5:52",
+   "label": "Bag wheels in the hall.",
+   "sub": "Squeak. Whole floor's up now.",
+   "cap": "Bag wheels in the hall. Squeak. Whole floor's up now."
+  },
+  {
+   "time": "6:15",
+   "label": "Lobby.",
+   "sub": "Twelve kids. No coach yet.",
+   "cap": "Lobby. Twelve kids. No coach yet."
+  }
+ ],
+ "end": "Coach walked in at 6:40 holding a coffee. I'd still rather be early. I think.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 66,
+  "seed": 1211,
+  "prog": "eb_cm_ab_bb",
+  "drums": false,
+  "arp_density": 0.55
+ }
+}

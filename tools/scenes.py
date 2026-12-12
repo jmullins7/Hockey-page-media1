@@ -53,6 +53,10 @@ Each series gets its own look instead of the shared navy page:
                a string of patio lights sags between them and lights one bulb per point on that side, painted tally
                circles, points are kraft-cardboard tags zip-tied to an orange snow fence that swing in, falling snow,
                YOUR CALL stamp (2026-12-11). signwall bottom panel now auto-fits its headline.
+  centerice -> Debate Night variant: top-down center ice (scratched, glare-lit ice, red line splitting the two sides,
+               faceoff circle), side banners on the dasher boards with counts, each point is a puck shot from the dot that
+               leaves a spray trail and lands its card, pucks line up per side as the tally, a two-color A/B coin spins on
+               the dot the whole reel and never lands, YOUR CALL stamp (2026-12-12). hotel gains an optional "hook".
   scoreboard-> topical/parents' scoreboard: rink rafters + scoreboard, amber seven-segment
                stat rows that light up one by one (2026-11-27).
 
@@ -866,8 +870,17 @@ def render_hotel(spec, t, bg, lay):
     a = ease((t - COVER_SECS) / 0.5)
     draw_text_alpha(img, (X, 110), spec["kicker"], font(INTER_B, 36), (255, 110, 100), a)
     draw_text_alpha(img, (X, 160), spec["title_small"], font(ANTON, 88), WHITE, a)
-    # log on a dark translucent panel
+    # optional stance hook (2026-12-12): lands by ~1 s so the first line is a take, not scene-setting
     y = 330
+    if spec.get("hook"):
+        ah = ease((t - COVER_SECS - 0.2) / 0.35)
+        hf = font(ANTON, 54)
+        hy = 276
+        for ln in wrap(hf, spec["hook"], W - 2 * X):
+            draw_text_alpha(img, (X, hy), ln, hf, (255, 196, 120), ah, dy=int(10 * (1 - ah)))
+            hy += 62
+        y = hy + 40
+    # log on a dark translucent panel
     for i, it in enumerate(items):
         ti = t0 + i * step
         if t < ti:
@@ -3930,6 +3943,222 @@ def render_backyard(spec, t, st):
     return img
 
 
+# ---------------------------------------------------------------- CENTER ICE (Debate Night) — added 2026-12-12
+# Top-down center ice with the red line splitting the screen into the two sides. A two-color coin
+# spins on the faceoff dot the whole time (it never lands: the viewer decides). Each point is shot
+# as a puck from the dot to its side, leaving a skate-spray trail, and the card lands where the puck
+# stops; pucks collect along that side's boards as the physical tally.
+CI_TOP = 470
+CI_DOT = (540, 1330)
+CI_COLS = [(214, 46, 58), (46, 104, 206)]
+CI_COLW = 466
+CI_X = [40, W - 40 - CI_COLW]
+
+
+def ci_bg(seed):
+    rng = random.Random(seed)
+    img = vgrad(W, H, (232, 240, 247), (214, 226, 236)).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    # arena glare spots on the ice
+    gl = Image.new("RGBA", (W, H), (255, 255, 255, 0))  # white transparent so the blur doesn't bleed grey
+    gd = ImageDraw.Draw(gl)
+    for _ in range(5):
+        x, y, r = rng.uniform(100, W - 100), rng.uniform(600, 1800), rng.uniform(140, 260)
+        gd.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(255, 255, 255, 70))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
+    # skate scratches: long shallow arcs
+    sc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sc)
+    for _ in range(170):
+        x0, y0 = rng.uniform(-100, W + 100), rng.uniform(CI_TOP, H)
+        ang = rng.uniform(0, math.pi); ln = rng.uniform(120, 520); bend = rng.uniform(-0.6, 0.6)
+        pts = []
+        for k in range(12):
+            u = k / 11
+            a2 = ang + bend * u
+            pts.append((x0 + math.cos(a2) * ln * u, y0 + math.sin(a2) * ln * u))
+        sd.line(pts, fill=(150, 170, 190, rng.randint(25, 70)), width=rng.choice([1, 2, 2, 3]))
+    img.alpha_composite(sc)
+    d = ImageDraw.Draw(img)
+    # painted lines under the ice: faded, slightly soft
+    pl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pl)
+    pd.rectangle([W // 2 - 13, CI_TOP, W // 2 + 13, H], fill=(206, 40, 52, 210))
+    for y in range(CI_TOP + 20, H, 90):  # center-line notches
+        pd.rectangle([W // 2 - 4, y, W // 2 + 4, y + 34], fill=(240, 244, 248, 200))
+    for x in (22, W - 22):
+        pd.rectangle([x - 12, CI_TOP, x + 12, H], fill=(40, 92, 190, 170))  # blue lines at the edges
+    cx, cy = CI_DOT
+    pd.ellipse([cx - 230, cy - 230, cx + 230, cy + 230], outline=(40, 92, 190, 200), width=9)
+    pd.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=(40, 92, 190, 220))
+    img.alpha_composite(pl.filter(ImageFilter.GaussianBlur(1.6)))
+    img = noise_overlay(img.convert("RGB"), 7, seed).convert("RGBA")
+    # dark arena strip at the top (glass + stands) for the kicker and question
+    top = vgrad(W, CI_TOP - 120, (10, 12, 20), (24, 28, 40)).convert("RGBA")
+    img.alpha_composite(top, (0, 0))
+    d = ImageDraw.Draw(img)
+    # dasher board with a yellow kick plate along the top of the ice
+    d.rectangle([0, CI_TOP - 120, W, CI_TOP - 14], fill=(236, 238, 240, 255))
+    d.rectangle([0, CI_TOP - 34, W, CI_TOP - 14], fill=(236, 196, 52, 255))
+    d.rectangle([0, CI_TOP - 14, W, CI_TOP], fill=(120, 130, 140, 255))
+    return img
+
+
+def ci_card(lines, side):
+    f = font(INTER_B, 40)
+    h = 34 + len(lines) * 52 + 26
+    im = Image.new("RGBA", (CI_COLW, h + 12), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([6, 10, CI_COLW - 2, h + 8], 18, fill=(0, 20, 40, 70))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, CI_COLW - 8, h], 18, fill=(14, 18, 30, 236))
+    bx = 0 if side == 0 else CI_COLW - 8 - 14
+    d.rounded_rectangle([bx, 0, bx + 14, h], 7, fill=CI_COLS[side] + (255,))
+    y = 30
+    for ln in lines:
+        d.text((34 if side == 0 else 26, y), ln, font=f, fill=WHITE)
+        y += 52
+    return im
+
+
+def draw_puck_top(img, x, y, r=26, a=1.0):
+    d = ImageDraw.Draw(img)
+    d.ellipse([x - r + 3, y - r + 5, x + r + 3, y + r + 5], fill=(0, 20, 40, int(60 * a)))
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(18, 18, 22, int(255 * a)))
+    d.ellipse([x - r + 6, y - r + 6, x + r - 6, y + r - 6], outline=(60, 62, 70, int(255 * a)), width=2)
+
+
+def ci_coin(t, labels=("A", "B"), R=118):
+    """The coin spins on the dot: its apparent width follows |cos|, the face shown follows the sign."""
+    ph = t * 5.2
+    c = math.cos(ph)
+    w = max(6, int(abs(c) * R))
+    side = 0 if c >= 0 else 1
+    im = Image.new("RGBA", (2 * R + 40, 2 * R + 60), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy = R + 20, R + 20
+    d.ellipse([cx - w + 8, cy - R + 18, cx + w + 8, cy + R + 22], fill=(0, 20, 40, 60))
+    rim = (196, 160, 72, 255)
+    d.ellipse([cx - w - 6, cy - R, cx + w + 6, cy + R], fill=rim)
+    d.ellipse([cx - w, cy - R + 6, cx + w, cy + R - 6], fill=CI_COLS[side] + (255,))
+    if w > 60:
+        f = font(ANTON, 64)
+        lab = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0))
+        ImageDraw.Draw(lab).text((R, R), labels[side], font=f, fill=(250, 246, 236, 255), anchor="mm")
+        lab = lab.resize((max(1, int(2 * R * w / R)), 2 * R), Image.BICUBIC)
+        im.alpha_composite(lab, (cx - lab.width // 2, cy - R))
+    return im
+
+
+def ci_setup(spec):
+    seed = spec.get("seed", 3)
+    st = {"bg": ci_bg(seed)}
+    q = spec["question"]
+    qs = fit_size(ANTON, q, W - 2 * 60, 92, 60)
+    st["qf"] = font(ANTON, qs); st["qlh"] = int(qs * 1.06)
+    f = font(INTER_B, 40)
+    cards, ys = [], [CI_TOP + 28, CI_TOP + 28]
+    for i, (side, txt) in enumerate(spec["points"]):
+        lines = wrap(f, txt, CI_COLW - 70)
+        im = ci_card(lines, side)
+        cards.append((side, im, CI_X[side], ys[side]))
+        ys[side] += im.height + 6
+    assert max(ys) < CI_DOT[1] - 212, f"card overflow {ys}"
+    st["cards"] = cards
+    st["stamp"] = stamp_img(spec.get("stamp", "YOUR CALL"))
+    rng = random.Random(seed + 9)
+    st["spray"] = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(2, 6)) for _ in range(26)]
+    return st
+
+
+def render_centerice(spec, t, st):
+    img = st["bg"].copy()
+    a = ease((t - COVER_SECS) / 0.3)
+    draw_text_alpha(img, (W // 2, 34), spec["kicker"], font(INTER_B, 40), (255, 120, 110), a, anchor="ma")
+    for i, ln in enumerate(spec["question"]):
+        qa = ease((t - COVER_SECS - 0.1 - i * 0.35) / 0.35)
+        draw_text_alpha(img, (W // 2, 88 + i * st["qlh"]), ln, st["qf"], WHITE if i == 0 else (255, 214, 120), qa,
+                        dy=int(18 * (1 - qa)), anchor="ma")
+    t0, step = spec["first"], spec["step"]
+    end_t = t0 + len(st["cards"]) * step
+    counts = [0, 0]
+    pucks = []
+    for i, (side, im, x, y) in enumerate(st["cards"]):
+        ti = t0 + i * step
+        if t < ti:
+            continue
+        counts[side] += 1
+        # puck flight from the dot to the card's landing spot (0.32 s), then the card drops in
+        tx = x + (60 if side == 0 else CI_COLW - 60); ty = y + im.height // 2
+        u = min(1.0, (t - ti) / 0.32)
+        e = 1 - (1 - u) ** 3
+        px = CI_DOT[0] + (tx - CI_DOT[0]) * e; py = CI_DOT[1] + (ty - CI_DOT[1]) * e
+        if u < 1:
+            sp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(sp)
+            sd.line([CI_DOT, (px, py)], fill=(255, 255, 255, 120), width=10)
+            img.alpha_composite(sp.filter(ImageFilter.GaussianBlur(5)))
+            draw_puck_top(img, px, py)
+        else:
+            # ice spray where the puck stopped, fading
+            k = t - ti - 0.32
+            if k < 0.5:
+                d = ImageDraw.Draw(img)
+                for (dx, dy, r) in st["spray"]:
+                    rr = r * (1 + k * 2)
+                    sx, sy = tx + dx * 90 * (0.4 + k * 2), ty + dy * 50 * (0.4 + k * 2)
+                    d.ellipse([sx - rr, sy - rr, sx + rr, sy + rr], fill=(255, 255, 255, int(220 * (1 - k / 0.5))))
+            p = min(1.0, (t - ti - 0.22) / 0.25)
+            if p > 0:
+                im2 = im
+                if p < 1:
+                    im2 = im.copy(); im2.putalpha(im2.getchannel("A").point(lambda v: int(v * p)))
+                img.alpha_composite(im2, (x, y + int(16 * (1 - ease(p)))))
+            pucks.append(side)
+    # side banners on the dasher boards with the running count
+    d = ImageDraw.Draw(img)
+    for k in (0, 1):
+        x0 = CI_X[k]
+        d.rounded_rectangle([x0, CI_TOP - 108, x0 + CI_COLW - 8, CI_TOP - 42], 12, fill=CI_COLS[k] + (255,))
+        d.text((x0 + 24, CI_TOP - 75), spec["sides"][k], font=font(ANTON, 52), fill=(250, 246, 236), anchor="lm")
+        cxn = x0 + CI_COLW - 8 - 44
+        d.ellipse([cxn - 30, CI_TOP - 105, cxn + 30, CI_TOP - 45], fill=(250, 246, 236, 255))
+        d.text((cxn, CI_TOP - 75), str(counts[k]), font=font(ANTON, 44), fill=CI_COLS[k], anchor="mm")
+    # landed pucks line up along each side's edge under the cards (physical tally)
+    nk = [0, 0]
+    for sdx in pucks:
+        n = nk[sdx]; nk[sdx] += 1
+        bx = 90 + n * 66 if sdx == 0 else W - 90 - n * 66
+        draw_puck_top(img, bx, CI_DOT[1] - 180, r=24)
+    # the coin never stops spinning
+    coin = ci_coin(t, tuple(spec.get("coin", ["A", "B"])))
+    img.alpha_composite(coin, (CI_DOT[0] - coin.width // 2, CI_DOT[1] - 138))
+    if t >= end_t:
+        sa = ease((t - end_t) / 0.22)
+        stp = st["stamp"]
+        sc = (1.5 - 0.5 * sa) * 0.7
+        s2 = stp.resize((int(stp.width * sc), int(stp.height * sc)), Image.BICUBIC)
+        if sa < 1:
+            s2.putalpha(s2.getchannel("A").point(lambda v: int(v * sa)))
+        img.alpha_composite(s2, (W - 40 - s2.width, CI_DOT[1] + 40 - s2.height // 2))
+        a2 = ease((t - end_t - 0.4) / 0.6)
+        f = font(INTER_B, 46)
+        el = wrap(f, spec["end"], W - 2 * X - 20)
+        top = 1600
+        bot = top + 34 + len(el) * 60 + 76
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle([40, top, W - 40, bot], 28, fill=(10, 12, 22, int(236 * a2)))
+        img.alpha_composite(ov)
+        y = top + 30
+        for ln in el:
+            draw_text_alpha(img, (W // 2, y), ln, f, WHITE, a2, dy=int(14 * (1 - a2)), anchor="ma")
+            y += 60
+        a3 = ease((t - end_t - 1.4) / 0.6)
+        draw_text_alpha(img, (W // 2, y + 8), spec["follow"], font(INTER_B, 38), (255, 120, 110), a3, anchor="ma")
+    return img
+
+
 def n_items(items):
     return len(items)
 
@@ -4072,6 +4301,13 @@ def build(spec, outdir):
         frame = render_backyard(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
         frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
         cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(220, 230, 246), panel=(6, 10, 26, 222))
+    elif kind == "centerice":
+        st = ci_setup(spec)
+        render = lambda t: render_centerice(spec, t, st)
+        cues, end_t = split_cues(spec)
+        frame = render_centerice(spec, spec["first"] + len(spec["points"]) * spec["step"] - 0.3, st).convert("RGB")
+        frame = Image.blend(frame.filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), (0, 0, 0)), 0.4)
+        cov = cover_card(frame, spec["kicker"], spec["head"], spec.get("cover_sub"), kcolor=(255, 120, 110), scolor=(226, 234, 244), panel=(8, 12, 26, 222))
     else:
         raise SystemExit("unknown layout " + kind)
     cues.append((end_t + 1.2, dur, spec["follow"]))

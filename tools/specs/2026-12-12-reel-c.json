@@ -1,0 +1,63 @@
+{
+ "name": "reel-c-debate-night-play-up-or-stay-put",
+ "layout": "centerice",
+ "seed": 1212,
+ "duration": 22,
+ "first": 1.9,
+ "step": 2.4,
+ "kicker": "DEBATE NIGHT",
+ "question": [
+  "PLAYING UP IS",
+  "OVERRATED. FIGHT ME."
+ ],
+ "head": [
+  "ASKED TO PLAY UP.",
+  "YES OR NO?"
+ ],
+ "cover_sub": "One age group up, or stay where they are? Pick a side.",
+ "sides": [
+  "PLAY UP",
+  "STAY PUT"
+ ],
+ "points": [
+  [
+   0,
+   "Better players make you better. Fast."
+  ],
+  [
+   1,
+   "Top line at home beats fourth line up."
+  ],
+  [
+   0,
+   "Bored at their own level? That's real."
+  ],
+  [
+   1,
+   "Friends. Confidence. Actual ice time."
+  ],
+  [
+   0,
+   "The coach asked. That means something."
+  ],
+  [
+   1,
+   "Smallest kid out there, every shift."
+  ]
+ ],
+ "stamp": "YOUR CALL",
+ "end": "Ours got asked last spring. We said stay. Most days I think we were right. Some nights I'm not sure.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 96,
+  "seed": 1212,
+  "prog": "a_fsm_d_e",
+  "drums": true,
+  "lead": "pluck",
+  "arp_density": 0.75
+ },
+ "coin": [
+  "UP",
+  "STAY"
+ ]
+}

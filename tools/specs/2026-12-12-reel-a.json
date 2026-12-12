@@ -1,0 +1,48 @@
+{
+ "name": "reel-a-field-guide-lobby-coach",
+ "layout": "fieldguide",
+ "icon": "whistle",
+ "seed": 1210,
+ "duration": 21,
+ "first": 1.6,
+ "step": 2.6,
+ "kicker": "RINK FIELD GUIDE  \u00b7  NO. 10",
+ "hook": "HE MEANS WELL. HE NEVER STOPS.",
+ "head": [
+  "THE LOBBY",
+  "COACH"
+ ],
+ "latin": "Coachus continentalis",
+ "cover_sub": "Every tournament hotel has one. Is it you?",
+ "entries": [
+  {
+   "label": "HABITAT",
+   "text": "Hotel lobby, 10 PM, by the waffle iron."
+  },
+  {
+   "label": "CALL",
+   "text": "\"Stick on the ice. STICK ON ICE.\""
+  },
+  {
+   "label": "DIET",
+   "text": "Free lobby cookies. Game-film replays."
+  },
+  {
+   "label": "HOW TO SPOT",
+   "text": "Rolled-up game sheet. Pen behind ear."
+  },
+  {
+   "label": "BEHAVIOR",
+   "text": "Draws power plays on napkins. For 9U."
+  }
+ ],
+ "end": "Watched one run a napkin power play at 10 PM last weekend. I took notes.",
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "bpm": 104,
+  "seed": 1210,
+  "prog": "f_am_bb_c",
+  "lead": "pluck",
+  "arp_density": 0.8
+ }
+}
