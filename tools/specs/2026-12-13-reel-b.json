@@ -1,0 +1,293 @@
+{
+ "name": "reel-b-4am-club-sunday-540-ice",
+ "duration": 22.1,
+ "audio": {
+  "series": "fouram",
+  "bpm": 76,
+  "key": "E",
+  "mode": "minor",
+  "prog": "i_VI_III_VII",
+  "seed": 1311,
+  "tape": true
+ },
+ "accent": [
+  226,
+  40,
+  52
+ ],
+ "follow": "Follow for more from the rink.",
+ "follow_at": 19.6,
+ "shots": [
+  {
+   "img": "assets/photos/parking-lot-snow-night.jpg",
+   "t0": 0,
+   "t1": 1.6,
+   "move": "push",
+   "grade": "night",
+   "focus": [
+    0.42,
+    0.5
+   ]
+  },
+  {
+   "img": "assets/photos/streetlight-snowfall.jpg",
+   "t0": 1.6,
+   "t1": 4.0,
+   "move": "pull",
+   "grade": "night",
+   "focus": [
+    0.45,
+    0.4
+   ]
+  },
+  {
+   "img": "assets/photos/frosted-windshield.jpg",
+   "t0": 4.0,
+   "t1": 8.0,
+   "move": "push",
+   "grade": "night",
+   "crop": [
+    0,
+    0,
+    1,
+    0.78
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "clip": "dark-road-predawn",
+   "start": 0.5,
+   "t0": 8.0,
+   "t1": 12.0,
+   "move": "push",
+   "grade": "night",
+   "focus": [
+    0.55,
+    0.5
+   ]
+  },
+  {
+   "img": "assets/photos/puck-outdoor-night.jpg",
+   "t0": 12.0,
+   "t1": 16.0,
+   "move": "push",
+   "grade": "night",
+   "focus": [
+    0.35,
+    0.65
+   ]
+  },
+  {
+   "img": "assets/photos/rink-doorway-silhouettes.jpg",
+   "t0": 16.0,
+   "t1": 20.5,
+   "move": "pull",
+   "grade": "night",
+   "focus": [
+    0.55,
+    0.5
+   ]
+  },
+  {
+   "img": "assets/photos/parking-lot-snow-night.jpg",
+   "t0": 20.5,
+   "t1": 22.1,
+   "move": "push",
+   "grade": "night",
+   "focus": [
+    0.42,
+    0.5
+   ],
+   "trans": "flash"
+  }
+ ],
+ "beats": [
+  {
+   "type": "head",
+   "t0": 0,
+   "t1": 1.6,
+   "kicker": "4 AM CLUB",
+   "lines": [
+    "5:40 AM ICE.",
+    "ON A *SUNDAY?*"
+   ],
+   "static": true,
+   "maxsize": 220,
+   "yc": 800
+  },
+  {
+   "type": "head",
+   "t0": 1.6,
+   "t1": 4.0,
+   "kicker": "4 AM CLUB",
+   "lines": [
+    "SUNDAY ICE",
+    "SHOULD BE",
+    "*ILLEGAL.*"
+   ],
+   "maxsize": 220,
+   "yc": 800,
+   "sub": "I'm there anyway.",
+   "sub_at": 1.2
+  },
+  {
+   "type": "clock",
+   "t0": 4.0,
+   "t1": 8.0,
+   "kicker": "4 AM CLUB",
+   "start": [
+    4,
+    57
+   ],
+   "ticks": [
+    5.8,
+    7.2
+   ],
+   "lines": [
+    "WINDSHIELD'S FROZEN.",
+    "CAR'S COLDER THAN",
+    "THE *RINK.*"
+   ],
+   "line_size": 110,
+   "yc": 560,
+   "lines_yc": 1080
+  },
+  {
+   "type": "clock",
+   "t0": 8.0,
+   "t1": 12.0,
+   "kicker": "4 AM CLUB",
+   "start": [
+    5,
+    14
+   ],
+   "ticks": [
+    9.8,
+    11.2
+   ],
+   "lines": [
+    "THREE CARS IN THE LOT.",
+    "SAME *THREE DADS.*"
+   ],
+   "line_size": 110,
+   "yc": 560,
+   "lines_yc": 1050
+  },
+  {
+   "type": "clock",
+   "t0": 12.0,
+   "t1": 16.0,
+   "kicker": "4 AM CLUB",
+   "start": [
+    5,
+    40
+   ],
+   "ticks": [],
+   "lines": [
+    "PUCK DROPS.",
+    "COFFEE'S STILL",
+    "*TOO HOT.*"
+   ],
+   "line_size": 120,
+   "yc": 560,
+   "lines_yc": 1080
+  },
+  {
+   "type": "end",
+   "t0": 16.0,
+   "t1": 22.1,
+   "lines": [
+    "NOBODY'S",
+    "WATCHING.",
+    "THAT'S THE *POINT.*"
+   ],
+   "follow_at": 19.6,
+   "yc": 760,
+   "hold_to_end": true
+  }
+ ],
+ "sfx": [
+  {
+   "file": "assets/audio/sfx/wind_winter_loop.ogg",
+   "bed": true,
+   "gain": -29
+  },
+  {
+   "file": "assets/audio/sfx/keys_moving.ogg",
+   "t": 1.7,
+   "gain": -14,
+   "duck": -3
+  },
+  {
+   "file": "assets/audio/sfx/car_door_slam.ogg",
+   "t": 4.05,
+   "gain": -10,
+   "duck": -5
+  },
+  {
+   "file": "assets/audio/sfx/car_ignition.ogg",
+   "t": 4.7,
+   "gain": -15,
+   "dur": 2.2,
+   "duck": -3
+  },
+  {
+   "file": "assets/audio/sfx/footsteps_snow.ogg",
+   "t": 12.1,
+   "gain": -17,
+   "dur": 2.0
+  },
+  {
+   "file": "assets/audio/sfx/hit_wood_hard.ogg",
+   "t": 12.0,
+   "gain": -11,
+   "duck": -3
+  }
+ ],
+ "whoosh": {
+  "file": "assets/audio/sfx/whoosh_wind_short.ogg",
+  "gain": -17,
+  "dur": 0.5,
+  "lead": 0.15
+ },
+ "srt": [
+  [
+   0,
+   1.6,
+   "5:40 AM ice. On a Sunday?"
+  ],
+  [
+   1.6,
+   4.0,
+   "Sunday ice should be illegal. I'm there anyway."
+  ],
+  [
+   4.0,
+   8.0,
+   "4:57. Windshield's frozen. Car's colder than the rink."
+  ],
+  [
+   8.0,
+   12.0,
+   "5:14. Three cars in the lot. Same three dads."
+  ],
+  [
+   12.0,
+   16.0,
+   "5:40. Puck drops. Coffee's still too hot."
+  ],
+  [
+   16.0,
+   19.6,
+   "Nobody's watching. That's the point."
+  ],
+  [
+   19.6,
+   22.1,
+   "Follow for more from the rink."
+  ]
+ ]
+}

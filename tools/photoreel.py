@@ -81,7 +81,13 @@ def graded_source(path, crop=None, grade="cool", size=(W, H)):
     tw, th = int(size[0] * OVERSIZE), int(size[1] * OVERSIZE)
     s = max(tw / im.width, th / im.height)
     im = im.resize((max(tw, int(im.width * s + 0.5)), max(th, int(im.height * s + 0.5))), Image.LANCZOS)
-    a = np.asarray(im).astype(np.float32) / 255.0
+    out = grade_arr(np.asarray(im), grade)
+    _SRC[k] = out
+    return out
+
+
+def grade_arr(arr, grade="cool"):
+    a = arr.astype(np.float32) / 255.0
     g = GRADES[grade]
     a = a * g["expo"]
     lum = (a * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True)
@@ -91,9 +97,7 @@ def graded_source(path, crop=None, grade="cool", size=(W, H)):
     a = a * (sh * np.array(g["shadow"]) + (1 - sh) * np.array(g["high"]))
     a = a + g["lift"] / 255.0 * (1 - a)
     a = np.clip(a, 0, 1)
-    out = (a * 255).astype(np.uint8)
-    _SRC[k] = out
-    return out
+    return (a * 255).astype(np.uint8)
 
 
 def kb_frame(src, u, move, focus, size=(W, H), zoom=0.12):
@@ -124,10 +128,50 @@ def kb_frame(src, u, move, focus, size=(W, H), zoom=0.12):
     return cv2.warpAffine(src, M, (dw, dh), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
+STOCK = os.environ.get("STOCK_DIR", os.path.expanduser("~/stock"))
+_CLIPS = {}
+
+
+class ClipReader:
+    """Real video shots (added 2026-12-13): a persistent ffmpeg pipe per shot that crops the
+    clip to 9:16 around focus_x, scales to 1080x1920 and is read frame by frame in render
+    order; frames are graded with the same look as the stills."""
+    def __init__(self, shot):
+        f = os.path.join(STOCK, shot["clip"] + ".mp4")
+        if not os.path.exists(f):
+            lib = json.load(open(os.path.join(ROOT, "assets", "library.json")))
+            url = next(c["url"] for c in lib["clips"] if c["id"] == shot["clip"])
+            os.makedirs(STOCK, exist_ok=True)
+            subprocess.run(["curl", "-s", "-L", "-o", f, url], check=True)
+        fx = shot.get("focus", (0.5, 0.5))[0]
+        dur = shot["t1"] - shot["t0"] + 1.0
+        vf = f"crop=ih*9/16:ih:(iw-ih*9/16)*{fx}:0,scale={W}:{H}:flags=lanczos,fps={FPS}"
+        if shot.get("speed"):
+            vf = f"setpts=PTS/{shot['speed']}," + vf
+        self.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", str(shot.get("start", 0)), "-t", str(dur * shot.get("speed", 1)),
+                                   "-i", f, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+        self.idx, self.last, self.grade = -1, None, shot.get("grade", "cool")
+
+    def frame(self, n):
+        while self.idx < n:
+            buf = self.p.stdout.read(W * H * 3)
+            if len(buf) < W * H * 3:
+                break
+            self.last = grade_arr(np.frombuffer(buf, np.uint8).reshape(H, W, 3), self.grade)
+            self.idx += 1
+        return self.last
+
+
 def shot_at(shots, t, size=(W, H)):
     for i, s in enumerate(shots):
         if s["t0"] <= t < s["t1"] or i == len(shots) - 1:
             u = (t - s["t0"]) / max(0.01, s["t1"] - s["t0"])
+            if s.get("clip"):
+                key = (s["clip"], s["t0"])
+                if key not in _CLIPS:
+                    _CLIPS[key] = ClipReader(s)
+                fr = _CLIPS[key].frame(max(0, int(round((t - s["t0"]) * FPS))))
+                return i, kb_frame(fr, min(max(u, 0), 1.05), s.get("move", "push"), (0.5, 0.5), size, s.get("zoom", 0.06))
             src = graded_source(s["img"], s.get("crop"), s.get("grade", "cool"), size)
             return i, kb_frame(src, min(max(u, 0), 1.05), s.get("move", "push"), s.get("focus", (0.5, 0.5)), size, s.get("zoom", 0.12))
 
@@ -609,7 +653,7 @@ def build(spec, outdir):
     # ---- video
     vid = os.path.join(tmp, "video.mp4")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", vid], stdin=subprocess.PIPE)
+                          "-c:v", "libx264", "-preset", "medium", "-b:v", "7M", "-maxrate", "9M", "-bufsize", "14M", "-pix_fmt", "yuv420p", vid], stdin=subprocess.PIPE)
     nfr = int(round(dur * FPS))
     cover = None
     for fi in range(nfr):
@@ -652,6 +696,31 @@ def build(spec, outdir):
     return stats
 
 
+def render_frame(spec, t, fi=0):
+    active = [b for b in spec["beats"] if b["t0"] <= t < b["t1"] or (b is spec["beats"][-1] and t >= b["t0"])]
+    split = next((b for b in active if b["type"] == "split"), None)
+    if split:
+        fr = np.zeros((H, W, 3), np.uint8)
+        cv = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        r_split(cv, split, t, spec, fr)
+        fr = finish(fr, fi, scrim=0.25)
+    else:
+        fr = background(spec["shots"], t)
+        sc = max([b.get("scrim", 0.42) for b in active] or [0.42])
+        fr = finish(fr, fi, scrim=sc, scrim_mid=active[0].get("scrim_mid", 0.5) if active else 0.5)
+        cv = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for b in active:
+        {"head": r_head, "receipt": r_receipt, "clock": r_clock, "end": r_end}.get(b["type"], lambda *a: None)(cv, b, t, spec)
+    base = Image.fromarray(fr).convert("RGBA")
+    base.alpha_composite(cv)
+    return base.convert("RGB")
+
+
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
-    build(spec, sys.argv[2])
+    if len(sys.argv) > 3:  # preview: photoreel.py spec.json outdir t1,t2,...
+        for t in [float(x) for x in sys.argv[3].split(",")]:
+            _CLIPS.clear()
+            render_frame(spec, t).save(os.path.join(sys.argv[2], f"prev-{spec['name'][:7]}-{t:05.2f}.jpg"), quality=85)
+    else:
+        build(spec, sys.argv[2])

@@ -1,0 +1,240 @@
+{
+ "name": "reel-c-debate-night-coach-gift-chip-in-or-skip",
+ "duration": 22.5,
+ "audio": {
+  "series": "debate",
+  "bpm": 120,
+  "key": "F",
+  "mode": "major",
+  "prog": "vi_IV_I_V",
+  "seed": 1313
+ },
+ "accent": [
+  226,
+  40,
+  52
+ ],
+ "follow": "Follow for more from the rink.",
+ "follow_at": 20.6,
+ "shots": [
+  {
+   "clip": "hockey-skater-dark-rink",
+   "start": 0.6,
+   "t0": 0,
+   "t1": 4.0,
+   "move": "push",
+   "focus": [
+    0.62,
+    0.5
+   ]
+  },
+  {
+   "img": "assets/photos/net-closeup.jpg",
+   "t0": 4.0,
+   "t1": 19.0,
+   "move": "push"
+  },
+  {
+   "clip": "hockey-skater-dark-rink",
+   "start": 0.0,
+   "t0": 19.0,
+   "t1": 22.5,
+   "move": "pull",
+   "focus": [
+    0.62,
+    0.5
+   ],
+   "trans": "flash"
+  }
+ ],
+ "beats": [
+  {
+   "type": "head",
+   "t0": 0,
+   "t1": 1.5,
+   "kicker": "DEBATE NIGHT",
+   "lines": [
+    "COACH GIFT:",
+    "*CHIP IN*",
+    "OR SKIP IT?"
+   ],
+   "static": true,
+   "maxsize": 210,
+   "yc": 800
+  },
+  {
+   "type": "head",
+   "t0": 1.5,
+   "t1": 4.0,
+   "kicker": "DEBATE NIGHT",
+   "lines": [
+    "EVERY COACH",
+    "GETS A GIFT.",
+    "*FIGHT ME.*"
+   ],
+   "maxsize": 200,
+   "yc": 800,
+   "stagger": 0.09
+  },
+  {
+   "type": "split",
+   "t0": 4.0,
+   "t1": 19.0,
+   "sides": [
+    "CHIP IN",
+    "SKIP IT"
+   ],
+   "slope": 0.14,
+   "shots": [
+    {
+     "img": "assets/photos/wooden-rink-bleachers.jpg",
+     "focus": [
+      0.75,
+      0.55
+     ]
+    },
+    {
+     "img": "assets/photos/stick-puck-scratched-ice.jpg",
+     "focus": [
+      0.45,
+      0.6
+     ]
+    }
+   ],
+   "points": [
+    [
+     0,
+     "They give up every weekend too.",
+     4.7
+    ],
+    [
+     1,
+     "Not every family has $25 to spare in December.",
+     6.6
+    ],
+    [
+     0,
+     "One envelope from the whole team. Simple.",
+     8.5
+    ],
+    [
+     1,
+     "A card the kid writes means more.",
+     10.4
+    ],
+    [
+     0,
+     "Coaches are volunteers. Volunteers get thanked.",
+     12.3
+    ],
+    [
+     1,
+     "Paid coach? That's what the fees are for.",
+     14.2
+    ]
+   ],
+   "tally_at": 16.1,
+   "question_at": 16.7,
+   "question": [
+    "WHICH SIDE",
+    "ARE YOU *ON?*"
+   ]
+  },
+  {
+   "type": "end",
+   "t0": 19.0,
+   "t1": 22.5,
+   "lines": [
+    "WE CHIPPED IN.",
+    "THE KID'S CARD",
+    "IS WHAT THEY *KEEP.*"
+   ],
+   "follow_at": 20.6,
+   "yc": 760,
+   "hold_to_end": true
+  }
+ ],
+ "sfx": [
+  {
+   "file": "assets/audio/sfx/crowd_ambient_sports.ogg",
+   "bed": true,
+   "gain": -31
+  },
+  {
+   "file": "assets/audio/sfx/hit_wood_hard.ogg",
+   "t": 4.0,
+   "gain": -8,
+   "duck": -4
+  },
+  {
+   "file": "assets/audio/sfx/horn_hockey_buzzer.ogg",
+   "t": 19.0,
+   "gain": -20,
+   "dur": 0.9,
+   "duck": -3
+  }
+ ],
+ "whoosh": {
+  "file": "assets/audio/sfx/whoosh_fast.ogg",
+  "gain": -15,
+  "dur": 0.45,
+  "lead": 0.14
+ },
+ "srt": [
+  [
+   0,
+   1.5,
+   "Coach gift: chip in or skip it?"
+  ],
+  [
+   1.5,
+   4.0,
+   "Every coach gets a gift. Fight me."
+  ],
+  [
+   4.7,
+   6.6,
+   "Chip in: They give up every weekend too."
+  ],
+  [
+   6.6,
+   8.5,
+   "Skip it: Not every family has $25 to spare in December."
+  ],
+  [
+   8.5,
+   10.4,
+   "Chip in: One envelope from the whole team. Simple."
+  ],
+  [
+   10.4,
+   12.3,
+   "Skip it: A card the kid writes means more."
+  ],
+  [
+   12.3,
+   14.2,
+   "Chip in: Coaches are volunteers. Volunteers get thanked."
+  ],
+  [
+   14.2,
+   16.1,
+   "Skip it: Paid coach? That's what the fees are for."
+  ],
+  [
+   16.1,
+   19.0,
+   "3 to 3. Which side are you on?"
+  ],
+  [
+   19.0,
+   20.6,
+   "We chipped in. The kid's card is what they keep."
+  ],
+  [
+   20.6,
+   22.5,
+   "Follow for more from the rink."
+  ]
+ ]
+}

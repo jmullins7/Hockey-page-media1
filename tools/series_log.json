@@ -376,5 +376,49 @@
   "reel": "reel-c-debate-night-play-up-or-stay-put",
   "headline": "Asked to play up. Yes or no?",
   "time_et": "19:48"
+ },
+ {
+  "date": "2026-12-13",
+  "series": "Normal post (this-or-that)",
+  "format": "post",
+  "item": "Spring hockey: sign up or break",
+  "reel": "post-spring-hockey-this-or-that",
+  "headline": "The email came. Spring hockey?",
+  "time_et": "09:43",
+  "sound": "n/a",
+  "look": "ice-level puck photo, A/B pick-a-side panels"
+ },
+ {
+  "date": "2026-12-13",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 10: The Holiday Extras",
+  "reel": "reel-a-season-ledger-ep10-holiday-extras",
+  "headline": "Holiday extras: $233.95. Worth it?",
+  "time_et": "12:39",
+  "sound": "D major 100 bpm, I-IV-ii-V; pizzicato strings, upright bass, brush kit, reed answers, woodblock+glock+tubular-bell ka-ching; organ logo; resurfacer hum bed",
+  "look": "real photos/footage + big Anton type (photoreel.py), receipt prints over dim arena"
+ },
+ {
+  "date": "2026-12-13",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Sunday 5:40 ice",
+  "reel": "reel-b-4am-club-sunday-540-ice",
+  "headline": "5:40 AM ice. On a Sunday?",
+  "time_et": "16:52",
+  "sound": "E minor 76 bpm, i-VI-III-VII; Rhodes 7ths, pad, finger bass, soft kick/rim, claves clock, tape warmth; winter wind bed, keys, car door, ignition, footsteps in snow",
+  "look": "real photos/footage + big Anton type (photoreel.py), glowing clock timestamps"
+ },
+ {
+  "date": "2026-12-13",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Coach gift: chip in or skip it",
+  "reel": "reel-c-debate-night-coach-gift-chip-in-or-skip",
+  "headline": "Coach gift: chip in or skip it?",
+  "time_et": "19:37",
+  "sound": "F major 120 bpm, vi-IV-I-V; rink organ stabs/brass answers, finger bass, kit, timpani+crash on reveals, chromatic organ climb into brass buzzer sting; crowd bed, puck-on-boards hit, rink horn",
+  "look": "real photos/footage + big Anton type (photoreel.py), diagonal split screen + 3-3 scoreboard tally"
  }
 ]

@@ -363,7 +363,7 @@ def mix(music_wav, dur, sfx, out_wav, tape=False, loop_xfade=0.35):
     sf.write(out_wav, total, SR, subtype="FLOAT")
 
 
-def loudnorm(in_wav, out_wav, target=-14.0, tp=-1.0):
+def loudnorm(in_wav, out_wav, target=-14.0, tp=-1.5):
     """Two-pass ffmpeg loudnorm to target LUFS / true peak; returns measured output stats."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", in_wav, "-af",
                         f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
