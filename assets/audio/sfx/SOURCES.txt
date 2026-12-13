@@ -1,0 +1,6 @@
+Mixkit sound effect IDs (https://assets.mixkit.co/active_storage/sfx/<id>/<id>.wav), Mixkit Sound Effects Free License
+941 horn_hockey_buzzer | 1647 buzzer_basketball | 3090 buzz_gameshow_in | 2097 crowd_ambient_sports
+362 crowd_light_applause | 459 crowd_cheer_short | 615 whistle_ref_short | 1059 clock_tick_close
+1061 clock_tick_single | 1063 clock_tick_fast | 1564 car_door_slam | 1535 car_ignition | 1558 keys_moving
+1175 wind_winter_loop | 539 footsteps_snow | 1490 whoosh_fast | 166 whoosh_small_sweep | 1461 whoosh_wind_short
+3005 whoosh_light_pop | 2299 impact_bass_short | 2182 hit_wood_hard | 1993 coins_clink | 2003 coins | 2504 hum_machine

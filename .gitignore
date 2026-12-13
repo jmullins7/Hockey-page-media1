@@ -1,0 +1,3 @@
+assets/audio/*.sf2
+assets/audio/*.sf3
+__pycache__/

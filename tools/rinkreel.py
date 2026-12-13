@@ -1,0 +1,519 @@
+"""Rink reels v3 (Dec 13, 2026): REAL rink footage/photos in motion + huge animated type +
+real-instrument music and real SFX (tools/music.py). This is the default reel renderer.
+
+Usage:  python3 tools/rinkreel.py spec.json out.mp4
+Writes out.mp4, out.srt, out-cover.jpg (frame 0 = finished thumbnail) and prints a JSON line
+with the music info (key, tempo, instruments) for tools/series_log.json.
+
+Spec:
+{
+  "series": "Debate Night",            # picks the music style + default SFX
+  "accent": [226, 54, 66],             # optional brand accent (red default)
+  "shots": [                           # background sequence; ids from assets/library.json
+    {"id": "net-crease-lowangle", "dur": 3.4},             # photo: slow push-in (Ken Burns)
+    {"id": "hockey-skater-dark-rink", "dur": 4.0, "start": 1.5, "move": "out"},
+    ...],                              # shots loop if shorter than the beats
+  "beats": [                           # t0 of beat 0 MUST be 0 (frame 0 is Facebook's thumbnail)
+    {"t0": 0, "t1": 3.2, "kind": "hook", "tag": "DEBATE NIGHT", "lines": ["LACE THEIR SKATES", "OR LET THEM *STRUGGLE?*"]},
+    {"t0": 3.2, "t1": 8.0, "kind": "side", "side": "A", "label": "LACE THEM", "lines": ["We're late. It's 5:40.", "Nobody learns at 5:40."]},
+    {"t0": 8.0, "t1": 12.6, "kind": "side", "side": "B", "label": "LET THEM", "lines": ["..."]},
+    {"t0": 12.6, "t1": 16.0, "kind": "lines", "lines": ["BIG TEXT", "*ACCENT* WORDS"]},
+    {"t0": 16.0, "t1": 20.5, "kind": "end", "lines": ["WHICH SIDE", "ARE YOU ON?"], "choices": ["A  LACE THEM", "B  LET THEM"]}],
+  "follow": "Follow for more from the rink.",
+  "music": {"seed": 41}                # optional: "style" to override, "sfx": [[name, t, dB]], "bed": [name, dB]
+}
+Beat kinds: hook | lines | side | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
+same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
+*asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
+Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
+"""
+import json, math, os, random, subprocess, sys, tempfile
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import music  # noqa: E402
+
+W, H, FPS = 1080, 1920, 30
+SAFE_TOP, SAFE_BOTTOM, SIDE = 250, 1480, 64     # clear of FB top bar, bottom caption/buttons, right rail
+TEXT_W = W - SIDE - 150                          # keep off the right-hand button column
+ANTON = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
+INTER_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+INTER_XB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+RED = (226, 54, 66)
+BLUE = (38, 112, 235)
+WHITE = (255, 255, 255)
+STOCK = os.environ.get("STOCK_DIR", os.path.expanduser("~/stock"))
+
+_fc = {}
+
+
+def F(path, size):
+    k = (path, size)
+    if k not in _fc:
+        _fc[k] = ImageFont.truetype(path, size)
+    return _fc[k]
+
+
+def tw(f, s):
+    b = f.getbbox(s)
+    return b[2] - b[0]
+
+
+# ------------------------------------------------------------------ library / sources
+def library():
+    return json.load(open(os.path.join(REPO, "assets", "library.json")))
+
+
+def resolve(shot, lib):
+    for p in lib["photos"]:
+        if p["id"] == shot["id"]:
+            return "photo", os.path.join(REPO, p["file"])
+    for c in lib["clips"]:
+        if c["id"] == shot["id"]:
+            os.makedirs(STOCK, exist_ok=True)
+            vid = c["url"].rsplit("/", 1)[1]
+            cands = [os.path.join(STOCK, vid), os.path.join(STOCK, "mk" + vid.split("-")[0] + ".mp4")]
+            for cand in cands:
+                if os.path.exists(cand) and os.path.getsize(cand) > 100_000:
+                    return "clip", cand
+            subprocess.run(["curl", "-s", "-m", "240", "-o", cands[0], c["url"]], check=True)
+            return "clip", cands[0]
+    raise KeyError(f"unknown shot id {shot['id']}")
+
+
+class Source:
+    """Yields 1080x1920 frames for a shot with motion: push-in / pull-out / pan."""
+
+    def __init__(self, shot, lib, dur, rnd):
+        self.kind, self.path = resolve(shot, lib)
+        self.dur = dur
+        self.move = shot.get("move") or rnd.choice(["in", "in", "out", "pan"])
+        self.pan_dir = rnd.choice([-1, 1])
+        if self.kind == "photo":
+            im = cv2.imread(self.path)
+            self.still = im
+            self.sw, self.sh = im.shape[1], im.shape[0]
+        else:
+            self.cap = cv2.VideoCapture(self.path)
+            self.cap.set(cv2.CAP_PROP_POS_MSEC, float(shot.get("start", 0)) * 1000)
+            self.src_fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
+            self.sw = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            self.sh = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            self.last = None
+            self.read_n = 0
+        self.fx = shot.get("focus_x", 0.5)  # horizontal focus point (0..1) for the 9:16 crop
+
+    def frame(self, t):
+        if self.kind == "photo":
+            src = self.still
+        else:
+            want = int(t * self.src_fps)
+            while self.read_n <= want:
+                ok, fr = self.cap.read()
+                if not ok:
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    ok, fr = self.cap.read()
+                self.last = fr
+                self.read_n += 1
+            src = self.last
+        u = min(1.0, t / max(0.1, self.dur))
+        e = u * u * (3 - 2 * u) * 0.6 + u * 0.4
+        if self.move == "in":
+            z = 1.0 + 0.10 * e
+        elif self.move == "out":
+            z = 1.10 - 0.10 * e
+        else:
+            z = 1.06
+        cover = max(W / self.sw, H / self.sh) * z
+        vis_w = W / cover
+        slack = max(0.0, self.sw - vis_w)
+        cx = self.fx * self.sw
+        if self.move == "pan":
+            cx = self.sw / 2 + self.pan_dir * (e - 0.5) * slack * 0.8
+        cx = min(max(cx, vis_w / 2), self.sw - vis_w / 2)
+        cy = self.sh / 2
+        M = np.float32([[cover, 0, W / 2 - cover * cx], [0, cover, H / 2 - cover * cy]])
+        return cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+
+# ------------------------------------------------------------------ grade / texture
+def make_grade(seed):
+    x = np.arange(256, dtype=np.float32) / 255
+    s = x + 0.18 * (x - 0.5) * (1 - np.abs(2 * x - 1))          # gentle S-curve contrast
+    b = np.clip(s * 0.92 + 0.05 * (1 - x) + 0.02, 0, 1)         # cool shadows
+    g = np.clip(s * 0.96 + 0.015 * (1 - x), 0, 1)
+    r = np.clip(s * 0.93, 0, 1)
+    lut = np.dstack([(c * 255).astype(np.uint8) for c in (b, g, r)]).reshape(256, 1, 3)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.sqrt(((xx - W / 2) / (W * 0.72)) ** 2 + ((yy - H * 0.48) / (H * 0.72)) ** 2)
+    vig = np.clip(1.0 - 0.55 * d ** 2.2, 0.35, 1.0)
+    # readability scrim: darker through the upper/middle text zone, and at the very bottom
+    scr = 1.0 - 0.38 * np.exp(-((yy - 760) / 620) ** 2) - 0.35 * np.clip((yy - 1500) / 420, 0, 1)
+    mult = (np.clip(vig * scr, 0, 1) * 255).astype(np.uint8)
+    mult = cv2.merge([mult, mult, mult])
+    rnd = np.random.default_rng(seed)
+    grains = []
+    for _ in range(6):
+        n = rnd.normal(0, 7, (H // 2, W // 2)).astype(np.float32)
+        n = cv2.resize(n, (W, H), interpolation=cv2.INTER_LINEAR)
+        pos = np.clip(n, 0, 40).astype(np.uint8)
+        neg = np.clip(-n, 0, 40).astype(np.uint8)
+        grains.append((cv2.merge([pos] * 3), cv2.merge([neg] * 3)))
+    return lut, mult, grains
+
+
+def grade(fr, G, i):
+    lut, mult, grains = G
+    fr = cv2.LUT(fr, lut)
+    fr = cv2.multiply(fr, mult, scale=1 / 255)
+    p, n = grains[i % len(grains)]
+    return cv2.subtract(cv2.add(fr, p), n)
+
+
+# ------------------------------------------------------------------ type layers
+def tokens(line):
+    out, acc = [], False
+    for part in line.split("*"):
+        for w in part.split():
+            out.append((w, acc))
+        acc = not acc
+    return out
+
+
+def fit_size(lines, maxw, hi=176, lo=86, font=ANTON):
+    for s in range(hi, lo - 1, -4):
+        f = F(font, s)
+        if all(tw(f, ln.replace("*", "").upper()) <= maxw for ln in lines):
+            return s
+    return lo
+
+
+class El:
+    """One animated element: an RGBA patch with a position and an entrance."""
+
+    def __init__(self, img, x, y, delay=0.0, enter="pop"):
+        self.img = img
+        self.x, self.y = x, y
+        self.delay = delay
+        self.enter = enter
+        a = np.array(img)
+        self.rgb = cv2.cvtColor(a[:, :, :3], cv2.COLOR_RGB2BGR).astype(np.float32)
+        self.alpha = a[:, :, 3].astype(np.float32) / 255
+
+
+def text_row(toks, f, accent, shadow=True, pad=18):
+    """Big Anton row: white words; accent words on a solid accent bar."""
+    words = [(w, acc) for w, acc in toks]
+    sp = tw(f, " ")
+    widths = [tw(f, w) for w, _ in words]
+    asc, desc = f.getmetrics()
+    hgt = asc + desc
+    width = sum(widths) + sp * (len(words) - 1) + 2 * pad + 40
+    img = Image.new("RGBA", (width + 40, hgt + 2 * pad + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x = 20 + pad
+    boxes = []
+    for (w, acc), ww in zip(words, widths):
+        if acc:
+            boxes.append((x - 14, 20 + pad - 4 + int(hgt * 0.12), x + ww + 14, 20 + pad + int(hgt * 0.98)))
+        x += ww + sp
+    if shadow:
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        x = 20 + pad
+        for (w, acc), ww in zip(words, widths):
+            sd.text((x + 5, 20 + pad + 7), w, font=f, fill=(0, 0, 0, 200))
+            x += ww + sp
+        for b in boxes:
+            sd.rectangle([b[0] + 6, b[1] + 8, b[2] + 6, b[3] + 8], fill=(0, 0, 0, 150))
+        img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), img)
+        d = ImageDraw.Draw(img)
+    for b in boxes:
+        d.rectangle(b, fill=accent + (255,))
+    x = 20 + pad
+    for (w, acc), ww in zip(words, widths):
+        d.text((x, 20 + pad), w, font=f, fill=WHITE)
+        x += ww + sp
+    return img
+
+
+def chip(text, color, size=46, font=INTER_XB, fg=WHITE):
+    f = F(font, size)
+    w = tw(f, text)
+    img = Image.new("RGBA", (w + 64, size + 44), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([4, 4, w + 56, size + 36], 12, fill=color + (255,))
+    d.text((30, (size + 40) // 2), text, font=f, fill=fg, anchor="lm")
+    return img
+
+
+def body_box(lines, size=54, maxw=TEXT_W):
+    f = F(INTER_B, size)
+    rows = []
+    for ln in lines:
+        cur = ""
+        for w in ln.split():
+            t = (cur + " " + w).strip()
+            if tw(f, t) > maxw - 70 and cur:
+                rows.append(cur)
+                cur = w
+            else:
+                cur = t
+        rows.append(cur)
+    lh = int(size * 1.3)
+    bw = max(tw(f, r) for r in rows) + 70
+    img = Image.new("RGBA", (bw + 30, lh * len(rows) + 70), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, bw, lh * len(rows) + 44], 20, fill=(8, 10, 14, 205))
+    y = 22
+    for r in rows:
+        d.text((35, y), r, font=f, fill=(245, 246, 248))
+        y += lh
+    return img
+
+
+def rewrap(lines, maxw, size):
+    """Re-break the words so each row fits at `size` (keeps *accent* marks per word)."""
+    f = F(ANTON, size)
+    toks = [t for ln in lines for t in tokens(ln.upper())]
+    rows, cur = [], []
+    for t in toks:
+        trial = cur + [t]
+        if cur and tw(f, " ".join(w for w, _ in trial)) > maxw:
+            rows.append(cur)
+            cur = [t]
+        else:
+            cur = trial
+    rows.append(cur)
+    return [" ".join(f"*{w}*" if a else w for w, a in r) for r in rows]
+
+
+def big_rows(lines, accent, x, y, delay0=0.0, step=0.11, maxw=TEXT_W, hi=176, min_size=None):
+    size = fit_size(lines, maxw, hi=hi)
+    if min_size and size < min_size:
+        lines = rewrap(lines, maxw, min_size)
+        size = fit_size(lines, maxw, hi=min_size)
+    f = F(ANTON, size)
+    els = []
+    lh = int(size * 1.08)
+    for k, ln in enumerate(lines):
+        img = text_row(tokens(ln.upper()), f, accent)
+        els.append(El(img, x - 38, y + k * lh - 38, delay0 + k * step, "pop"))
+    return els, y + len(lines) * lh
+
+
+def build_beat(beat, accent, follow, is_last):
+    kind = beat.get("kind", "lines")
+    els = []
+    x, y = SIDE, SAFE_TOP + (150 if kind in ("hook", "end") else 40)
+    if beat.get("tag"):
+        els.append(El(chip(beat["tag"], accent), x - 4, y, 0.0, "slide"))
+        y += 104
+    if kind in ("hook", "lines", "end"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0 if kind == "hook" else 0.05,
+                           hi=200 if kind != "lines" else 176, min_size=170 if kind != "lines" else 140)
+        els += rows
+        if beat.get("sub"):
+            els.append(El(body_box([beat["sub"]], 50), x, y + 24, 0.35, "slide"))
+            y += 200
+        if kind == "end" and beat.get("choices"):
+            yy = max(y + 40, 980)
+            for k, c in enumerate(beat["choices"]):
+                col = RED if k == 0 else BLUE
+                els.append(El(chip(c, col, 58), x - 4, yy + k * 122, 0.35 + 0.15 * k, "slide"))
+    elif kind == "side":
+        col = RED if beat.get("side", "A") == "A" else BLUE
+        els.append(El(chip(f"SIDE {beat.get('side', 'A')}", col, 50), x - 4, y, 0.0, "slide"))
+        y += 112
+        rows, y = big_rows([beat["label"]], col, x, y, 0.08, hi=190)
+        els += rows
+        els.append(El(body_box(beat["lines"]), x, y + 30, 0.35, "slide"))
+    elif kind == "clock":
+        f = F(ANTON, 250)
+        t = beat["time"]
+        img = Image.new("RGBA", (tw(f, t) + 160, 360), (0, 0, 0, 0))
+        glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(glow).text((80, 30), t, font=f, fill=(255, 170, 60, 255))
+        img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(22)))
+        ImageDraw.Draw(img).text((80, 30), t, font=f, fill=(255, 236, 205))
+        els.append(El(img, x - 80, y - 20, 0.0, "pop"))
+        y += 340
+        if beat.get("lines"):
+            rows, y = big_rows(beat["lines"], accent, x, y, 0.25, hi=120)
+            els += rows
+    elif kind == "panel":
+        import footage  # reuse the typeset receipt / field-card overlays
+        canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        footage.render_panel(canvas, beat, tuple(accent))
+        bb = canvas.getbbox() or (0, 0, W, H)
+        els.append(El(canvas.crop(bb), bb[0], bb[1], 0.0, "slide"))
+    if kind == "hook" and beat["t0"] == 0:
+        for e in els:  # frame 0 is the thumbnail: everything fully on screen
+            e.enter = "none"
+    if is_last and follow:
+        f = F(INTER_B, 44)
+        img = Image.new("RGBA", (tw(f, follow) + 70, 96), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([0, 6, tw(f, follow) + 50, 86], 14, fill=(8, 10, 14, 215))
+        d.text((25, 46), follow, font=f, fill=(255, 214, 90), anchor="lm")
+        els.append(El(img, SIDE, SAFE_BOTTOM - 110, 0.6, "slide"))
+    return els
+
+
+def ease_out(u):
+    u = min(1.0, max(0.0, u))
+    return 1 - (1 - u) ** 3
+
+
+def composite(fr, el, t_rel, t_left):
+    """Blend one element into the BGR frame with its entrance / exit animation."""
+    u = (t_rel - el.delay) / 0.26
+    if el.enter != "none" and u <= 0:
+        return
+    a_mul = 1.0
+    scale, dy, dx = 1.0, 0, 0
+    if el.enter == "pop":
+        e = ease_out(u)
+        scale = 1.18 - 0.18 * e
+        a_mul = min(1.0, u * 2.5)
+    elif el.enter == "slide":
+        e = ease_out(u)
+        dx = int(-70 * (1 - e))
+        a_mul = min(1.0, u * 2.0)
+    if t_left < 0.12:
+        a_mul *= max(0.0, t_left / 0.12)
+    if a_mul <= 0:
+        return
+    rgb, al = el.rgb, el.alpha
+    h, w = al.shape
+    if abs(scale - 1.0) > 1e-3:
+        M = cv2.getRotationMatrix2D((w * 0.15, h / 2), 0, scale)
+        rgb = cv2.warpAffine(rgb, M, (w, h))
+        al = cv2.warpAffine(al, M, (w, h))
+    x0, y0 = el.x + dx, el.y + dy
+    xs, ys = max(0, x0), max(0, y0)
+    xe, ye = min(W, x0 + w), min(H, y0 + h)
+    if xe <= xs or ye <= ys:
+        return
+    sub_rgb = rgb[ys - y0:ye - y0, xs - x0:xe - x0]
+    sub_a = (al[ys - y0:ye - y0, xs - x0:xe - x0] * a_mul)[:, :, None]
+    roi = fr[ys:ye, xs:xe].astype(np.float32)
+    fr[ys:ye, xs:xe] = (roi * (1 - sub_a) + sub_rgb * sub_a).astype(np.uint8)
+
+
+# ------------------------------------------------------------------ audio plan
+def audio_plan(spec, total):
+    series = spec.get("series", "").lower()
+    style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
+    beats = spec["beats"]
+    accents = [b["t0"] for b in beats if b["t0"] > 0.2]
+    sfx, bed = [("impact_bass_short", 0.3, -6)], None
+    for k, b in enumerate(beats[1:], 1):
+        sfx.append(("whoosh_fast" if k % 2 else "whoosh_small_sweep", max(0, b["t0"] - 0.22), -9))
+    last = beats[-1]["t0"]
+    if style == "debate":
+        bed = ("crowd_ambient_sports", -27)
+        sfx.append(("buzz_gameshow_in", last + 0.05, -7))
+        for b in beats:
+            if b.get("kind") == "side":
+                sfx.append(("hit_wood_hard", b["t0"] + 0.05, -6))
+    elif style == "ledger":
+        bed = ("hum_machine", -34)
+        for b in beats:
+            if b.get("kind") == "panel":
+                sfx.append(("coins_clink", b["t1"] - 1.2, -8))
+    elif style == "fieldguide":
+        bed = ("crowd_ambient_sports", -31)
+        sfx.append(("whistle_ref_short", last + 0.1, -12))
+    elif style == "4am":
+        bed = ("clock_tick_close", -22)
+        sfx += [("keys_moving", 0.5, -14), ("car_door_slam", 1.6, -11)]
+    else:
+        bed = ("crowd_ambient_sports", -28)
+        sfx.append(("horn_hockey_buzzer", last + 0.1, -14))
+    m = spec.get("music", {})
+    sfx += [tuple(s) for s in m.get("sfx", [])]
+    if m.get("bed"):
+        bed = tuple(m["bed"])
+    return style, accents, sfx, bed
+
+
+# ------------------------------------------------------------------ build
+def build(spec, out):
+    beats = spec["beats"]
+    assert beats[0]["t0"] == 0, "beat 0 must start at 0 (frame 0 is the thumbnail)"
+    total = beats[-1]["t1"]
+    accent = tuple(spec.get("accent", RED))
+    rnd = random.Random(spec.get("music", {}).get("seed", 1))
+    lib = library()
+    G = make_grade(rnd.randrange(1 << 30))
+
+    # shot timeline (loop the list if needed)
+    timeline, t, k = [], 0.0, 0
+    shots = spec["shots"]
+    while t < total - 1e-6:
+        s = shots[k % len(shots)]
+        d = min(s["dur"], total - t)
+        timeline.append((t, t + d, s))
+        t += d
+        k += 1
+    layers = [build_beat(b, accent, spec.get("follow"), i == len(beats) - 1) for i, b in enumerate(beats)]
+
+    tmp = tempfile.mkdtemp()
+    silent = os.path.join(tmp, "v.mp4")
+    enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
+                            "-crf", "18", "-pix_fmt", "yuv420p", silent], stdin=subprocess.PIPE)
+    n = int(round(total * FPS))
+    cur, src = None, None
+    cover_path = out.rsplit(".", 1)[0] + "-cover.jpg"
+    for i in range(n):
+        tt = i / FPS
+        seg = next(sg for sg in timeline if sg[0] <= tt < sg[1] + 1e-9)
+        if seg is not cur:
+            cur = seg
+            src = Source(seg[2], lib, seg[1] - seg[0], rnd)
+        local = tt - seg[0]
+        fr = src.frame(local)
+        if i > 0 and local < 4 / FPS:  # punch-in on every cut
+            z = 1.0 + 0.05 * (1 - local * FPS / 4)
+            M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+            fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+        fr = grade(fr, G, i)
+        for b, els in zip(beats, layers):
+            if b["t0"] <= tt < b["t1"]:
+                for el in els:
+                    composite(fr, el, tt - b["t0"], b["t1"] - tt if b is not beats[-1] else 9)
+        if i == 0:
+            cv2.imwrite(cover_path, fr, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        enc.stdin.write(fr.tobytes())
+    enc.stdin.close()
+    enc.wait()
+
+    style, accents, sfx, bed = audio_plan(spec, total)
+    wav = os.path.join(tmp, "a.wav")
+    info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
+                      logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
+                    "-movflags", "+faststart", out], check=True)
+    # captions
+    def ts(x):
+        ms = int(round(x * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    with open(out.rsplit(".", 1)[0] + ".srt", "w") as fh:
+        for k, b in enumerate(beats, 1):
+            txt = b.get("srt") or " ".join(x.replace("*", "") for x in
+                                         ([b.get("label", "")] if b.get("label") else []) + b.get("lines", []))
+            fh.write(f"{k}\n{ts(b['t0'])} --> {ts(b['t1'])}\n{txt.strip()}\n\n")
+    info["sfx"] = sorted({s[0] for s in sfx} | ({bed[0]} if bed else set()))
+    return info
+
+
+if __name__ == "__main__":
+    print(json.dumps(build(json.load(open(sys.argv[1])), sys.argv[2])))

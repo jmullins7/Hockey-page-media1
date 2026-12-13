@@ -1,0 +1,401 @@
+"""Original music for reels, played on REAL sampled instruments (FluidSynth + a General MIDI
+soundfont), plus a real-SFX mix bus and broadcast loudness.
+
+Replaces lib.make_music (raw sine oscillators). Every reel gets a different key, tempo,
+progression, groove and instrument palette from the seed, inside a per-series sound:
+
+  debate     - rink-organ game show: drawbar organ stabs + call/response riff, brass answers,
+               stomp-clap kit, pick bass. Accents = crash + brass/orchestra hit.
+  ledger     - dry and plucky: pizzicato strings, walking upright bass, brushed kit,
+               vibraphone "ding" on the total.
+  fieldguide - mock nature documentary: string pad, pizzicato, flute/clarinet/bassoon
+               melody, marimba, harp glisses on accents.
+  4am        - quiet lo-fi: Rhodes 7th/9th chords, soft swung kick/rim, finger bass,
+               tape-warm filter; pair with clock-tick SFX.
+  topical    - rink-organ rock: rock organ, overdrive guitar chug, power kit.
+
+Signature: a 3-stab rink-organ sonic logo ("da-da-DAAH": root, root, fifth-up) at t=0 and
+before the follow line. Original, not "Charge!" or any arena tune.
+
+Usage from python:
+    import music
+    music.make(out_wav, seconds=21.5, style="debate", seed=12,
+               accents=[1.4, 5.2, 9.0], logo_at=[0.0, 18.6],
+               sfx=[("whoosh_fast", 1.3, -8), ...], bed=("crowd_ambient_sports", -26))
+CLI quick test:  python3 music.py debate 20 7 /tmp/x.wav
+
+Soundfont: $SOUNDFONT, else assets/audio/MuseScore_General.sf3 (MIT; downloaded on first
+use from ftp.osuosl.org, not committed), else /usr/share/sounds/sf2/FluidR3_GM.sf2 (MIT).
+Needs: apt-get install fluidsynth; pip install pretty_midi.
+"""
+import json, math, os, random, shutil, subprocess, sys, tempfile
+
+import pretty_midi as pm
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+SFX_DIR = os.path.join(REPO, "assets", "audio", "sfx")
+SF_URL = "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3"
+SR = 48000
+
+# ----------------------------------------------------------------- harmony
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+MINOR = [0, 2, 3, 5, 7, 8, 10]
+PROGS = {
+    "major": [["I", "V", "vi", "IV"], ["I", "IV", "vi", "V"], ["vi", "IV", "I", "V"],
+              ["I", "vi", "IV", "V"], ["IV", "I", "V", "vi"], ["I", "iii", "IV", "V"],
+              ["I", "V", "IV", "IV"], ["ii", "V", "I", "vi"]],
+    "minor": [["i", "VI", "III", "VII"], ["i", "iv", "VII", "III"], ["i", "VII", "VI", "VII"],
+              ["i", "iv", "v", "i"], ["VI", "VII", "i", "i"], ["i", "III", "VII", "iv"]],
+}
+DEG = {"i": 0, "ii": 1, "iii": 2, "iv": 3, "v": 4, "vi": 5, "vii": 6}
+
+
+def chord(tonic, mode, numeral, sevenths=False, octave=4):
+    scale = MAJOR if mode == "major" else MINOR
+    d = DEG[numeral.lower()]
+    root = 12 * (octave + 1) + tonic + scale[d]
+    third = scale[(d + 2) % 7] + (12 if (d + 2) >= 7 else 0)
+    fifth = scale[(d + 4) % 7] + (12 if (d + 4) >= 7 else 0)
+    base = 12 * (octave + 1) + tonic
+    notes = [root, base + third, base + fifth]
+    # force quality from the numeral case (borrowed chords like VII in minor)
+    want_major = numeral.isupper()
+    if want_major and notes[1] - notes[0] == 3:
+        notes[1] += 1
+    if not want_major and notes[1] - notes[0] == 4:
+        notes[1] -= 1
+    if notes[2] - notes[0] != 7:
+        notes[2] = notes[0] + 7
+    if sevenths:
+        sev = scale[(d + 6) % 7] + (12 if (d + 6) >= 7 else 0)
+        notes.append(base + sev)
+    return notes
+
+
+def scale_notes(tonic, mode, lo, hi):
+    sc = MAJOR if mode == "major" else MINOR
+    return [n for n in range(lo, hi + 1) if (n - tonic) % 12 in sc]
+
+
+# ----------------------------------------------------------------- styles
+STYLES = {
+    "debate": dict(bpm=(118, 134), modes=["minor", "major", "minor"], swing=0.0,
+                   lead=[16, 17, 18], answer=[61, 56, 62], bass=[34, 33, 32], kit=[0, 16, 8]),
+    "ledger": dict(bpm=(96, 110), modes=["major", "minor"], swing=0.58,
+                   lead=[45], answer=[11, 9, 13], bass=[32], kit=[40]),
+    "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
+                       lead=[73, 71, 68], answer=[12, 45, 70], bass=[45], kit=[48]),
+    "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
+                lead=[4, 5], answer=[11, 4], bass=[33, 32], kit=[0, 32]),
+    "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
+                    lead=[18, 16], answer=[29, 61], bass=[34], kit=[16, 0]),
+}
+SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
+                   "rink field guide": "fieldguide", "4 am club": "4am", "you told us": "topical"}
+
+
+class Song:
+    def __init__(self, bpm, swing=0.0):
+        self.m = pm.PrettyMIDI(initial_tempo=bpm)
+        self.beat = 60.0 / bpm
+        self.swing = swing
+        self.inst = {}
+
+    def track(self, name, program, drum=False):
+        key = (name, program, drum)
+        if key not in self.inst:
+            i = pm.Instrument(program=program, is_drum=drum, name=name)
+            self.inst[key] = i
+            self.m.instruments.append(i)
+        return self.inst[key]
+
+    def t(self, beat_pos):
+        """beat position -> seconds, with 8th-note swing."""
+        whole = math.floor(beat_pos)
+        frac = beat_pos - whole
+        if self.swing and abs(frac - 0.5) < 1e-6:
+            frac = self.swing
+        return (whole + frac) * self.beat
+
+    def note(self, tr, pitch, b0, dur_beats, vel):
+        s = self.t(b0)
+        e = s + max(0.05, dur_beats * self.beat * 0.98)
+        tr.notes.append(pm.Note(int(max(1, min(127, vel))), int(pitch), s, e))
+
+    def at(self, tr, pitch, sec, dur, vel):
+        tr.notes.append(pm.Note(int(max(1, min(127, vel))), int(pitch), max(0, sec), max(0, sec) + dur))
+
+
+def _logo(song, tonic, at_sec, prog=16, vel=112):
+    """Rink-organ sonic logo: root, root, fifth-up (held) with full-chord stabs."""
+    org = song.track("logo", prog)
+    r = 12 * 6 + tonic  # C5 region
+    if r > 79:
+        r -= 12
+    e = 0.11
+    for k, (p, dt, d) in enumerate([(r, 0.0, e), (r, 0.16, e), (r + 7, 0.34, 0.55)]):
+        for v in ([0, -5, -8] if k < 2 else [0, -3, -7, -12]):
+            song.at(org, p + v, at_sec + dt, d, vel - (6 if v else 0))
+    kit = song.track("logo-kit", 0, drum=True)
+    song.at(kit, 49, at_sec + 0.34, 0.5, 100)
+    song.at(kit, 36, at_sec + 0.34, 0.2, 110)
+
+
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
+    rnd = random.Random(seed)
+    st = STYLES[style]
+    bpm = rnd.randint(*st["bpm"])
+    mode = rnd.choice(st["modes"])
+    tonic = rnd.randrange(12)
+    prog = rnd.choice(PROGS[mode])
+    song = Song(bpm, st["swing"])
+    bars = max(2, int(math.ceil(seconds / (song.beat * 4))))
+    lead_p, ans_p, bass_p, kit_p = (rnd.choice(st[k]) for k in ("lead", "answer", "bass", "kit"))
+    sev = style in ("4am", "ledger")
+    info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
+                progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
+                answer=pm.program_to_instrument_name(ans_p), bass=pm.program_to_instrument_name(bass_p), kit=kit_p)
+
+    lead = song.track("lead", lead_p)
+    ans = song.track("answer", ans_p)
+    bass = song.track("bass", bass_p)
+    kit = song.track("kit", kit_p, drum=True)
+    pad = song.track("pad", {"debate": 16, "ledger": 48, "fieldguide": 49, "4am": 4, "topical": 18}[style])
+
+    # a one-bar motif (rhythm + scale-step contour) that gets re-voiced per chord
+    rh_choices = {"debate": [[0, 0.5, 1.5, 2, 3], [0, 0.75, 1.5, 2.5, 3], [0, 1, 1.5, 2.5, 3.5]],
+                  "ledger": [[0, 1, 1.5, 3], [0, 0.5, 2, 2.5, 3.5], [0.5, 1, 2, 3]],
+                  "fieldguide": [[0, 0.5, 1, 2, 3], [0, 1.5, 2, 2.5], [0, 0.5, 1.5, 3]],
+                  "4am": [[0, 1.5, 2.5], [0.5, 2, 3], [0, 2.5, 3.5]],
+                  "topical": [[0, 0.5, 1, 1.5, 2.5, 3], [0, 1, 2, 2.5, 3.5]]}[style]
+    rhythm = rnd.choice(rh_choices)
+    contour = [rnd.choice([-2, -1, 0, 1, 2, 3]) for _ in rhythm]
+    scl = scale_notes(tonic, mode, 55, 88)
+
+    for b in range(bars):
+        num = prog[b % len(prog)]
+        if b == bars - 1:
+            num = "I" if mode == "major" else "i"  # resolve so the loop lands home
+        ch = chord(tonic, mode, num, sevenths=sev)
+        b0 = b * 4
+        root = ch[0] - 12 * (1 if ch[0] >= 60 else 0)
+        bass_root = root - 24 if root - 24 >= 28 else root - 12
+        sect = b % 4
+
+        # ---- pads / comping
+        if style == "debate":
+            for q in (0.5, 1.5, 2.5, 3.5):           # offbeat organ stabs
+                for n in ch:
+                    song.note(pad, n, b0 + q, 0.3, 82 + (8 if q == 3.5 else 0))
+        elif style == "ledger":
+            for q in (1, 3):
+                for n in ch:
+                    song.note(pad, n, b0 + q, 0.4, 70)
+        elif style == "fieldguide":
+            for n in ch:
+                song.note(pad, n - 12, b0, 4, 54)
+        elif style == "4am":
+            vo = [ch[0], ch[1], ch[2]] + ([ch[3]] if len(ch) > 3 else []) + [ch[1] + 12]
+            hit = [0, 2.5] if b % 2 == 0 else [0, 1.5, 3]
+            for q in hit:
+                for k, n in enumerate(vo):
+                    song.note(pad, n - 12, b0 + q + k * 0.02, 1.2, 58 + rnd.randint(-5, 5))
+        else:  # topical rock organ: held chord + guitar chug
+            for n in ch:
+                song.note(pad, n, b0, 4, 70)
+
+        # ---- bass
+        if style == "debate" or style == "topical":
+            for q in range(8):
+                song.note(bass, bass_root + (12 if q % 2 else 0), b0 + q * 0.5, 0.45, 96)
+        elif style == "ledger":  # walking quarters
+            nxt = chord(tonic, mode, prog[(b + 1) % len(prog)])[0] - 24
+            walk = [bass_root, bass_root + 4 if mode == "major" else bass_root + 3, bass_root + 7, nxt - 1]
+            for q, n in enumerate(walk):
+                song.note(bass, n, b0 + q, 0.9, 92)
+        elif style == "fieldguide":
+            for q, n in enumerate([bass_root + 12, bass_root + 19, bass_root + 24, bass_root + 19]):
+                song.note(bass, n, b0 + q, 0.5, 74)
+        else:  # 4am
+            song.note(bass, bass_root, b0, 1.4, 84)
+            song.note(bass, bass_root + 7, b0 + 2.5, 0.8, 70)
+            if b % 2:
+                song.note(bass, bass_root + 10, b0 + 3.5, 0.4, 64)
+
+        # ---- melody: call (lead) on even bars, answer on odd bars; rest at bar 0 for the hook text
+        if b >= 1:
+            voice, vel = (lead, 92) if b % 2 else (ans, 86)
+            anchor = min(scl, key=lambda n: abs(n - (ch[0] + 12)))
+            idx = scl.index(anchor)
+            vary = rnd.random() < 0.35
+            for k, (q, c) in enumerate(zip(rhythm, contour)):
+                step = c + (rnd.choice([-1, 1]) if vary and k == len(rhythm) - 1 else 0)
+                n = scl[max(0, min(len(scl) - 1, idx + step))]
+                dur = (rhythm[k + 1] - q) if k + 1 < len(rhythm) else 4 - q
+                song.note(voice, n, b0 + q, min(dur, 1.0) * (0.6 if style == "debate" else 0.9), vel)
+            if style == "fieldguide" and b % 4 == 3:  # comic bassoon low answer
+                bsn = song.track("bassoon", 70)
+                for k, q in enumerate([2, 2.5, 3]):
+                    song.note(bsn, ch[0] - 12 - k * 2, b0 + q, 0.4, 80)
+
+        # ---- drums
+        if style == "debate":
+            for q in (0, 1.5, 2):
+                song.note(kit, 36, b0 + q, 0.2, 108)
+            for q in (1, 3):
+                song.note(kit, 39, b0 + q, 0.2, 100)
+                song.note(kit, 38, b0 + q, 0.2, 80)
+            for q in range(8):
+                song.note(kit, 42, b0 + q * 0.5, 0.1, 70 if q % 2 else 84)
+            if sect == 3:
+                for q in (3, 3.25, 3.5, 3.75):
+                    song.note(kit, 38, b0 + q, 0.1, 70 + int((q - 3) * 80))
+        elif style == "topical":
+            for q in (0, 2, 2.5):
+                song.note(kit, 36, b0 + q, 0.2, 110)
+            for q in (1, 3):
+                song.note(kit, 38, b0 + q, 0.2, 110)
+            for q in range(4):
+                song.note(kit, 51, b0 + q, 0.2, 80)
+        elif style == "ledger":
+            for q in range(4):
+                song.note(kit, 51, b0 + q, 0.2, 66)
+                song.note(kit, 51, b0 + q + 0.5, 0.1, 48)
+            for q in (1, 3):
+                song.note(kit, 38, b0 + q, 0.2, 56)
+            song.note(kit, 36, b0, 0.2, 60)
+        elif style == "fieldguide":
+            if sect in (1, 3):
+                song.note(kit, 81, b0, 0.5, 50)  # triangle
+        else:  # 4am lo-fi
+            song.note(kit, 36, b0, 0.2, 76)
+            song.note(kit, 36, b0 + 2.5, 0.2, 64)
+            for q in (1, 3):
+                song.note(kit, 37, b0 + q, 0.2, 62)
+            for q in range(8):
+                song.note(kit, 42, b0 + q * 0.5, 0.1, 40 + (8 if q % 2 == 0 else 0))
+
+    # ---- accents synced to the edit (cuts and text pops)
+    acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61}[style]
+    acc = song.track("accent", acc_inst)
+    tonal = chord(tonic, mode, "I" if mode == "major" else "i", octave=5)
+    for a in accents:
+        if style in ("debate", "topical"):
+            song.at(kit, 49, a, 0.6, 96)
+            song.at(kit, 36, a, 0.2, 112)
+            for n in tonal:
+                song.at(acc, n - 12, a, 0.22, 104)
+        elif style == "fieldguide":  # harp gliss up into the accent
+            for k, n in enumerate(scale_notes(tonic, mode, 60, 84)[::2]):
+                song.at(acc, n, a - 0.25 + k * 0.03, 0.6, 70)
+        else:
+            for n in tonal:
+                song.at(acc, n + 12, a, 0.8, 84)
+            song.at(kit, 81 if style == "ledger" else 53, a, 0.5, 70)
+
+    for at in logo_at:
+        _logo(song, tonic, at, prog=16 if style != "topical" else 18)
+    if end_sting and style in ("debate", "topical"):
+        info["end_sting"] = True
+    return song.m, info
+
+
+# ----------------------------------------------------------------- render + mix
+def soundfont():
+    p = os.environ.get("SOUNDFONT")
+    if p and os.path.exists(p):
+        return p
+    local = os.path.join(REPO, "assets", "audio", "MuseScore_General.sf3")
+    if not os.path.exists(local):
+        os.makedirs(os.path.dirname(local), exist_ok=True)
+        subprocess.run(["curl", "-s", "-m", "300", "-o", local, SF_URL])
+        if os.path.getsize(local) < 10_000_000:
+            os.remove(local)
+    if os.path.exists(local):
+        return local
+    return "/usr/share/sounds/sf2/FluidR3_GM.sf2"
+
+
+def render(midi_obj, wav):
+    with tempfile.TemporaryDirectory() as d:
+        mid = os.path.join(d, "s.mid")
+        midi_obj.write(mid)
+        subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.5", "-R", "1", "-C", "1", "-r", str(SR),
+                        "-F", wav, soundfont(), mid], check=True, capture_output=True)
+
+
+def sfx_path(name):
+    for ext in (".wav", ".mp3", ".ogg"):
+        p = os.path.join(SFX_DIR, name + ext)
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(name)
+
+
+def _loudnorm(inp, out, seconds, extra_af=""):
+    pre = (extra_af + "," if extra_af else "")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", inp, "-t", f"{seconds:.3f}", "-af",
+                        pre + "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
+          f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", inp, "-t", f"{seconds:.3f}",
+                    "-af", pre + ln + f",aresample={SR},afade=t=out:st={max(0, seconds - 0.25):.3f}:d=0.25",
+                    "-ac", "2", "-ar", str(SR), out], check=True)
+
+
+def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None):
+    """Compose + render music, lay real SFX on top (ducking the music under them), normalize
+    to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
+    Returns the info dict (key, tempo, instruments) for the series log."""
+    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at)
+    with tempfile.TemporaryDirectory() as d:
+        mus = os.path.join(d, "music.wav")
+        render(midi_obj, mus)
+        inputs, chains, labels = ["-i", mus], [], []
+        k = 1
+        if style == "4am":  # tape warmth
+            chains.append("[0:a]highpass=f=35,lowpass=f=7800,acompressor=threshold=-18dB:ratio=2[mraw]")
+        else:
+            chains.append("[0:a]highpass=f=30,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120[mraw]")
+        for name, t, g in sfx:
+            inputs += ["-i", sfx_path(name)]
+            ms = int(max(0, t) * 1000)
+            chains.append(f"[{k}:a]aformat=sample_rates={SR}:channel_layouts=stereo,volume={g}dB,adelay={ms}|{ms}[s{k}]")
+            labels.append(f"[s{k}]")
+            k += 1
+        if bed:
+            inputs += ["-stream_loop", "-1", "-i", sfx_path(bed[0])]
+            chains.append(f"[{k}:a]aformat=sample_rates={SR}:channel_layouts=stereo,atrim=0:{seconds + 1:.2f},"
+                          f"volume={bed[1]}dB,afade=t=in:d=0.6[bed]")
+            k += 1
+        if labels:
+            chains.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,apad,asplit=2[sx][sc]")
+            chains.append("[mraw][sc]sidechaincompress=threshold=0.05:ratio=4:attack=5:release=220[mduck]")
+            mix_in = ["[mduck]", "[sx]"]
+        else:
+            mix_in = ["[mraw]"]
+        if bed:
+            mix_in.append("[bed]")
+        chains.append(f"{''.join(mix_in)}amix=inputs={len(mix_in)}:normalize=0:duration=first[out]")
+        pre = os.path.join(d, "pre.wav")
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex",
+                        ";".join(chains), "-map", "[out]", "-ar", str(SR), "-t", f"{seconds + 0.5:.3f}", pre], check=True)
+        _loudnorm(pre, out_wav, seconds)
+    return info
+
+
+def measure(wav):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    tail = r[r.rfind("Summary:"):]
+    return " ".join(tail.split())
+
+
+if __name__ == "__main__":
+    style, secs, seed, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+    info = make(out, secs, style, seed, accents=[1.5, secs / 2], logo_at=[0.0, secs - 2.2])
+    print(json.dumps(info))
+    print(measure(out))

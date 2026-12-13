@@ -1,0 +1,251 @@
+{
+ "photos": [
+  {
+   "id": "rink-net-wide",
+   "file": "assets/photos/rink-net-wide.jpg",
+   "tags": [
+    "rink",
+    "net",
+    "empty"
+   ],
+   "license": "by-sa 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=71052938"
+  },
+  {
+   "id": "net-closeup-snow",
+   "file": "assets/photos/net-closeup-snow.jpg",
+   "tags": [
+    "net",
+    "ice",
+    "closeup"
+   ],
+   "license": "by 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=37566259"
+  },
+  {
+   "id": "net-crease-lowangle",
+   "file": "assets/photos/net-crease-lowangle.jpg",
+   "tags": [
+    "net",
+    "ice",
+    "closeup",
+    "empty"
+   ],
+   "license": "by 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=37566315"
+  },
+  {
+   "id": "public-skate-arena",
+   "file": "assets/photos/public-skate-arena.jpg",
+   "tags": [
+    "rink",
+    "arena",
+    "wide"
+   ],
+   "license": "by-sa 3.0",
+   "author": "Sakaori (talk)",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=20437321"
+  },
+  {
+   "id": "rink-exterior-lot",
+   "file": "assets/photos/rink-exterior-lot.jpg",
+   "tags": [
+    "exterior",
+    "parking",
+    "morning"
+   ],
+   "license": "by-sa 4.0",
+   "author": "VKras",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=79574972"
+  },
+  {
+   "id": "resurfacer-white",
+   "file": "assets/photos/resurfacer-white.jpg",
+   "tags": [
+    "zamboni",
+    "rink"
+   ],
+   "license": "by 2.0",
+   "author": "mark6mauno",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=201417682"
+  },
+  {
+   "id": "puck-outdoor-night",
+   "file": "assets/photos/puck-outdoor-night.jpg",
+   "tags": [
+    "puck",
+    "ice",
+    "night",
+    "outdoor"
+   ],
+   "license": "by-sa 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=65488808"
+  },
+  {
+   "id": "pucks-on-ice",
+   "file": "assets/photos/pucks-on-ice.jpg",
+   "tags": [
+    "puck",
+    "ice",
+    "closeup"
+   ],
+   "license": "by-sa 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=76602376"
+  },
+  {
+   "id": "stick-puck-ice",
+   "file": "assets/photos/stick-puck-ice.jpg",
+   "tags": [
+    "stick",
+    "puck",
+    "ice",
+    "closeup"
+   ],
+   "license": "by-sa 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=75230123"
+  }
+ ],
+ "clips": [
+  {
+   "id": "hockey-skater-dark-rink",
+   "url": "https://assets.mixkit.co/videos/48383/48383-720.mp4",
+   "tags": [
+    "rink",
+    "player",
+    "moody",
+    "ice"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 48383)"
+  },
+  {
+   "id": "hockey-skater-wide-rink",
+   "url": "https://assets.mixkit.co/videos/48384/48384-720.mp4",
+   "tags": [
+    "rink",
+    "player",
+    "moody",
+    "wide",
+    "ice"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 48384)"
+  },
+  {
+   "id": "outdoor-skate-closeup",
+   "url": "https://assets.mixkit.co/videos/48673/48673-720.mp4",
+   "tags": [
+    "skates",
+    "outdoor",
+    "ice",
+    "bright"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 48673)"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "url": "https://assets.mixkit.co/videos/17538/17538-720.mp4",
+   "tags": [
+    "bleachers",
+    "night",
+    "empty"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 17538)"
+  },
+  {
+   "id": "highway-night-drive",
+   "url": "https://assets.mixkit.co/videos/16519/16519-720.mp4",
+   "tags": [
+    "drive",
+    "night",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 16519)"
+  },
+  {
+   "id": "dashboard-night-drive",
+   "url": "https://assets.mixkit.co/videos/26253/26253-720.mp4",
+   "tags": [
+    "drive",
+    "night",
+    "4am",
+    "dashboard"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 26253)"
+  },
+  {
+   "id": "car-interior-night",
+   "url": "https://assets.mixkit.co/videos/27717/27717-720.mp4",
+   "tags": [
+    "drive",
+    "night",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 27717)"
+  },
+  {
+   "id": "dark-road-predawn",
+   "url": "https://assets.mixkit.co/videos/9634/9634-720.mp4",
+   "tags": [
+    "drive",
+    "night",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 9634)"
+  },
+  {
+   "id": "city-traffic-night",
+   "url": "https://assets.mixkit.co/videos/42039/42039-1080.mp4",
+   "tags": [
+    "drive",
+    "night"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 42039)"
+  },
+  {
+   "id": "coffee-cup-morning",
+   "url": "https://assets.mixkit.co/videos/31408/31408-1080.mp4",
+   "tags": [
+    "coffee",
+    "morning"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 31408)"
+  },
+  {
+   "id": "parking-garage-night",
+   "url": "https://assets.mixkit.co/videos/40735/40735-1080.mp4",
+   "tags": [
+    "parking",
+    "night",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 40735)"
+  },
+  {
+   "id": "snow-falling-dark",
+   "url": "https://assets.mixkit.co/videos/8353/8353-720.mp4",
+   "tags": [
+    "snow",
+    "night",
+    "overlay"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/ (video 8353)"
+  }
+ ]
+}
