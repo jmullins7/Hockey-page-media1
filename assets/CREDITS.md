@@ -10,6 +10,24 @@ Photos (Wikimedia Commons, via Openverse). Licenses allow commercial use with at
 - assets/photos/pucks-on-ice.jpg: "Ice hockey pucks 20181220" by Santeri Viinamäki, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=76602376
 - assets/photos/stick-puck-ice.jpg: "Ice hockey stick and puck 20181220" by Santeri Viinamäki, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=75230123
 
+Added 2026-12-13 (Wikimedia Commons API, 1920-2880 px):
+- assets/photos/skates-on-ice.jpg: "Ice hockey skates on ice.jpg" by Santeri Viinamäki, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ice_hockey_skates_on_ice.jpg
+- assets/photos/stick-puck-scratched-ice.jpg: "Ice hockey stick and puck 20170120.jpg" by Santeri Viinamäki, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ice_hockey_stick_and_puck_20170120.jpg
+- assets/photos/puck-through-glass.jpg: "Ice hockey puck in broken plexiglass.jpg" by Santeri Viinamäki, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ice_hockey_puck_in_broken_plexiglass.jpg
+- assets/photos/rink-doorway-silhouettes.jpg: "Hockey night at Lynah (8222780530).jpg" by Chris Waits, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Hockey_night_at_Lynah_(8222780530).jpg
+- assets/photos/outdoor-rink-dusk-resurfacer.jpg: "Rennie Park Ice Rink and Zamboni, Toronto 2025.jpg" by Chicken4War, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rennie_Park_Ice_Rink_and_Zamboni,_Toronto_2025.jpg
+- assets/photos/empty-outdoor-rink-boards.jpg: "Empty Skating Rink at Bryant Park.jpg" by ActivBowser9177, CC0, https://commons.wikimedia.org/wiki/File:Empty_Skating_Rink_at_Bryant_Park.jpg
+- assets/photos/wooden-rink-bleachers.jpg: "Hockey Rink Benches.jpg" by Ema Peter, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hockey_Rink_Benches.jpg
+- assets/photos/empty-arena-resurfacer.jpg: "Ilfishalle Interior View.jpg" by Chme82, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ilfishalle_Interior_View.jpg
+- assets/photos/parking-lot-snow-night.jpg: "2026-02-23 02 02 15 A snow covered parking lot at Mountain View Golf Course just before the height of a winter storm in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg" by Famartin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2026-02-23_02_02_15_A_snow_covered_parking_lot_at_Mountain_View_Golf_Course_just_before_the_height_of_a_winter_storm_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg
+- assets/photos/streetlight-snowfall.jpg: "2026-02-23 02 17 01 Street light at a snow covered parking lot at Mountain View Golf Course just before the height of a winter storm in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg" by Famartin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2026-02-23_02_17_01_Street_light_at_a_snow_covered_parking_lot_at_Mountain_View_Golf_Course_just_before_the_height_of_a_winter_storm_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg
+- assets/photos/frosted-windshield.jpg: "Frost on car windshield.jpg" by Kotivalo, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Frost_on_car_windshield.jpg
+- assets/photos/empty-net-crease.jpg: "Empty net goal (3376907373).jpg" by mark6mauno, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Empty_net_goal_(3376907373).jpg
+- assets/photos/net-closeup.jpg: "Ice hockey goal.jpg" by cpstorm, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ice_hockey_goal.jpg
+- assets/photos/christmas-trees-night.jpg: "Glowing Christmas Tree Lights in the Winter Night.jpg" by epSos.de, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Glowing_Christmas_Tree_Lights_in_the_Winter_Night.jpg
+- assets/photos/frost-patterns-window.jpg: "Eisblumen am Autofenster - Frost patterns on the car window.jpg" by Ilka Franz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Eisblumen_am_Autofenster_-_Frost_patterns_on_the_car_window.jpg
+- assets/photos/puck-outdoor-night.jpg, pucks-on-ice.jpg, stick-puck-ice.jpg replaced with 2880 px versions of the same files (same credits as above).
+
 Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no attribution required; raw files are NOT committed, they are downloaded at build time into $STOCK_DIR):
 - hockey-skater-dark-rink: mixkit video 48383
 - hockey-skater-wide-rink: mixkit video 48384

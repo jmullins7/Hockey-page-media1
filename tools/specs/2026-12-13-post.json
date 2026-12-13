@@ -1,0 +1,26 @@
+{
+ "style": "thisorthat",
+ "photo": "assets/photos/puck-outdoor-night.jpg",
+ "crop": [
+  0.08,
+  0.5,
+  0.52,
+  1.0
+ ],
+ "focus": [
+  0.5,
+  0.5
+ ],
+ "kicker": "SPRING HOCKEY",
+ "lines": [
+  "THE EMAIL CAME.",
+  "*SPRING HOCKEY?*"
+ ],
+ "options": [
+  "SIGN\nTHEM UP",
+  "GIVE THEM\nA BREAK"
+ ],
+ "box_h": 360,
+ "footer": "BROKE HOCKEY DAD",
+ "grade": "cool"
+}

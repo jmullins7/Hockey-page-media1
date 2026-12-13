@@ -109,6 +109,216 @@
    "license": "by-sa 4.0",
    "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=75230123"
+  },
+  {
+   "id": "skates-on-ice",
+   "file": "assets/photos/skates-on-ice.jpg",
+   "tags": [
+    "skates",
+    "ice",
+    "closeup"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_skates_on_ice.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "stick-puck-scratched-ice",
+   "file": "assets/photos/stick-puck-scratched-ice.jpg",
+   "tags": [
+    "stick",
+    "puck",
+    "ice",
+    "closeup"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_stick_and_puck_20170120.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "puck-through-glass",
+   "file": "assets/photos/puck-through-glass.jpg",
+   "tags": [
+    "puck",
+    "glass",
+    "boards",
+    "impact"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Santeri Viinam\u00e4ki",
+   "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_puck_in_broken_plexiglass.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "rink-doorway-silhouettes",
+   "file": "assets/photos/rink-doorway-silhouettes.jpg",
+   "tags": [
+    "lobby",
+    "doorway",
+    "night",
+    "silhouettes",
+    "4am"
+   ],
+   "license": "CC BY 2.0",
+   "author": "Chris Waits",
+   "source": "https://commons.wikimedia.org/wiki/File:Hockey_night_at_Lynah_(8222780530).jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "outdoor-rink-dusk-resurfacer",
+   "file": "assets/photos/outdoor-rink-dusk-resurfacer.jpg",
+   "tags": [
+    "outdoor",
+    "rink",
+    "dusk",
+    "resurfacer",
+    "4am"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Chicken4War",
+   "source": "https://commons.wikimedia.org/wiki/File:Rennie_Park_Ice_Rink_and_Zamboni,_Toronto_2025.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "empty-outdoor-rink-boards",
+   "file": "assets/photos/empty-outdoor-rink-boards.jpg",
+   "tags": [
+    "outdoor",
+    "rink",
+    "boards",
+    "empty"
+   ],
+   "license": "CC0",
+   "author": "ActivBowser9177",
+   "source": "https://commons.wikimedia.org/wiki/File:Empty_Skating_Rink_at_Bryant_Park.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "file": "assets/photos/wooden-rink-bleachers.jpg",
+   "tags": [
+    "bleachers",
+    "rink",
+    "arena",
+    "parents"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Ema Peter",
+   "source": "https://commons.wikimedia.org/wiki/File:Hockey_Rink_Benches.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "empty-arena-resurfacer",
+   "file": "assets/photos/empty-arena-resurfacer.jpg",
+   "tags": [
+    "arena",
+    "empty",
+    "resurfacer",
+    "bleachers"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Chme82",
+   "source": "https://commons.wikimedia.org/wiki/File:Ilfishalle_Interior_View.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "parking-lot-snow-night",
+   "file": "assets/photos/parking-lot-snow-night.jpg",
+   "tags": [
+    "parking",
+    "night",
+    "snow",
+    "4am"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Famartin",
+   "source": "https://commons.wikimedia.org/wiki/File:2026-02-23_02_02_15_A_snow_covered_parking_lot_at_Mountain_View_Golf_Course_just_before_the_height_of_a_winter_storm_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "streetlight-snowfall",
+   "file": "assets/photos/streetlight-snowfall.jpg",
+   "tags": [
+    "parking",
+    "night",
+    "snow",
+    "4am"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Famartin",
+   "source": "https://commons.wikimedia.org/wiki/File:2026-02-23_02_17_01_Street_light_at_a_snow_covered_parking_lot_at_Mountain_View_Golf_Course_just_before_the_height_of_a_winter_storm_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "frosted-windshield",
+   "file": "assets/photos/frosted-windshield.jpg",
+   "tags": [
+    "car",
+    "windshield",
+    "frost",
+    "4am"
+   ],
+   "license": "CC BY-SA 3.0",
+   "author": "Kotivalo",
+   "source": "https://commons.wikimedia.org/wiki/File:Frost_on_car_windshield.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "empty-net-crease",
+   "file": "assets/photos/empty-net-crease.jpg",
+   "tags": [
+    "net",
+    "crease",
+    "ice",
+    "closeup"
+   ],
+   "license": "CC BY 2.0",
+   "author": "mark6mauno",
+   "source": "https://commons.wikimedia.org/wiki/File:Empty_net_goal_(3376907373).jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "net-closeup",
+   "file": "assets/photos/net-closeup.jpg",
+   "tags": [
+    "net",
+    "ice",
+    "closeup"
+   ],
+   "license": "CC BY 2.0",
+   "author": "cpstorm",
+   "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_goal.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "christmas-trees-night",
+   "file": "assets/photos/christmas-trees-night.jpg",
+   "tags": [
+    "holiday",
+    "night",
+    "trees",
+    "lights"
+   ],
+   "license": "CC BY 2.0",
+   "author": "epSos.de",
+   "source": "https://commons.wikimedia.org/wiki/File:Glowing_Christmas_Tree_Lights_in_the_Winter_Night.jpg",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "frost-patterns-window",
+   "file": "assets/photos/frost-patterns-window.jpg",
+   "tags": [
+    "frost",
+    "window",
+    "texture",
+    "4am"
+   ],
+   "license": "CC BY-SA 4.0",
+   "author": "Ilka Franz",
+   "source": "https://commons.wikimedia.org/wiki/File:Eisblumen_am_Autofenster_-_Frost_patterns_on_the_car_window.jpg",
+   "added": "2026-12-13"
   }
  ],
  "clips": [
