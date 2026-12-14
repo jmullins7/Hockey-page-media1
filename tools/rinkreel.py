@@ -22,7 +22,8 @@ Spec:
   "follow": "Follow for more from the rink.",
   "music": {"seed": 41}                # optional: "style" to override, "sfx": [[name, t, dB]], "bed": [name, dB]
 }
-Beat kinds: hook | lines | side | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
+Beat kinds: hook | lines | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+"b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
@@ -46,6 +47,7 @@ INTER_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 INTER_XB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 RED = (226, 54, 66)
 BLUE = (38, 112, 235)
+AMBER = (214, 140, 20)
 WHITE = (255, 255, 255)
 STOCK = os.environ.get("STOCK_DIR", os.path.expanduser("~/stock"))
 
@@ -324,7 +326,7 @@ def build_beat(beat, accent, follow, is_last):
         if kind == "end" and beat.get("choices"):
             yy = max(y + 40, 980)
             for k, c in enumerate(beat["choices"]):
-                col = RED if k == 0 else BLUE
+                col = (RED, BLUE, AMBER)[min(k, 2)]
                 els.append(El(chip(c, col, 58), x - 4, yy + k * 122, 0.35 + 0.15 * k, "slide"))
     elif kind == "side":
         col = RED if beat.get("side", "A") == "A" else BLUE
@@ -333,6 +335,22 @@ def build_beat(beat, accent, follow, is_last):
         rows, y = big_rows([beat["label"]], col, x, y, 0.08, hi=190)
         els += rows
         els.append(El(body_box(beat["lines"]), x, y + 30, 0.35, "slide"))
+    elif kind == "versus":
+        # true split screen (added 2026-12-14): SIDE A owns the top half, SIDE B the bottom half,
+        # each over its own moving shot, with a VS badge on the diagonal seam. B lands after A.
+        bd = beat.get("b_delay", 1.6)
+        for k, key in enumerate(("a", "b")):
+            side = beat[key]
+            col = RED if key == "a" else BLUE
+            yy = SAFE_TOP + 10 if key == "a" else VS_SEAM_Y + 120
+            d0 = 0.0 if key == "a" else bd
+            els.append(El(chip(f"SIDE {key.upper()}", col, 46), x - 4, yy, d0, "slide"))
+            yy += 100
+            rows, yy = big_rows([side["label"]], col, x, yy, d0 + 0.08, hi=150, maxw=TEXT_W - 40)
+            els += rows
+            if side.get("line"):
+                els.append(El(body_box([side["line"]], 46, maxw=TEXT_W - 40), x, yy + 36, d0 + 0.35, "slide"))
+        els.append(El(vs_badge(), W // 2 - 140, VS_SEAM_Y - 95, 0.0, "pop"))
     elif kind == "clock":
         f = F(ANTON, 250)
         t = beat["time"]
@@ -363,6 +381,57 @@ def build_beat(beat, accent, follow, is_last):
         d.text((25, 46), follow, font=f, fill=(255, 214, 90), anchor="lm")
         els.append(El(img, SIDE, SAFE_BOTTOM - 110, 0.6, "slide"))
     return els
+
+
+VS_SEAM_Y = 930          # seam height at the centre of the frame (versus beats)
+VS_TILT = 120            # seam drops this many px from left to right
+
+
+def vs_badge():
+    """Round 'VS' badge: white ring, dark centre, Anton type."""
+    S = 190
+    img = Image.new("RGBA", (S + 40, S + 40), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([26, 30, S + 26, S + 30], fill=(0, 0, 0, 170))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([20, 20, S + 20, S + 20], fill=(255, 255, 255, 255))
+    d.ellipse([32, 32, S + 8, S + 8], fill=(14, 16, 22, 255))
+    d.text((20 + S // 2, 20 + S // 2 + 4), "VS", font=F(ANTON, 92), fill=WHITE, anchor="mm")
+    return img
+
+
+_vs_cache = {}
+
+
+def vs_compose(fa, fb, t_rel):
+    """Diagonal split: fa (shifted up) above the seam, fb (shifted down) below. The seam wipes
+    in from the side over the first 0.3 s; each half gets a faint team-colour tint."""
+    if "mask" not in _vs_cache:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        seam = VS_SEAM_Y - VS_TILT / 2 + VS_TILT * xx / W
+        _vs_cache["dist"] = yy - seam                      # <0 above the seam
+    dist = _vs_cache["dist"]
+    up = np.float32([[1, 0, 0], [0, 1, -H * 0.22]])
+    dn = np.float32([[1, 0, 0], [0, 1, H * 0.22]])
+    a = cv2.warpAffine(fa, up, (W, H), borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+    b = cv2.warpAffine(fb, dn, (W, H), borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+    a = a * 0.9 + np.float32([20, 22, 70]) * 0.1           # BGR: warm/red cast on A
+    b = b * 0.9 + np.float32([80, 40, 18]) * 0.1           # cool/blue cast on B
+    wipe = ease_out(t_rel / 0.3)
+    m = np.clip(0.5 - dist / 2.0, 0, 1)[:, :, None]       # 1 above seam (antialiased)
+    if wipe < 1:                                           # B slides in from the right
+        xx = np.arange(W, dtype=np.float32)[None, :, None]
+        m = np.maximum(m, (xx < W * (1 - wipe)).astype(np.float32))
+    out = a * m + b * (1 - m)
+    # seam: red band above, blue band below, bright white core (drawn before the grade, so strong)
+    red_b = np.clip(1 - np.abs(dist + 14) / 10, 0, 1)[:, :, None]
+    blu_b = np.clip(1 - np.abs(dist - 14) / 10, 0, 1)[:, :, None]
+    core = np.clip(1 - np.abs(dist) / 5, 0, 1)[:, :, None]
+    out = out * (1 - red_b) + np.float32(RED[::-1]) * red_b
+    out = out * (1 - blu_b) + np.float32(BLUE[::-1]) * blu_b
+    out = out * (1 - core) + 255 * core
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def ease_out(u):
@@ -436,6 +505,11 @@ def audio_plan(spec, total):
     else:
         bed = ("crowd_ambient_sports", -28)
         sfx.append(("horn_hockey_buzzer", last + 0.1, -14))
+    for b in beats:
+        if b.get("kind") == "versus":
+            sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
+            sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
+            accents.append(b["t0"] + b.get("b_delay", 1.6))
     m = spec.get("music", {})
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
@@ -468,9 +542,11 @@ def build(spec, out):
     silent = os.path.join(tmp, "v.mp4")
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
-                            "-crf", "18", "-pix_fmt", "yuv420p", silent], stdin=subprocess.PIPE)
+                            "-crf", "19", "-maxrate", "9M", "-bufsize", "18M",
+                            "-pix_fmt", "yuv420p", silent], stdin=subprocess.PIPE)
     n = int(round(total * FPS))
     cur, src = None, None
+    vs_src = {}
     cover_path = out.rsplit(".", 1)[0] + "-cover.jpg"
     for i in range(n):
         tt = i / FPS
@@ -480,7 +556,15 @@ def build(spec, out):
             src = Source(seg[2], lib, seg[1] - seg[0], rnd)
         local = tt - seg[0]
         fr = src.frame(local)
-        if i > 0 and local < 4 / FPS:  # punch-in on every cut
+        vb = next((b for b in beats if b.get("kind") == "versus" and b["t0"] <= tt < b["t1"]), None)
+        if vb is not None:
+            if vs_src.get("beat") is not vb:
+                dur = vb["t1"] - vb["t0"]
+                vs_src.update(beat=vb, a=Source({"id": vb["a"]["shot"], "move": "in", **vb["a"].get("opts", {})}, lib, dur, rnd),
+                              b=Source({"id": vb["b"]["shot"], "move": "in", **vb["b"].get("opts", {})}, lib, dur, rnd))
+            r = tt - vb["t0"]
+            fr = vs_compose(vs_src["a"].frame(r), vs_src["b"].frame(r), r)
+        elif i > 0 and local < 4 / FPS:  # punch-in on every cut
             z = 1.0 + 0.05 * (1 - local * FPS / 4)
             M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
             fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
@@ -508,6 +592,8 @@ def build(spec, out):
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
     with open(out.rsplit(".", 1)[0] + ".srt", "w") as fh:
         for k, b in enumerate(beats, 1):
+            if b.get("kind") == "versus" and not b.get("srt"):
+                b["srt"] = f"Side A: {b['a']['label']}. {b['a'].get('line', '')} Side B: {b['b']['label']}. {b['b'].get('line', '')}".replace("*", "")
             txt = b.get("srt") or " ".join(x.replace("*", "") for x in
                                          ([b.get("label", "")] if b.get("label") else []) + b.get("lines", []))
             fh.write(f"{k}\n{ts(b['t0'])} --> {ts(b['t1'])}\n{txt.strip()}\n\n")

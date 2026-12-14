@@ -421,5 +421,73 @@
   "time_et": "19:37",
   "sound": "F major 120 bpm, vi-IV-I-V; rink organ stabs/brass answers, finger bass, kit, timpani+crash on reveals, chromatic organ climb into brass buzzer sting; crowd bed, puck-on-boards hit, rink horn",
   "look": "real photos/footage + big Anton type (photoreel.py), diagonal split screen + 3-3 scoreboard tally"
+ },
+ {
+  "date": "2026-12-14",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Hockey parent math: one away game",
+  "reel": "post-hockey-parent-math-longest-drive",
+  "headline": "Hockey parent math for one away game",
+  "time_et": "09:17",
+  "sound": "n/a",
+  "look": "new post.py 'card' style: original text-post card (BHD mark) over blurred low-angle crease photo"
+ },
+ {
+  "date": "2026-12-14",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 11: The Heater Hugger",
+  "reel": "reel-a-field-guide-heater-hugger",
+  "headline": "Two heaters. One parent owns both.",
+  "time_et": "12:34",
+  "sound": "fieldguide, B major 98 bpm, vi-IV-I-V; clarinet lead, pizzicato answers/bass, string pad, harp glisses, triangle; panned call/response + hall reverb sends; crowd bed, whistle",
+  "shots": [
+   "wooden-rink-bleachers",
+   "public-skate-arena",
+   "empty-bleachers-night",
+   "rink-net-wide",
+   "coffee-cup-morning",
+   "rink-doorway-silhouettes"
+  ],
+  "look": "rinkreel v3, fieldcard panel, A/B end chips"
+ },
+ {
+  "date": "2026-12-14",
+  "series": "Topical one-off (hockey bag: garage or house, stance)",
+  "format": "reel",
+  "item": "Where does the hockey bag sleep",
+  "reel": "reel-b-where-does-the-hockey-bag-sleep",
+  "headline": "The bag sleeps in the garage. Fight me.",
+  "time_et": "16:39",
+  "sound": "NEW garage/surf style, F minor 138 bpm, VI-VII-i-i; tremolo clean guitar, tenor sax answers, muted-guitar chugs, organ swells, floor-tom surf beat, spring slap; keys + car door SFX",
+  "shots": [
+   "streetlight-snowfall",
+   "parking-garage-night",
+   "frost-patterns-window",
+   "frosted-windshield",
+   "rink-exterior-lot",
+   "versus: parking-garage-night / rink-doorway-silhouettes"
+  ],
+  "look": "rinkreel v3 + NEW true split-screen versus beat, 3-choice end chips"
+ },
+ {
+  "date": "2026-12-14",
+  "series": "Topical one-off (snapped stick: who pays)",
+  "format": "reel",
+  "item": "Kid snaps a $300 stick",
+  "reel": "reel-c-snapped-stick-who-pays",
+  "headline": "Kid snaps a $300 stick. Who pays?",
+  "time_et": "19:52",
+  "sound": "topical rink-organ rock, D minor 130 bpm, VI-VII-i-i; rock organ, brass section answers, pick bass, power kit; wood hits on each side, buzzer",
+  "shots": [
+   "stick-puck-ice",
+   "hockey-skater-dark-rink",
+   "puck-through-glass",
+   "net-crease-lowangle",
+   "net-closeup-snow",
+   "versus: stick-puck-scratched-ice / hockey-skater-wide-rink"
+  ],
+  "look": "rinkreel v3 + split-screen versus beat"
  }
 ]

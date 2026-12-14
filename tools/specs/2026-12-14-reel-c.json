@@ -1,0 +1,107 @@
+{
+ "series": "Topical",
+ "shots": [
+  {
+   "id": "stick-puck-ice",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.8,
+   "start": 2.0
+  },
+  {
+   "id": "puck-through-glass",
+   "dur": 6.2,
+   "move": "in"
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 4.0,
+   "move": "pan"
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 4.6,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "STICK MONEY",
+   "lines": [
+    "KID SNAPS A",
+    "*$300 STICK.*",
+    "WHO PAYS?"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.8,
+   "kind": "lines",
+   "lines": [
+    "SECOND ONE",
+    "*THIS SEASON.*"
+   ],
+   "sub": "Clean break, right above the blade."
+  },
+  {
+   "t0": 6.8,
+   "t1": 13.0,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "stick-puck-scratched-ice",
+    "label": "*KID CHIPS IN*",
+    "line": "Birthday money. Learns what $300 is."
+   },
+   "b": {
+    "shot": "hockey-skater-wide-rink",
+    "label": "*WE PAY*",
+    "line": "Sticks break. That's hockey, not him.",
+    "opts": {
+     "start": 1.0
+    }
+   }
+  },
+  {
+   "t0": 13.0,
+   "t1": 17.0,
+   "kind": "lines",
+   "lines": [
+    "WE HAD HIM",
+    "PUT IN *$20.*"
+   ],
+   "sub": "Still not sure that was fair."
+  },
+  {
+   "t0": 17.0,
+   "t1": 21.4,
+   "kind": "end",
+   "lines": [
+    "KID PAYS",
+    "OR *WE PAY?*"
+   ],
+   "choices": [
+    "A  KID CHIPS IN",
+    "B  WE PAY, IT'S HOCKEY"
+   ],
+   "srt": "Kid chips in, or is it the cost of hockey?"
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1403,
+  "sfx": [
+   [
+    "hit_wood_hard",
+    0.15,
+    -8
+   ]
+  ]
+ }
+}

@@ -40,6 +40,10 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - coffee-cup-morning: mixkit video 31408
 - parking-garage-night: mixkit video 40735
 - snow-falling-dark: mixkit video 8353
+- rink-resurfacing-night: mixkit video 15400
+- skates-outdoor-ice-golden: mixkit video 48674
+- hot-drink-steam-snow: mixkit video 24363
+- snowy-street-falling-snow: mixkit video 3323
 
 Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt
 

@@ -1,0 +1,113 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "public-skate-arena",
+   "dur": 3.6,
+   "move": "pan"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "rink-net-wide",
+   "dur": 3.4,
+   "move": "out"
+  },
+  {
+   "id": "coffee-cup-morning",
+   "dur": 3.8,
+   "start": 0.5
+  },
+  {
+   "id": "rink-doorway-silhouettes",
+   "dur": 4.2,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE \u00b7 NO. 11",
+   "lines": [
+    "TWO HEATERS.",
+    "*ONE PARENT*",
+    "OWNS BOTH."
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "lines",
+   "lines": [
+    "MEET THE",
+    "*HEATER HUGGER.*"
+   ],
+   "sub": "Rink Field Guide, species no. 11."
+  },
+  {
+   "t0": 6.6,
+   "t1": 13.4,
+   "kind": "panel",
+   "panel": {
+    "style": "fieldcard",
+    "kicker": "SPECIES NO. 11",
+    "name": "The Heater Hugger",
+    "rows": [
+     [
+      "HABITAT",
+      "Under the one red heat lamp, section C."
+     ],
+     [
+      "CALL",
+      "\"Is it colder than last week or is it me?\""
+     ],
+     [
+      "DIET",
+      "Hot chocolate. Two at a time."
+     ],
+     [
+      "HOW TO SPOT",
+      "Here 40 minutes early. Not for warmups."
+     ]
+    ]
+   }
+  },
+  {
+   "t0": 13.4,
+   "t1": 17.2,
+   "kind": "lines",
+   "lines": [
+    "WILL TRADE",
+    "*THE GOOD SEAT*",
+    "FOR THE WARM ONE."
+   ]
+  },
+  {
+   "t0": 17.2,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "HEATER OR",
+    "*BLANKET?*"
+   ],
+   "choices": [
+    "A  THE HEATER",
+    "B  BLANKET + THERMOS"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1401
+ }
+}

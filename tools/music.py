@@ -13,6 +13,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
   4am        - quiet lo-fi: Rhodes 7th/9th chords, soft swung kick/rim, finger bass,
                tape-warm filter; pair with clock-tick SFX.
   topical    - rink-organ rock: rock organ, overdrive guitar chug, power kit.
+  garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
+               palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
+All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
+and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
 
 Signature: a 3-stab rink-organ sonic logo ("da-da-DAAH": root, root, fifth-up) at t=0 and
 before the follow line. Original, not "Charge!" or any arena tune.
@@ -90,7 +94,16 @@ STYLES = {
                 lead=[4, 5], answer=[11, 4], bass=[33, 32], kit=[0, 32]),
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
                     lead=[18, 16], answer=[29, 61], bass=[34], kit=[16, 0]),
+    # added 2026-12-14: garage/surf - tremolo-picked clean guitar lead, baritone/tenor sax
+    # answers, palm-muted guitar chugs, driving floor-tom surf beat, spring-ish reverb.
+    "garage": dict(bpm=(138, 156), modes=["minor", "major"], swing=0.0,
+                   lead=[27, 26], answer=[67, 66], bass=[33, 34], kit=[0, 8]),
 }
+# stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
+# mix has width and depth instead of every instrument stacked in the centre.
+PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
+       "logo-kit": 64, "bassoon": 88, "chug": 34}
+VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
                    "rink field guide": "fieldguide", "4 am club": "4am", "you told us": "topical"}
 
@@ -161,14 +174,16 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
     ans = song.track("answer", ans_p)
     bass = song.track("bass", bass_p)
     kit = song.track("kit", kit_p, drum=True)
-    pad = song.track("pad", {"debate": 16, "ledger": 48, "fieldguide": 49, "4am": 4, "topical": 18}[style])
+    pad = song.track("pad", {"debate": 16, "ledger": 48, "fieldguide": 49, "4am": 4, "topical": 18,
+                             "garage": 16}[style])
 
     # a one-bar motif (rhythm + scale-step contour) that gets re-voiced per chord
     rh_choices = {"debate": [[0, 0.5, 1.5, 2, 3], [0, 0.75, 1.5, 2.5, 3], [0, 1, 1.5, 2.5, 3.5]],
                   "ledger": [[0, 1, 1.5, 3], [0, 0.5, 2, 2.5, 3.5], [0.5, 1, 2, 3]],
                   "fieldguide": [[0, 0.5, 1, 2, 3], [0, 1.5, 2, 2.5], [0, 0.5, 1.5, 3]],
                   "4am": [[0, 1.5, 2.5], [0.5, 2, 3], [0, 2.5, 3.5]],
-                  "topical": [[0, 0.5, 1, 1.5, 2.5, 3], [0, 1, 2, 2.5, 3.5]]}[style]
+                  "topical": [[0, 0.5, 1, 1.5, 2.5, 3], [0, 1, 2, 2.5, 3.5]],
+                  "garage": [[0, 1, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3], [0, 1.5, 2, 3, 3.5]]}[style]
     rhythm = rnd.choice(rh_choices)
     contour = [rnd.choice([-2, -1, 0, 1, 2, 3]) for _ in rhythm]
     scl = scale_notes(tonic, mode, 55, 88)
@@ -201,6 +216,14 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
             for q in hit:
                 for k, n in enumerate(vo):
                     song.note(pad, n - 12, b0 + q + k * 0.02, 1.2, 58 + rnd.randint(-5, 5))
+        elif style == "garage":  # organ swells on 1 and the and-of-2, muted guitar 8th chugs
+            for q, ln in ((0, 1.4), (2.5, 1.3)):
+                for n in ch:
+                    song.note(pad, n, b0 + q, ln, 58)
+            chug = song.track("chug", 28)
+            for q in range(8):
+                for n in (root - 12, root - 5):
+                    song.note(chug, n, b0 + q * 0.5, 0.22, 88 if q % 2 == 0 else 70)
         else:  # topical rock organ: held chord + guitar chug
             for n in ch:
                 song.note(pad, n, b0, 4, 70)
@@ -209,6 +232,9 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         if style == "debate" or style == "topical":
             for q in range(8):
                 song.note(bass, bass_root + (12 if q % 2 else 0), b0 + q * 0.5, 0.45, 96)
+        elif style == "garage":  # root-fifth-octave eighths
+            for q, n in enumerate([0, 0, 7, 7, 12, 12, 7, 5]):
+                song.note(bass, bass_root + n, b0 + q * 0.5, 0.4, 92 if q % 2 == 0 else 78)
         elif style == "ledger":  # walking quarters
             nxt = chord(tonic, mode, prog[(b + 1) % len(prog)])[0] - 24
             walk = [bass_root, bass_root + 4 if mode == "major" else bass_root + 3, bass_root + 7, nxt - 1]
@@ -233,7 +259,12 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                 step = c + (rnd.choice([-1, 1]) if vary and k == len(rhythm) - 1 else 0)
                 n = scl[max(0, min(len(scl) - 1, idx + step))]
                 dur = (rhythm[k + 1] - q) if k + 1 < len(rhythm) else 4 - q
-                song.note(voice, n, b0 + q, min(dur, 1.0) * (0.6 if style == "debate" else 0.9), vel)
+                if style == "garage" and voice is lead:  # surf tremolo picking (16ths)
+                    reps = max(1, int(round(min(dur, 1.0) * 4)))
+                    for r in range(reps):
+                        song.note(voice, n, b0 + q + r * 0.25, 0.22, vel - (0 if r == 0 else 14))
+                else:
+                    song.note(voice, n, b0 + q, min(dur, 1.0) * (0.6 if style == "debate" else 0.9), vel)
             if style == "fieldguide" and b % 4 == 3:  # comic bassoon low answer
                 bsn = song.track("bassoon", 70)
                 for k, q in enumerate([2, 2.5, 3]):
@@ -258,6 +289,18 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                 song.note(kit, 38, b0 + q, 0.2, 110)
             for q in range(4):
                 song.note(kit, 51, b0 + q, 0.2, 80)
+        elif style == "garage":  # surf beat: floor-tom eighths, snare 2 & 4, crash at phrase starts
+            for q in range(8):
+                song.note(kit, 43 if q % 2 == 0 else 41, b0 + q * 0.5, 0.15, 84 if q % 2 == 0 else 66)
+            for q in (1, 3):
+                song.note(kit, 38, b0 + q, 0.2, 106)
+            song.note(kit, 36, b0, 0.2, 104)
+            song.note(kit, 36, b0 + 2.5, 0.2, 90)
+            if sect == 0:
+                song.note(kit, 49, b0, 0.8, 88)
+            if sect == 3:
+                for k, q in enumerate((3, 3.25, 3.5, 3.75)):
+                    song.note(kit, (50, 48, 45, 43)[k], b0 + q, 0.15, 84 + k * 6)
         elif style == "ledger":
             for q in range(4):
                 song.note(kit, 51, b0 + q, 0.2, 66)
@@ -277,11 +320,11 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                 song.note(kit, 42, b0 + q * 0.5, 0.1, 40 + (8 if q % 2 == 0 else 0))
 
     # ---- accents synced to the edit (cuts and text pops)
-    acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61}[style]
+    acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61, "garage": 67}[style]
     acc = song.track("accent", acc_inst)
     tonal = chord(tonic, mode, "I" if mode == "major" else "i", octave=5)
     for a in accents:
-        if style in ("debate", "topical"):
+        if style in ("debate", "topical", "garage"):
             song.at(kit, 49, a, 0.6, 96)
             song.at(kit, 36, a, 0.2, 112)
             for n in tonal:
@@ -296,8 +339,16 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
 
     for at in logo_at:
         _logo(song, tonic, at, prog=16 if style != "topical" else 18)
-    if end_sting and style in ("debate", "topical"):
+    if end_sting and style in ("debate", "topical", "garage"):
         info["end_sting"] = True
+    # stereo field + reverb depth
+    for ins in song.m.instruments:
+        pan = PAN.get(ins.name, 64)
+        if ins.name in ("lead", "answer") and rnd.random() < 0.5:
+            pan = 128 - pan  # mirror the call/response sides per reel for variety
+        ins.control_changes.append(pm.ControlChange(10, int(pan), 0.0))
+        ins.control_changes.append(pm.ControlChange(91, int(VERB.get(style, 40) * (0.5 if ins.is_drum or ins.name == "bass" else 1)), 0.0))
+    info["mix"] = "panned call/response, per-style reverb sends"
     return song.m, info
 
 
@@ -356,7 +407,9 @@ def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=
         render(midi_obj, mus)
         inputs, chains, labels = ["-i", mus], [], []
         k = 1
-        if style == "4am":  # tape warmth
+        if style == "garage":  # a touch of spring-reverb slap + warmth
+            chains.append("[0:a]highpass=f=40,aecho=0.8:0.5:95:0.18,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120[mraw]")
+        elif style == "4am":  # tape warmth
             chains.append("[0:a]highpass=f=35,lowpass=f=7800,acompressor=threshold=-18dB:ratio=2[mraw]")
         else:
             chains.append("[0:a]highpass=f=30,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120[mraw]")
