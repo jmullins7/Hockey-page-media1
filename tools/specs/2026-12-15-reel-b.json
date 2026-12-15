@@ -1,0 +1,99 @@
+{
+ "series": "Topical",
+ "shots": [
+  {
+   "id": "outdoor-rink-dusk-resurfacer",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "christmas-lights-bokeh",
+   "dur": 3.4,
+   "start": 2.0
+  },
+  {
+   "id": "rink-net-wide",
+   "dur": 6.4
+  },
+  {
+   "id": "skates-outdoor-ice-golden",
+   "dur": 3.8,
+   "start": 1.0
+  },
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 4.4,
+   "start": 3.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "CHRISTMAS EVE",
+   "lines": [
+    "CHRISTMAS EVE ICE?",
+    "*WE'RE GOING.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.4,
+   "kind": "lines",
+   "lines": [
+    "NO SCOREBOARD.",
+    "*NO STANDINGS.*"
+   ],
+   "sub": "Best skate of the whole year."
+  },
+  {
+   "t0": 6.4,
+   "t1": 12.8,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "public-skate-night-blur",
+    "label": "*WE SKATE*",
+    "line": "Noon ice. Home by two. Everybody happy."
+   },
+   "b": {
+    "shot": "christmas-tree-living-room",
+    "label": "*WE SKIP IT*",
+    "line": "It's one day. Let the bag rest.",
+    "opts": {
+     "start": 8.0
+    }
+   }
+  },
+  {
+   "t0": 12.8,
+   "t1": 16.6,
+   "kind": "lines",
+   "lines": [
+    "THE KID ASKED.",
+    "*I DIDN'T.*"
+   ],
+   "sub": "That's the only reason I said yes."
+  },
+  {
+   "t0": 16.6,
+   "t1": 21.0,
+   "kind": "end",
+   "lines": [
+    "CHRISTMAS EVE:",
+    "*SKATE OR SKIP?*"
+   ],
+   "choices": [
+    "A  WE SKATE",
+    "B  WE SKIP IT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1514,
+  "style": "holiday"
+ }
+}

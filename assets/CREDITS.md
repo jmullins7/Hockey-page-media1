@@ -44,6 +44,9 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - skates-outdoor-ice-golden: mixkit video 48674
 - hot-drink-steam-snow: mixkit video 24363
 - snowy-street-falling-snow: mixkit video 3323
+- christmas-tree-living-room: mixkit video 44562
+- christmas-lights-bokeh: mixkit video 12550
+- public-skate-night-blur: mixkit video 27687
 
 Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt
 

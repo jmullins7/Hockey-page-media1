@@ -489,5 +489,70 @@
    "versus: stick-puck-scratched-ice / hockey-skater-wide-rink"
   ],
   "look": "rinkreel v3 + split-screen versus beat"
+ },
+ {
+  "date": "2026-12-15",
+  "series": "Normal post (quote over real rink photo)",
+  "format": "post",
+  "item": "The never number",
+  "reel": "post-never-number-confession",
+  "headline": "Every hockey parent has a number they'd never spend.",
+  "time_et": "09:26",
+  "sound": "n/a",
+  "look": "post.py quote style over ice-level crease photo (net-crease-lowangle, dim grade)"
+ },
+ {
+  "date": "2026-12-15",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 11: One Tuesday",
+  "reel": "reel-a-season-ledger-ep11-one-tuesday",
+  "headline": "One Tuesday. No game. $66.72.",
+  "time_et": "12:47",
+  "sound": "ledger, A major 97 bpm, ii-V-I-vi; pizzicato strings lead, glockenspiel answers, walking upright bass, brushes; NEW register beep per printed line, coins on total + counter, resurfacer hum bed",
+  "shots": [
+   "rink-net-wide",
+   "rink-resurfacing-night",
+   "public-skate-night-blur",
+   "skates-on-ice",
+   "pucks-on-ice"
+  ],
+  "look": "rinkreel v3 + NEW printing receipt (line-by-line print, TOTAL stamp, SEASON TO DATE count-up, +$ stamp)"
+ },
+ {
+  "date": "2026-12-15",
+  "series": "Topical one-off (Christmas Eve ice: skate or skip)",
+  "format": "reel",
+  "item": "Christmas Eve ice",
+  "reel": "reel-b-christmas-eve-ice-skate-or-skip",
+  "headline": "Christmas Eve ice? We're going.",
+  "time_et": "16:27",
+  "sound": "NEW holiday style, G# major 104 bpm, I-V-IV-IV; music box lead, clarinet answers, swung upright bass, brushes + tambourine jingle, string pad + organ stabs, tubular-bell accents; sleigh bells + bell hit SFX, crowd bed",
+  "shots": [
+   "outdoor-rink-dusk-resurfacer",
+   "christmas-lights-bokeh",
+   "versus: public-skate-night-blur / christmas-tree-living-room",
+   "skates-outdoor-ice-golden",
+   "christmas-tree-living-room"
+  ],
+  "look": "rinkreel v3 + split-screen versus"
+ },
+ {
+  "date": "2026-12-15",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Kid wants to quit mid-season: finish or let them quit",
+  "reel": "reel-c-debate-night-quit-mid-season",
+  "headline": "Wants to quit in December. Let them?",
+  "time_et": "19:42",
+  "sound": "debate, B minor 127 bpm, i-III-VII-iv; percussive organ, brass section answers, pick bass, stomp kit; wood hits, game-show buzzer, crowd bed",
+  "shots": [
+   "net-closeup-snow",
+   "empty-bleachers-night",
+   "versus: hockey-skater-wide-rink / empty-bleachers-night",
+   "hockey-skater-dark-rink",
+   "rink-resurfacing-night"
+  ],
+  "look": "rinkreel v3 + split-screen versus"
  }
 ]

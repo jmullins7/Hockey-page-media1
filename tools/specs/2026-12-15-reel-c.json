@@ -1,0 +1,100 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "net-closeup-snow",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.6,
+   "start": 0.5
+  },
+  {
+   "id": "pucks-on-ice",
+   "dur": 6.4
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 4.0,
+   "start": 1.0
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 4.6,
+   "start": 2.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "WANTS TO QUIT",
+    "*IN DECEMBER.*",
+    "LET THEM?"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "lines",
+   "lines": [
+    "HALF A SEASON",
+    "*ALREADY PAID.*"
+   ],
+   "sub": "And a bench counting on one more skater."
+  },
+  {
+   "t0": 6.6,
+   "t1": 13.0,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "hockey-skater-wide-rink",
+    "label": "*FINISH IT*",
+    "line": "You signed up for a team. You finish.",
+    "opts": {
+     "start": 0.5
+    }
+   },
+   "b": {
+    "shot": "empty-bleachers-night",
+    "label": "*LET THEM GO*",
+    "line": "Forcing it can kill the sport for good.",
+    "opts": {
+     "start": 3.0
+    }
+   }
+  },
+  {
+   "t0": 13.0,
+   "t1": 17.0,
+   "kind": "lines",
+   "lines": [
+    "I SAY FINISH.",
+    "*NOT SURE I'M RIGHT.*"
+   ]
+  },
+  {
+   "t0": 17.0,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "FINISH IT",
+    "*OR LET THEM QUIT?*"
+   ],
+   "choices": [
+    "A  FINISH IT",
+    "B  LET THEM QUIT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1525
+ }
+}

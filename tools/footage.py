@@ -92,7 +92,11 @@ def render_panel(img, beat, accent):
         pd.text((cx, 52), pn.get("title", "").upper(), font=monob, fill=ink, anchor="mm")
         pd.text((cx, 100), pn.get("subtitle", ""), font=lib.font(lib.MONO, 30), fill=(110, 108, 100), anchor="mm")
         yy = 150
-        for lab, val in rows:
+        upto = pn.get("upto", len(rows))   # (Dec 15) rows past `upto` keep their space but stay blank
+        for ri, (lab, val) in enumerate(rows):
+            if ri >= upto:
+                yy += 62
+                continue
             pd.text((34, yy), lab, font=mono, fill=ink, anchor="lm")
             vw = lib.text_w(mono, val)
             pd.text((paper.width - 34, yy), val, font=mono, fill=ink, anchor="rm")
@@ -101,10 +105,11 @@ def render_panel(img, beat, accent):
                 pd.ellipse([dx, yy + 8, dx + 4, yy + 12], fill=(160, 156, 146))
             yy += 62
         pd.line([(34, yy - 18), (paper.width - 34, yy - 18)], fill=ink, width=3)
-        pd.text((34, yy + 26), pn["total"][0], font=monob, fill=ink, anchor="lm")
-        pd.text((paper.width - 34, yy + 26), pn["total"][1], font=monob, fill=lib.RED, anchor="rm")
+        if not pn.get("hide_total"):
+            pd.text((34, yy + 26), pn["total"][0], font=monob, fill=ink, anchor="lm")
+            pd.text((paper.width - 34, yy + 26), pn["total"][1], font=monob, fill=lib.RED, anchor="rm")
         yy += 90
-        if pn.get("running"):
+        if pn.get("running") and not pn.get("hide_running"):
             pd.rectangle([20, yy - 14, paper.width - 20, yy + 50], fill=ink)
             pd.text((40, yy + 18), pn["running"][0], font=lib.font(lib.MONO_M, 36), fill=(246, 243, 234), anchor="lm")
             pd.text((paper.width - 40, yy + 18), pn["running"][1], font=monob, fill=accent, anchor="rm")

@@ -22,6 +22,9 @@ Spec:
   "follow": "Follow for more from the rink.",
   "music": {"seed": 41}                # optional: "style" to override, "sfx": [[name, t, dB]], "bed": [name, dB]
 }
+Printing receipt (added Dec 15): a receipt panel with "reveal": {"start", "step", "count_from"} slides in
+empty, prints one line item per step (register-beep SFX each), stamps the TOTAL, then counts SEASON TO DATE
+up from count_from to the running figure with a red "+$X" stamp. Holiday music: "music": {"style": "holiday"}.
 Beat kinds: hook | lines | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
@@ -198,11 +201,12 @@ def fit_size(lines, maxw, hi=176, lo=86, font=ANTON):
 class El:
     """One animated element: an RGBA patch with a position and an entrance."""
 
-    def __init__(self, img, x, y, delay=0.0, enter="pop"):
+    def __init__(self, img, x, y, delay=0.0, enter="pop", until=None):
         self.img = img
         self.x, self.y = x, y
         self.delay = delay
         self.enter = enter
+        self.until = until      # (Dec 15) hide after this many seconds into the beat (state swaps)
         a = np.array(img)
         self.rgb = cv2.cvtColor(a[:, :, :3], cv2.COLOR_RGB2BGR).astype(np.float32)
         self.alpha = a[:, :, 3].astype(np.float32) / 255
@@ -366,13 +370,18 @@ def build_beat(beat, accent, follow, is_last):
             els += rows
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
-        canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        footage.render_panel(canvas, beat, tuple(accent))
-        bb = canvas.getbbox() or (0, 0, W, H)
-        els.append(El(canvas.crop(bb), bb[0], bb[1], 0.0, "slide"))
+        pn = beat["panel"]
+        if pn.get("style") == "receipt" and pn.get("reveal"):
+            els += printing_receipt(beat, accent)
+        else:
+            canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            footage.render_panel(canvas, beat, tuple(accent))
+            bb = canvas.getbbox() or (0, 0, W, H)
+            els.append(El(canvas.crop(bb), bb[0], bb[1], 0.0, "slide"))
     if kind == "hook" and beat["t0"] == 0:
         for e in els:  # frame 0 is the thumbnail: everything fully on screen
             e.enter = "none"
+            e.delay = 0.0
     if is_last and follow:
         f = F(INTER_B, 44)
         img = Image.new("RGBA", (tw(f, follow) + 70, 96), (0, 0, 0, 0))
@@ -380,6 +389,63 @@ def build_beat(beat, accent, follow, is_last):
         d.rounded_rectangle([0, 6, tw(f, follow) + 50, 86], 14, fill=(8, 10, 14, 215))
         d.text((25, 46), follow, font=f, fill=(255, 214, 90), anchor="lm")
         els.append(El(img, SIDE, SAFE_BOTTOM - 110, 0.6, "slide"))
+    return els
+
+
+def printing_receipt(beat, accent):
+    """(Dec 15) Animated receipt: the paper slides in empty, line items print one at a time
+    (a key-press tick each, see audio_plan), the TOTAL stamps in, then the running SEASON TO DATE
+    figure counts up from the previous episode's number to the new one. Spec:
+    panel.reveal = {"start": 0.5, "step": 0.75, "count_from": 8514.18, "count_dur": 1.0}.
+    Each state is a full panel image shown only until the next one takes over (El.until)."""
+    import copy
+    import footage
+    pn = beat["panel"]
+    rv = pn["reveal"]
+    n = len(pn["rows"])
+    t0, step = rv.get("start", 0.5), rv.get("step", 0.75)
+    t_total = t0 + n * step + 0.2
+    t_count = t_total + 0.7
+    cdur = rv.get("count_dur", 1.0)
+    states = []                                     # (start_rel, panel_dict)
+    for k in range(n + 1):
+        st = copy.deepcopy(pn)
+        st.update(upto=k, hide_total=True, hide_running=True)
+        states.append((0.0 if k == 0 else t0 + (k - 1) * step + step * 0.5, st))
+    st = copy.deepcopy(pn); st.update(hide_running=True); states.append((t_total, st))
+    if pn.get("running"):
+        lab, final = pn["running"]
+        a = float(rv.get("count_from", 0))
+        b = float(final.replace("$", "").replace(",", ""))
+        steps = 12
+        for j in range(steps + 1):
+            u = ease_out(j / steps)
+            st = copy.deepcopy(pn)
+            st["running"] = [lab, final if j == steps else f"${a + (b - a) * u:,.2f}"]
+            states.append((t_count + cdur * j / steps, st))
+    ticks = [beat["t0"] + s for s, _ in states[1:n + 1]]
+    beat["_ticks"] = ticks
+    beat["_total_at"] = beat["t0"] + t_total
+    beat["_count_at"] = beat["t0"] + t_count
+    els = []
+    bottom = SAFE_TOP + 400
+    for i, (s0, st) in enumerate(states):
+        canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        b2 = dict(beat); b2["panel"] = st
+        footage.render_panel(canvas, b2, tuple(accent))
+        bb = canvas.getbbox() or (0, 0, W, H)
+        nxt = states[i + 1][0] if i + 1 < len(states) else None
+        els.append(El(canvas.crop(bb), bb[0], bb[1], s0, "slide" if i == 0 else "none", until=nxt))
+        bottom = max(bottom, bb[3])
+    if pn.get("running"):   # a red "+$X" stamp pops next to the counter while it rolls
+        f = F(ANTON, 96)
+        txt = "+" + pn["total"][1]
+        img = Image.new("RGBA", (tw(f, txt) + 80, 150), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([10, 10, tw(f, txt) + 60, 140], 16, fill=tuple(accent) + (255,))
+        d.text((35, 75), txt, font=f, fill=WHITE, anchor="lm")
+        img = img.rotate(-6, expand=True, resample=Image.BICUBIC)
+        els.append(El(img, W - SIDE - img.width - 150, min(bottom + 10, SAFE_BOTTOM - img.height), t_count, "pop"))
     return els
 
 
@@ -442,7 +508,7 @@ def ease_out(u):
 def composite(fr, el, t_rel, t_left):
     """Blend one element into the BGR frame with its entrance / exit animation."""
     u = (t_rel - el.delay) / 0.26
-    if el.enter != "none" and u <= 0:
+    if t_rel < el.delay or (el.until is not None and t_rel >= el.until):
         return
     a_mul = 1.0
     scale, dy, dx = 1.0, 0, 0
@@ -494,8 +560,17 @@ def audio_plan(spec, total):
     elif style == "ledger":
         bed = ("hum_machine", -34)
         for b in beats:
-            if b.get("kind") == "panel":
+            if b.get("kind") == "panel" and b.get("_ticks"):   # printing receipt (Dec 15)
+                sfx += [("key_press_atm", t, -15) for t in b["_ticks"]]
+                sfx.append(("coins_clink", b["_total_at"], -8))
+                sfx.append(("coins", b["_count_at"], -12))
+                accents.append(b["_total_at"])
+            elif b.get("kind") == "panel":
                 sfx.append(("coins_clink", b["t1"] - 1.2, -8))
+    elif style == "holiday":
+        bed = ("crowd_ambient_sports", -31)
+        sfx.append(("sleigh_bells", 0.05, -16))
+        sfx.append(("bell_hit_magic", last + 0.05, -14))
     elif style == "fieldguide":
         bed = ("crowd_ambient_sports", -31)
         sfx.append(("whistle_ref_short", last + 0.1, -12))

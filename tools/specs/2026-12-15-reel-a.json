@@ -1,0 +1,138 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "rink-net-wide",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 2.6,
+   "start": 1.0
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 10.0,
+   "start": 0.0,
+   "move": "in"
+  },
+  {
+   "id": "skates-on-ice",
+   "dur": 3.0,
+   "move": "pan"
+  },
+  {
+   "id": "pucks-on-ice",
+   "dur": 4.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER · EP. 11",
+   "lines": [
+    "ONE TUESDAY.",
+    "NO GAME.",
+    "*$66.72.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.6,
+   "kind": "lines",
+   "lines": [
+    "NOT A TOURNEY.",
+    "*JUST PRACTICE.*"
+   ],
+   "sub": "One weeknight. Here's the receipt."
+  },
+  {
+   "t0": 5.6,
+   "t1": 15.6,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER · EP. 11",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 11 · ONE TUESDAY",
+    "subtitle": "Practice night. No game.",
+    "rows": [
+     [
+      "Gas, practice round trip",
+      "$18.40"
+     ],
+     [
+      "Skate sharpening",
+      "$8.00"
+     ],
+     [
+      "Stick tape x2",
+      "$9.98"
+     ],
+     [
+      "Drive-thru, back seat",
+      "$14.27"
+     ],
+     [
+      "Rink coffee",
+      "$3.50"
+     ],
+     [
+      "Lost mouthguard, again",
+      "$6.99"
+     ],
+     [
+      "Sports drinks x2",
+      "$5.58"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$66.72"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$8,580.90"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.72,
+     "count_from": 8514.18,
+     "count_dur": 1.0
+    }
+   },
+   "srt": "Gas $18.40, sharpening $8.00, tape $9.98, drive-thru $14.27, coffee $3.50, mouthguard $6.99, drinks $5.58. Total $66.72. Season to date $8,580.90."
+  },
+  {
+   "t0": 15.6,
+   "t1": 18.6,
+   "kind": "lines",
+   "lines": [
+    "THE DRIVE-THRU",
+    "IS THE ONE",
+    "*I CAN'T CUT.*"
+   ]
+  },
+  {
+   "t0": 18.6,
+   "t1": 22.6,
+   "kind": "end",
+   "lines": [
+    "YOUR",
+    "*TUESDAY NUMBER?*"
+   ],
+   "choices": [
+    "A  UNDER $40",
+    "B  $40 TO $80",
+    "C  DON'T ASK"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1505
+ }
+}

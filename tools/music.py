@@ -13,6 +13,9 @@ progression, groove and instrument palette from the seed, inside a per-series so
   4am        - quiet lo-fi: Rhodes 7th/9th chords, soft swung kick/rim, finger bass,
                tape-warm filter; pair with clock-tick SFX.
   topical    - rink-organ rock: rock organ, overdrive guitar chug, power kit.
+  holiday    - (Dec 15) rink shuffle: celesta/music-box/glock lead, muted trumpet or clarinet
+               answers, swung two-feel upright bass, brushes + tambourine jingle, tubular-bell
+               chimes on accents; pair with the sleigh-bell SFX. Original tune, never a carol.
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -98,14 +101,21 @@ STYLES = {
     # answers, palm-muted guitar chugs, driving floor-tom surf beat, spring-ish reverb.
     "garage": dict(bpm=(138, 156), modes=["minor", "major"], swing=0.0,
                    lead=[27, 26], answer=[67, 66], bass=[33, 34], kit=[0, 8]),
+    # added 2026-12-15: holiday rink shuffle - celesta / music box / glockenspiel lead, muted
+    # trumpet or clarinet answers, swung walking upright bass, brushes + 8th tambourine "jingle",
+    # string pad with organ doubling, tubular-bell chimes on accents. Original tune, no carols.
+    "holiday": dict(bpm=(104, 120), modes=["major", "major", "minor"], swing=0.64,
+                    lead=[8, 10, 9], answer=[59, 71, 11], bass=[32], kit=[40, 32]),
 }
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
        "logo-kit": 64, "bassoon": 88, "chug": 34}
-VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62}
+VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
+        "holiday": 78}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
-                   "rink field guide": "fieldguide", "4 am club": "4am", "you told us": "topical"}
+                   "rink field guide": "fieldguide", "4 am club": "4am", "you told us": "topical",
+                   "holiday": "holiday"}
 
 
 class Song:
@@ -165,7 +175,7 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
     song = Song(bpm, st["swing"])
     bars = max(2, int(math.ceil(seconds / (song.beat * 4))))
     lead_p, ans_p, bass_p, kit_p = (rnd.choice(st[k]) for k in ("lead", "answer", "bass", "kit"))
-    sev = style in ("4am", "ledger")
+    sev = style in ("4am", "ledger", "holiday")
     info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
                 progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
                 answer=pm.program_to_instrument_name(ans_p), bass=pm.program_to_instrument_name(bass_p), kit=kit_p)
@@ -175,7 +185,7 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
     bass = song.track("bass", bass_p)
     kit = song.track("kit", kit_p, drum=True)
     pad = song.track("pad", {"debate": 16, "ledger": 48, "fieldguide": 49, "4am": 4, "topical": 18,
-                             "garage": 16}[style])
+                             "garage": 16, "holiday": 48}[style])
 
     # a one-bar motif (rhythm + scale-step contour) that gets re-voiced per chord
     rh_choices = {"debate": [[0, 0.5, 1.5, 2, 3], [0, 0.75, 1.5, 2.5, 3], [0, 1, 1.5, 2.5, 3.5]],
@@ -183,7 +193,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                   "fieldguide": [[0, 0.5, 1, 2, 3], [0, 1.5, 2, 2.5], [0, 0.5, 1.5, 3]],
                   "4am": [[0, 1.5, 2.5], [0.5, 2, 3], [0, 2.5, 3.5]],
                   "topical": [[0, 0.5, 1, 1.5, 2.5, 3], [0, 1, 2, 2.5, 3.5]],
-                  "garage": [[0, 1, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3], [0, 1.5, 2, 3, 3.5]]}[style]
+                  "garage": [[0, 1, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3], [0, 1.5, 2, 3, 3.5]],
+                  "holiday": [[0, 0.5, 1, 2, 3], [0, 1, 1.5, 2.5], [0.5, 1, 1.5, 2, 3]]}[style]
     rhythm = rnd.choice(rh_choices)
     contour = [rnd.choice([-2, -1, 0, 1, 2, 3]) for _ in rhythm]
     scl = scale_notes(tonic, mode, 55, 88)
@@ -224,6 +235,13 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
             for q in range(8):
                 for n in (root - 12, root - 5):
                     song.note(chug, n, b0 + q * 0.5, 0.22, 88 if q % 2 == 0 else 70)
+        elif style == "holiday":  # held strings + soft organ "and" stabs on the shuffle
+            for n in ch[:3]:
+                song.note(pad, n - 12, b0, 4, 52)
+            horg = song.track("chug", 16)
+            for q in (1.5, 3.5):
+                for n in ch:
+                    song.note(horg, n, b0 + q, 0.35, 58)
         else:  # topical rock organ: held chord + guitar chug
             for n in ch:
                 song.note(pad, n, b0, 4, 70)
@@ -235,6 +253,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         elif style == "garage":  # root-fifth-octave eighths
             for q, n in enumerate([0, 0, 7, 7, 12, 12, 7, 5]):
                 song.note(bass, bass_root + n, b0 + q * 0.5, 0.4, 92 if q % 2 == 0 else 78)
+        elif style == "holiday":  # swung two-feel: root on 1, fifth on 3, pickup into the next bar
+            song.note(bass, bass_root, b0, 1.6, 90)
+            song.note(bass, bass_root + 7, b0 + 2, 1.2, 82)
+            song.note(bass, bass_root + 11 if mode == "major" else bass_root + 10, b0 + 3.5, 0.4, 70)
         elif style == "ledger":  # walking quarters
             nxt = chord(tonic, mode, prog[(b + 1) % len(prog)])[0] - 24
             walk = [bass_root, bass_root + 4 if mode == "major" else bass_root + 3, bass_root + 7, nxt - 1]
@@ -311,6 +333,13 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         elif style == "fieldguide":
             if sect in (1, 3):
                 song.note(kit, 81, b0, 0.5, 50)  # triangle
+        elif style == "holiday":  # brushes, 2 & 4, swung tambourine 8ths as the "jingle"
+            song.note(kit, 36, b0, 0.2, 62)
+            song.note(kit, 36, b0 + 2.5, 0.2, 50)
+            for q in (1, 3):
+                song.note(kit, 38, b0 + q, 0.2, 60)
+            for q in range(8):
+                song.note(kit, 54, b0 + q * 0.5, 0.1, 58 if q % 2 == 0 else 42)
         else:  # 4am lo-fi
             song.note(kit, 36, b0, 0.2, 76)
             song.note(kit, 36, b0 + 2.5, 0.2, 64)
@@ -320,7 +349,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                 song.note(kit, 42, b0 + q * 0.5, 0.1, 40 + (8 if q % 2 == 0 else 0))
 
     # ---- accents synced to the edit (cuts and text pops)
-    acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61, "garage": 67}[style]
+    acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61, "garage": 67,
+                "holiday": 14}[style]
     acc = song.track("accent", acc_inst)
     tonal = chord(tonic, mode, "I" if mode == "major" else "i", octave=5)
     for a in accents:
