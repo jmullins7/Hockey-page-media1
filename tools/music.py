@@ -91,10 +91,12 @@ STYLES = {
                    lead=[16, 17, 18], answer=[61, 56, 62], bass=[34, 33, 32], kit=[0, 16, 8]),
     "ledger": dict(bpm=(96, 110), modes=["major", "minor"], swing=0.58,
                    lead=[45], answer=[11, 9, 13], bass=[32], kit=[40]),
+    # 4am (Dec 16): vibraphone lead / nylon-guitar answer options, plus a seeded nylon-guitar
+    # 8th-note arpeggio layer and a "first light" string swell over the last two bars.
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
                        lead=[73, 71, 68], answer=[12, 45, 70], bass=[45], kit=[48]),
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
-                lead=[4, 5], answer=[11, 4], bass=[33, 32], kit=[0, 32]),
+                lead=[4, 5, 11], answer=[11, 4, 24], bass=[33, 32], kit=[0, 32]),
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
                     lead=[18, 16], answer=[29, 61], bass=[34], kit=[16, 0]),
     # added 2026-12-14: garage/surf - tremolo-picked clean guitar lead, baritone/tenor sax
@@ -110,7 +112,7 @@ STYLES = {
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
-       "logo-kit": 64, "bassoon": 88, "chug": 34}
+       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -176,6 +178,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
     bars = max(2, int(math.ceil(seconds / (song.beat * 4))))
     lead_p, ans_p, bass_p, kit_p = (rnd.choice(st[k]) for k in ("lead", "answer", "bass", "kit"))
     sev = style in ("4am", "ledger", "holiday")
+    use_arp = style == "4am" and rnd.random() < 0.75
+    arp_up = rnd.random() < 0.5
     info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
                 progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
                 answer=pm.program_to_instrument_name(ans_p), bass=pm.program_to_instrument_name(bass_p), kit=kit_p)
@@ -227,6 +231,16 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
             for q in hit:
                 for k, n in enumerate(vo):
                     song.note(pad, n - 12, b0 + q + k * 0.02, 1.2, 58 + rnd.randint(-5, 5))
+            if use_arp and b >= 1:  # (Dec 16) nylon guitar broken-chord 8ths, up then down
+                arp = song.track("arp", 24)
+                shape = [0, 1, 2, len(ch) - 1, 2, 1, 2, 0] if arp_up else [len(ch) - 1, 2, 1, 0, 1, 2, 1, 2]
+                for q, idx in enumerate(shape):
+                    song.note(arp, ch[min(idx, len(ch) - 1)] - 12, b0 + q * 0.5, 0.45, 60 if q % 2 == 0 else 50)
+            if b >= bars - 2:       # (Dec 16) "first light" string swell into the end card
+                sw = song.track("swell", 49)
+                for n in ch[:3]:
+                    tr_n = pm.Note(int(44 + 22 * (b - bars + 2)), int(n), song.t(b0), song.t(b0 + 4))
+                    sw.notes.append(tr_n)
         elif style == "garage":  # organ swells on 1 and the and-of-2, muted guitar 8th chugs
             for q, ln in ((0, 1.4), (2.5, 1.3)):
                 for n in ch:
@@ -379,6 +393,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         ins.control_changes.append(pm.ControlChange(10, int(pan), 0.0))
         ins.control_changes.append(pm.ControlChange(91, int(VERB.get(style, 40) * (0.5 if ins.is_drum or ins.name == "bass" else 1)), 0.0))
     info["mix"] = "panned call/response, per-style reverb sends"
+    if use_arp:
+        info["arp"] = "nylon guitar arpeggio" + (" (up)" if arp_up else " (down)")
+    if style == "4am":
+        info["swell"] = "first-light string swell, last 2 bars"
     return song.m, info
 
 
@@ -415,6 +433,7 @@ def sfx_path(name):
 
 
 def _loudnorm(inp, out, seconds, extra_af=""):
+    # (Dec 16) brickwall limiter after loudnorm at -2.2 dBFS so the AAC encode can't overshoot -1 dBTP
     pre = (extra_af + "," if extra_af else "")
     r = subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", inp, "-t", f"{seconds:.3f}", "-af",
                         pre + "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"],
@@ -423,7 +442,7 @@ def _loudnorm(inp, out, seconds, extra_af=""):
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", inp, "-t", f"{seconds:.3f}",
-                    "-af", pre + ln + f",aresample={SR},afade=t=out:st={max(0, seconds - 0.25):.3f}:d=0.25",
+                    "-af", pre + ln + f",aresample={SR},alimiter=limit=0.78:attack=2:release=60:level=false,afade=t=out:st={max(0, seconds - 0.25):.3f}:d=0.25",
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 

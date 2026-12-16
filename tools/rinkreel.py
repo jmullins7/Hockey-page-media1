@@ -25,7 +25,9 @@ Spec:
 Printing receipt (added Dec 15): a receipt panel with "reveal": {"start", "step", "count_from"} slides in
 empty, prints one line item per step (register-beep SFX each), stamps the TOTAL, then counts SEASON TO DATE
 up from count_from to the running figure with a red "+$X" stamp. Holiday music: "music": {"style": "holiday"}.
-Beat kinds: hook | lines | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Timeline (added Dec 16): {"kind": "timeline", "rows": [["4:44", "Alarm."], ...], "start", "step", "lines"}
+stacks timestamps one at a time (newest lit with glow + accent bar, older rows dimmed), clock tick on each.
+Beat kinds: hook | lines | timeline | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -368,6 +370,8 @@ def build_beat(beat, accent, follow, is_last):
         if beat.get("lines"):
             rows, y = big_rows(beat["lines"], accent, x, y, 0.25, hi=120)
             els += rows
+    elif kind == "timeline":
+        els += timeline_rows(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -389,6 +393,54 @@ def build_beat(beat, accent, follow, is_last):
         d.rounded_rectangle([0, 6, tw(f, follow) + 50, 86], 14, fill=(8, 10, 14, 215))
         d.text((25, 46), follow, font=f, fill=(255, 214, 90), anchor="lm")
         els.append(El(img, SIDE, SAFE_BOTTOM - 110, 0.6, "slide"))
+    return els
+
+
+def timeline_row(time, text, lit, accent):
+    """One row of a timeline beat: glowing amber Anton timestamp + Inter line on a dark bar.
+    lit=False draws the dimmed 'already happened' state."""
+    ft, fb = F(ANTON, 112), F(INTER_B, 54)
+    tw_t = max(tw(ft, time), tw(ft, "00:00"))
+    w = tw_t + tw(fb, text) + 110
+    if w > TEXT_W + 60:
+        raise ValueError(f"timeline row too wide ({w}px): shorten '{text}'")
+    img = Image.new("RGBA", (w + 60, 170), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 14, w, 150], 18, fill=(8, 10, 14, 215 if lit else 150))
+    if lit:
+        d.rectangle([0, 14, 12, 150], fill=tuple(accent) + (255,))
+        glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(glow).text((34, 82), time, font=ft, fill=(255, 170, 60, 255), anchor="lm")
+        img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(14)))
+        d = ImageDraw.Draw(img)
+    d.text((34, 82), time, font=ft, fill=(255, 236, 205) if lit else (150, 140, 128), anchor="lm")
+    d.text((34 + tw_t + 40, 84), text, font=fb, fill=WHITE if lit else (150, 154, 160), anchor="lm")
+    return img
+
+
+def timeline_rows(beat, accent, x, y):
+    """(Dec 16) 'timeline' beat for the 4 AM Club: timestamps stack down the screen one at a
+    time ("rows": [["4:44", "Alarm. Snooze is not an option."], ...]); the newest row is lit
+    (glow + accent bar), earlier rows drop to a dimmed state. A clock tick lands on each row
+    (see audio_plan). Optional "lines" render as a big caption under the stack.
+    Spec: {"kind": "timeline", "rows": [...], "start": 0.2, "step": 1.0, "lines": [...]}"""
+    rows = beat["rows"]
+    t0, step = beat.get("start", 0.2), beat.get("step", 1.0)
+    els, starts = [], []
+    gap = 158 if len(rows) <= 5 else 132
+    for k, (tm, txt) in enumerate(rows):
+        s = t0 + k * step
+        starts.append(s)
+        nxt = t0 + (k + 1) * step if k + 1 < len(rows) else None
+        yy = y + k * gap
+        els.append(El(timeline_row(tm, txt, True, accent), x - 4, yy, s, "slide", until=nxt))
+        if nxt is not None:
+            els.append(El(timeline_row(tm, txt, False, accent), x - 4, yy, nxt, "none"))
+    beat["_ticks"] = [beat["t0"] + s for s in starts]
+    if beat.get("lines"):
+        yb = y + len(rows) * gap + 30
+        rws, _ = big_rows(beat["lines"], accent, x, yb, t0 + len(rows) * step, hi=120)
+        els += rws
     return els
 
 
@@ -581,6 +633,9 @@ def audio_plan(spec, total):
         bed = ("crowd_ambient_sports", -28)
         sfx.append(("horn_hockey_buzzer", last + 0.1, -14))
     for b in beats:
+        if b.get("kind") == "timeline" and b.get("_ticks"):   # (Dec 16) a tick per timestamp
+            sfx += [("clock_tick_single", t, -10) for t in b["_ticks"]]
+            accents += b["_ticks"][-1:]
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))

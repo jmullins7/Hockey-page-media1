@@ -1,0 +1,98 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "stick-puck-scratched-ice",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.6,
+   "start": 6.0
+  },
+  {
+   "id": "pucks-on-ice",
+   "dur": 6.4
+  },
+  {
+   "id": "puck-through-glass",
+   "dur": 4.0,
+   "move": "out"
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 4.6,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "BENCHED ALL",
+    "*THIRD PERIOD.*",
+    "EMAIL THE COACH?"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "lines",
+   "lines": [
+    "NO EXPLANATION.",
+    "*NOT ONE SHIFT.*"
+   ],
+   "sub": "And a kid who won't talk about it in the car."
+  },
+  {
+   "t0": 6.6,
+   "t1": 13.0,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "rink-net-wide",
+    "label": "*SEND IT*",
+    "line": "One calm question. You're allowed that."
+   },
+   "b": {
+    "shot": "empty-bleachers-night",
+    "label": "*STAY OUT*",
+    "line": "The kid asks. Parents don't email coaches.",
+    "opts": {
+     "start": 2.0
+    }
+   }
+  },
+  {
+   "t0": 13.0,
+   "t1": 17.0,
+   "kind": "lines",
+   "lines": [
+    "I SAY THE KID",
+    "*ASKS FIRST.*"
+   ],
+   "sub": "Then me. Maybe. After 24 hours."
+  },
+  {
+   "t0": 17.0,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "SEND THE EMAIL",
+    "*OR STAY OUT?*"
+   ],
+   "choices": [
+    "A  SEND IT",
+    "B  STAY OUT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1693
+ }
+}

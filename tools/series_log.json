@@ -554,5 +554,73 @@
    "rink-resurfacing-night"
   ],
   "look": "rinkreel v3 + split-screen versus"
+ },
+ {
+  "date": "2026-12-16",
+  "series": "Normal post (this-or-that)",
+  "format": "post",
+  "item": "Practice: stay and watch or leave",
+  "reel": "post-practice-stay-or-leave",
+  "headline": "Practice starts. Do you stay?",
+  "time_et": "09:17",
+  "sound": "n/a",
+  "look": "post.py thisorthat over rink-net-wide photo (empty net, boards), A/B panels"
+ },
+ {
+  "date": "2026-12-16",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 12: The Hollow Expert",
+  "reel": "reel-a-field-guide-hollow-expert",
+  "headline": "Knows the hollow. Forgot the water bottle.",
+  "time_et": "12:43",
+  "sound": "fieldguide, D minor 88 bpm, VI-VII-i-i; lead Clarinet, answer Marimba, bass Pizzicato Strings; SFX crowd_ambient_sports, impact_bass_short, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "outdoor-rink-skating-closeup",
+   "skates-on-ice",
+   "wooden-rink-bleachers",
+   "hockey-skater-dark-rink",
+   "public-skate-arena"
+  ],
+  "look": "rinkreel v3, fieldcard panel, 3-choice end chips"
+ },
+ {
+  "date": "2026-12-16",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "5:29 AM, last ones in the lot",
+  "reel": "reel-b-4am-club-last-ones-here",
+  "headline": "5:29 AM. We're the last ones here.",
+  "time_et": "16:52",
+  "sound": "4am, E minor 79 bpm, i-iv-VII-III; lead Vibraphone, answer Acoustic Guitar (nylon), bass Electric Bass (finger), nylon guitar arpeggio (down), first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep; NEW clock tick per timeline row, brickwall limiter",
+  "shots": [
+   "frosted-windshield",
+   "dashboard-night-drive",
+   "coffee-pour-dark-cup",
+   "rink-exterior-lot",
+   "parking-lot-snow-night",
+   "hockey-skater-dark-rink",
+   "icy-street-winter-dawn"
+  ],
+  "look": "rinkreel v3 + NEW timeline beat (timestamps stack, newest lit/glowing, older dimmed), glowing clock beat"
+ },
+ {
+  "date": "2026-12-16",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Benched all third period: email the coach or stay out",
+  "reel": "reel-c-debate-night-email-the-coach",
+  "headline": "Benched all third period. Email the coach?",
+  "time_et": "19:38",
+  "sound": "debate, G# minor 122 bpm, i-iv-VII-III; lead Rock Organ, answer Synth Brass 1, bass Acoustic Bass; SFX buzz_gameshow_in, crowd_ambient_sports, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-scratched-ice",
+   "hockey-skater-dark-rink",
+   "pucks-on-ice",
+   "puck-through-glass",
+   "rink-resurfacing-night",
+   "versus: rink-net-wide / empty-bleachers-night"
+  ],
+  "look": "rinkreel v3 + split-screen versus beat"
  }
 ]

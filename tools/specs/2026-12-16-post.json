@@ -1,0 +1,26 @@
+{
+ "style": "thisorthat",
+ "photo": "assets/photos/rink-net-wide.jpg",
+ "crop": [
+  0,
+  0,
+  1,
+  1
+ ],
+ "focus": [
+  0.5,
+  0.5
+ ],
+ "kicker": "PRACTICE",
+ "lines": [
+  "PRACTICE STARTS.",
+  "*DO YOU STAY?*"
+ ],
+ "options": [
+  "I WATCH\nEVERY DRILL",
+  "I GO GET\nCOFFEE"
+ ],
+ "box_h": 360,
+ "footer": "BROKE HOCKEY DAD",
+ "grade": "cool"
+}

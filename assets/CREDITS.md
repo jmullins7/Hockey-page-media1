@@ -47,6 +47,10 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - christmas-tree-living-room: mixkit video 44562
 - christmas-lights-bokeh: mixkit video 12550
 - public-skate-night-blur: mixkit video 27687
+- figure-skates-sunset-ice: mixkit video 48674
+- outdoor-rink-skating-closeup: mixkit video 48673
+- icy-street-winter-dawn: mixkit video 47922
+- coffee-pour-dark-cup: mixkit video 43941
 
 Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt
 

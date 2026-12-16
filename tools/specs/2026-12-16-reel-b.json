@@ -1,0 +1,121 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "frosted-windshield",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "dashboard-night-drive",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 3.4,
+   "start": 7.0
+  },
+  {
+   "id": "rink-exterior-lot",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "parking-lot-snow-night",
+   "dur": 3.6,
+   "move": "pan"
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.6,
+   "start": 4.0
+  },
+  {
+   "id": "icy-street-winter-dawn",
+   "dur": 4.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "5:29 AM.",
+    "*WE'RE THE*",
+    "LAST ONES HERE."
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.0,
+   "kind": "timeline",
+   "start": 0.2,
+   "step": 1.2,
+   "rows": [
+    [
+     "4:44",
+     "Alarm. No snooze."
+    ],
+    [
+     "4:52",
+     "Skates? Check."
+    ],
+    [
+     "5:03",
+     "Scraping glass."
+    ],
+    [
+     "5:11",
+     "Two coffees."
+    ],
+    [
+     "5:29",
+     "Six cars. Already."
+    ]
+   ],
+   "srt": "4:44 Alarm. No snooze. 4:52 Skates? Check. 5:03 Scraping glass. 5:11 Two coffees. 5:29 Six cars. Already."
+  },
+  {
+   "t0": 10.0,
+   "t1": 13.6,
+   "kind": "lines",
+   "lines": [
+    "WHO ARE",
+    "*THESE PEOPLE?*"
+   ],
+   "sub": "Practice is at 6:15. Every single time."
+  },
+  {
+   "t0": 13.6,
+   "t1": 17.2,
+   "kind": "clock",
+   "time": "6:15 AM",
+   "lines": [
+    "SOMEHOW",
+    "*WORTH IT.*"
+   ]
+  },
+  {
+   "t0": 17.2,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "WHAT TIME",
+    "*ARE YOU IN THE LOT?*"
+   ],
+   "choices": [
+    "A  BEFORE 5:30",
+    "B  5:30 TO 6",
+    "C  LAST MINUTE"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1649
+ }
+}

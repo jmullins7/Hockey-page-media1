@@ -1,0 +1,109 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "outdoor-rink-skating-closeup",
+   "dur": 3.2,
+   "start": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "skates-on-ice",
+   "dur": 3.4,
+   "move": "out"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 7.0
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.8,
+   "start": 2.0
+  },
+  {
+   "id": "public-skate-arena",
+   "dur": 4.4,
+   "move": "pan"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE \u00b7 NO. 12",
+   "lines": [
+    "KNOWS THE HOLLOW.",
+    "*FORGOT*",
+    "THE WATER BOTTLE."
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.4,
+   "kind": "lines",
+   "lines": [
+    "MEET THE",
+    "*HOLLOW EXPERT.*"
+   ],
+   "sub": "Rink Field Guide, species no. 12."
+  },
+  {
+   "t0": 6.4,
+   "t1": 13.2,
+   "kind": "panel",
+   "panel": {
+    "style": "fieldcard",
+    "kicker": "SPECIES NO. 12",
+    "name": "The Hollow Expert",
+    "rows": [
+     [
+      "HABITAT",
+      "The pro shop counter, 20 min before warmups."
+     ],
+     [
+      "CALL",
+      "\"Who sharpened these? Be honest.\""
+     ],
+     [
+      "DIET",
+      "Gas station coffee. Strong opinions on steel."
+     ],
+     [
+      "HOW TO SPOT",
+      "Thumbnail down the blade. Slow nod."
+     ]
+    ]
+   }
+  },
+  {
+   "t0": 13.2,
+   "t1": 17.0,
+   "kind": "lines",
+   "lines": [
+    "ONE GUY",
+    "*SHARPENS OURS.*",
+    "45 MINUTES AWAY."
+   ]
+  },
+  {
+   "t0": 17.0,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "WHAT'S YOUR",
+    "*HOLLOW?*"
+   ],
+   "choices": [
+    "A  1/2 INCH",
+    "B  5/8 INCH",
+    "C  WHAT'S A HOLLOW?"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1612
+ }
+}
