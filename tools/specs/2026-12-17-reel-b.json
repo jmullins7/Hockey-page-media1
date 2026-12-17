@@ -1,0 +1,104 @@
+{
+ "series": "Topical one-off",
+ "shots": [
+  {
+   "id": "fireplace-hotel-lobby",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "cooler-cans-ice",
+   "dur": 3.0,
+   "start": 0.5,
+   "move": "out"
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 6.6
+  },
+  {
+   "id": "rink-exterior-lot",
+   "dur": 4.0,
+   "move": "pan"
+  },
+  {
+   "id": "rink-net-wide",
+   "dur": 4.8,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "TOURNEY WEEKEND",
+   "lines": [
+    "POOL BEFORE",
+    "THE GAME?",
+    "*YES OR NO.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.0,
+   "kind": "lines",
+   "lines": [
+    "GAME AT 2:15.",
+    "*POOL AT 11?*"
+   ],
+   "sub": "Every team has this argument by Saturday."
+  },
+  {
+   "t0": 6.0,
+   "t1": 12.6,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "outdoor-rink-skating-closeup",
+    "label": "*LET THEM SWIM*",
+    "line": "It's a tournament. Let them be kids.",
+    "opts": {
+     "start": 3.0
+    }
+   },
+   "b": {
+    "shot": "empty-bleachers-night",
+    "label": "*POOL'S CLOSED*",
+    "line": "Dead legs by the second period. Every time.",
+    "opts": {
+     "start": 1.0
+    }
+   }
+  },
+  {
+   "t0": 12.6,
+   "t1": 16.6,
+   "kind": "lines",
+   "lines": [
+    "ONE HOUR.",
+    "*THEN OUT.*"
+   ],
+   "sub": "Then I'm the bad guy at the deep end."
+  },
+  {
+   "t0": 16.6,
+   "t1": 21.2,
+   "kind": "end",
+   "lines": [
+    "POOL BEFORE",
+    "*THE GAME?*"
+   ],
+   "choices": [
+    "A  LET THEM SWIM",
+    "B  POOL'S CLOSED",
+    "C  AFTER ONLY"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1739,
+  "style": "garage"
+ }
+}

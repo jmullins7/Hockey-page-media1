@@ -27,7 +27,9 @@ empty, prints one line item per step (register-beep SFX each), stamps the TOTAL,
 up from count_from to the running figure with a red "+$X" stamp. Holiday music: "music": {"style": "holiday"}.
 Timeline (added Dec 16): {"kind": "timeline", "rows": [["4:44", "Alarm."], ...], "start", "step", "lines"}
 stacks timestamps one at a time (newest lit with glow + accent bar, older rows dimmed), clock tick on each.
-Beat kinds: hook | lines | timeline | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Meter (added Dec 17): {"kind": "meter", "lines", "left", "right", "at": 0..1, "start", "slide", "pin", "sub"} -
+a pick-a-side slider; a puck slides from centre along a red-to-blue track and settles where the dad lands.
+Beat kinds: hook | lines | timeline | meter | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -79,6 +81,8 @@ def library():
 def resolve(shot, lib):
     for p in lib["photos"]:
         if p["id"] == shot["id"]:
+            if p.get("do_not_use"):   # (Dec 17) flagged assets (logos, business names, faces) never render
+                raise ValueError(f"shot {p['id']} is flagged do_not_use: {p['do_not_use']}")
             return "photo", os.path.join(REPO, p["file"])
     for c in lib["clips"]:
         if c["id"] == shot["id"]:
@@ -372,6 +376,8 @@ def build_beat(beat, accent, follow, is_last):
             els += rows
     elif kind == "timeline":
         els += timeline_rows(beat, accent, x, y)
+    elif kind == "meter":
+        els += meter_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -416,6 +422,84 @@ def timeline_row(time, text, lit, accent):
     d.text((34, 82), time, font=ft, fill=(255, 236, 205) if lit else (150, 140, 128), anchor="lm")
     d.text((34 + tw_t + 40, 84), text, font=fb, fill=WHITE if lit else (150, 154, 160), anchor="lm")
     return img
+
+
+def _puck(w=118, h=58):
+    """Top-down-ish hockey puck: dark rubber disc with a rim highlight and a soft shadow."""
+    img = Image.new("RGBA", (w + 40, h + 50), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([22, 30, w + 26, h + 38], fill=(0, 0, 0, 170))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(7)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([20, 22, w + 20, h + 20], h // 2, fill=(18, 18, 20, 255))      # side band
+    d.ellipse([20, 10, w + 20, h + 4], fill=(36, 37, 40, 255), outline=(120, 124, 130, 255), width=3)
+    d.arc([30, 16, w + 10, h - 4], 200, 330, fill=(190, 194, 200, 200), width=3)        # rim glint
+    return img
+
+
+def meter_els(beat, accent, x, y):
+    """(Dec 17) 'meter' beat: a pick-a-side slider. SIDE A label on the left end (red), SIDE B on
+    the right end (blue), a red-to-blue ice track with tick marks, and a puck that slides from
+    centre, overshoots and settles where the dad lands ("at": 0 = all A, 1 = all B). A pin label
+    ("WHERE I LAND" by default) pops under the puck once it settles; optional "sub" box below.
+    Audio: glass-plate slide on the release + wood hit on the settle (see audio_plan).
+    Spec: {"kind": "meter", "lines": [...], "left": "EQUAL TIME", "right": "SHORTEN IT",
+           "at": 0.3, "start": 0.7, "slide": 1.3, "pin": "WHERE I LAND", "sub": "..."}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=150, min_size=120)
+        els += rows
+    y += 70
+    pw = TEXT_W + 40
+    base = Image.new("RGBA", (pw + 20, 380), (0, 0, 0, 0))
+    d = ImageDraw.Draw(base)
+    d.rounded_rectangle([0, 0, pw, 350], 28, fill=(8, 10, 14, 215))
+    lt, rt = beat["left"].upper(), beat["right"].upper()
+    cl, cr = chip(lt, RED, 50), chip(rt, BLUE, 50)
+    base.alpha_composite(cl, (18, 22))
+    base.alpha_composite(cr, (pw - cr.width + 2, 22))
+    tx0, tx1, ty, th = 80, pw - 80, 245, 46
+    ta = np.zeros((th, tx1 - tx0, 4), np.uint8)
+    u = np.linspace(0, 1, tx1 - tx0)[None, :, None]
+    c0, c1, mid = np.array(RED, np.float32), np.array(BLUE, np.float32), np.array([235, 240, 248], np.float32)
+    col = np.where(u < 0.5, c0 + (mid - c0) * (u / 0.5), mid + (c1 - mid) * ((u - 0.5) / 0.5))
+    ta[:, :, :3] = np.repeat(col, th, axis=0).astype(np.uint8)
+    ta[:, :, 3] = 255
+    track = Image.fromarray(ta, "RGBA")
+    m = Image.new("L", track.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, track.width - 1, th - 1], th // 2, fill=255)
+    track.putalpha(m)
+    base.alpha_composite(track, (tx0, ty - th // 2))
+    for k in range(5):
+        xx = tx0 + int((tx1 - tx0) * k / 4)
+        d.rectangle([xx - 4, ty - 58, xx + 4, ty - 32], fill=(220, 224, 230, 230))
+    els.append(El(base, x - 10, y, 0.15, "slide"))
+    # puck states (El.until swaps), eased out-back from the centre to "at"
+    at = max(0.0, min(1.0, float(beat.get("at", 0.5))))
+    s0, dur, n = beat.get("start", 0.7), beat.get("slide", 1.3), 16
+    pk = _puck(150, 74)
+    gx0, gx1, gy = x - 10 + tx0, x - 10 + tx1, y + ty - pk.height // 2 - 8
+
+    def ease(v):
+        c1_, c3 = 1.4, 2.4
+        return 1 + c3 * (v - 1) ** 3 + c1_ * (v - 1) ** 2
+
+    for k in range(n + 1):
+        v = k / n
+        p = 0.5 + (at - 0.5) * ease(v)
+        px = int(gx0 + (gx1 - gx0) * p) - pk.width // 2
+        st = 0.15 if k == 0 else s0 + (k - 1) * dur / n
+        nxt = s0 + k * dur / n if k < n else None
+        els.append(El(pk, px, gy, st, "pop" if k == 0 else "none", until=nxt))
+    settle = s0 + dur
+    pin = chip(beat.get("pin", "WHERE I LAND").upper(), accent, 52)
+    pcx = int(gx0 + (gx1 - gx0) * at)
+    px = max(x - 10, min(x - 10 + pw - pin.width, pcx - pin.width // 2))
+    els.append(El(pin, px, y + 300, settle + 0.1, "pop"))
+    beat["_slide_at"], beat["_settle_at"] = beat["t0"] + s0, beat["t0"] + settle
+    if beat.get("sub"):
+        els.append(El(body_box([beat["sub"]], 50), x, y + 440, settle + 0.4, "slide"))
+    return els
 
 
 def timeline_rows(beat, accent, x, y):
@@ -615,6 +699,8 @@ def audio_plan(spec, total):
             if b.get("kind") == "panel" and b.get("_ticks"):   # printing receipt (Dec 15)
                 sfx += [("key_press_atm", t, -15) for t in b["_ticks"]]
                 sfx.append(("coins_clink", b["_total_at"], -8))
+                sfx.append(("money_bag_drop", b["_total_at"] + 0.04, -11))   # (Dec 17) weight under the TOTAL stamp
+                sfx.append(("paper_slide", b["t0"] + 0.05, -13))             # (Dec 17) receipt slides in
                 sfx.append(("coins", b["_count_at"], -12))
                 accents.append(b["_total_at"])
             elif b.get("kind") == "panel":
@@ -636,6 +722,10 @@ def audio_plan(spec, total):
         if b.get("kind") == "timeline" and b.get("_ticks"):   # (Dec 16) a tick per timestamp
             sfx += [("clock_tick_single", t, -10) for t in b["_ticks"]]
             accents += b["_ticks"][-1:]
+        if b.get("kind") == "meter" and b.get("_slide_at"):   # (Dec 17) puck slides, then lands
+            sfx.append(("glass_plate_slide", b["_slide_at"], -12))
+            sfx.append(("hit_wood_hard", b["_settle_at"], -8))
+            accents.append(b["_settle_at"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -724,6 +814,9 @@ def build(spec, out):
         for k, b in enumerate(beats, 1):
             if b.get("kind") == "versus" and not b.get("srt"):
                 b["srt"] = f"Side A: {b['a']['label']}. {b['a'].get('line', '')} Side B: {b['b']['label']}. {b['b'].get('line', '')}".replace("*", "")
+            if b.get("kind") == "meter" and not b.get("srt"):
+                b["srt"] = (" ".join(b.get("lines", [])) + f" {b['left']} or {b['right']}. {b.get('pin', 'Where I land')}: closer to "
+                            + (b["left"] if b.get("at", 0.5) < 0.5 else b["right"]) + ". " + b.get("sub", "")).replace("*", "")
             txt = b.get("srt") or " ".join(x.replace("*", "") for x in
                                          ([b.get("label", "")] if b.get("label") else []) + b.get("lines", []))
             fh.write(f"{k}\n{ts(b['t0'])} --> {ts(b['t1'])}\n{txt.strip()}\n\n")

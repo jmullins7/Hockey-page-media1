@@ -87,10 +87,11 @@ def scale_notes(tonic, mode, lo, hi):
 
 # ----------------------------------------------------------------- styles
 STYLES = {
+    # Dec 17: + arena pipe organ (19) lead and trombone section (57) answers
     "debate": dict(bpm=(118, 134), modes=["minor", "major", "minor"], swing=0.0,
-                   lead=[16, 17, 18], answer=[61, 56, 62], bass=[34, 33, 32], kit=[0, 16, 8]),
+                   lead=[16, 17, 18, 19], answer=[61, 56, 62, 57], bass=[34, 33, 32], kit=[0, 16, 8]),
     "ledger": dict(bpm=(96, 110), modes=["major", "minor"], swing=0.58,
-                   lead=[45], answer=[11, 9, 13], bass=[32], kit=[40]),
+                   lead=[45, 6, 46], answer=[11, 9, 13, 70], bass=[32], kit=[40]),  # Dec 17: harpsichord / harp leads, bassoon answer
     # 4am (Dec 16): vibraphone lead / nylon-guitar answer options, plus a seeded nylon-guitar
     # 8th-note arpeggio layer and a "first light" string swell over the last two bars.
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,

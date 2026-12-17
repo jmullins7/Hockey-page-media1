@@ -277,7 +277,8 @@
    "license": "CC BY 2.0",
    "author": "mark6mauno",
    "source": "https://commons.wikimedia.org/wiki/File:Empty_net_goal_(3376907373).jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "2026-12-17: sponsor boards / readable business names (and crowd faces) in frame"
   },
   {
    "id": "net-closeup",
@@ -290,7 +291,8 @@
    "license": "CC BY 2.0",
    "author": "cpstorm",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_goal.jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "2026-12-17: sponsor boards / readable business names (and crowd faces) in frame"
   },
   {
    "id": "christmas-trees-night",
@@ -621,6 +623,34 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/ (video 43941)",
    "added": "2026-12-16"
+  },
+  {
+   "id": "cooler-cans-ice",
+   "url": "https://assets.mixkit.co/videos/5079/5079-1080.mp4",
+   "tags": [
+    "cooler",
+    "snack",
+    "tournament",
+    "ice",
+    "drinks"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/cooler-with-soda-detail-view-5079/",
+   "added": "2026-12-17"
+  },
+  {
+   "id": "fireplace-hotel-lobby",
+   "url": "https://assets.mixkit.co/videos/42782/42782-1080.mp4",
+   "tags": [
+    "hotel",
+    "fireplace",
+    "lobby",
+    "tournament",
+    "warm"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/fire-texture-of-a-modern-fireplace-42782/",
+   "added": "2026-12-17"
   }
  ]
 }

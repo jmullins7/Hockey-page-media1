@@ -1,0 +1,139 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "highway-night-drive",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "fireplace-hotel-lobby",
+   "dur": 2.6,
+   "start": 1.0
+  },
+  {
+   "id": "empty-arena-resurfacer",
+   "dur": 11.0,
+   "move": "in"
+  },
+  {
+   "id": "cooler-cans-ice",
+   "dur": 2.8,
+   "start": 5.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 4.2,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 12",
+   "lines": [
+    "ONE TOURNEY",
+    "WEEKEND.",
+    "*$703.34.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.6,
+   "kind": "lines",
+   "lines": [
+    "TWO NIGHTS.",
+    "*FOUR GAMES.*"
+   ],
+   "sub": "Holiday tournament. Here's the receipt."
+  },
+  {
+   "t0": 5.6,
+   "t1": 16.4,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 12",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 12 \u00b7 TOURNEY WEEKEND",
+    "subtitle": "Holiday tournament. Two nights.",
+    "rows": [
+     [
+      "Tourney fee, our share",
+      "$95.00"
+     ],
+     [
+      "Hotel, 2 nights",
+      "$318.00"
+     ],
+     [
+      "Gas, there and back",
+      "$96.40"
+     ],
+     [
+      "Team dinner",
+      "$74.85"
+     ],
+     [
+      "Cooler restock",
+      "$31.62"
+     ],
+     [
+      "Tourney T-shirt",
+      "$28.00"
+     ],
+     [
+      "Pool-day snacks",
+      "$19.47"
+     ],
+     [
+      "Arcade (\"just $10\")",
+      "$40.00"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$703.34"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$9,284.24"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.7,
+     "count_from": 8580.9,
+     "count_dur": 1.0
+    }
+   },
+   "srt": "Tourney fee $95.00, hotel two nights $318.00, gas $96.40, team dinner $74.85, cooler restock $31.62, T-shirt $28.00, pool-day snacks $19.47, arcade $40.00. Total $703.34. Season to date $9,284.24."
+  },
+  {
+   "t0": 16.4,
+   "t1": 19.2,
+   "kind": "lines",
+   "lines": [
+    "THE ARCADE WAS",
+    "*\"JUST $10.\"*"
+   ]
+  },
+  {
+   "t0": 19.2,
+   "t1": 23.2,
+   "kind": "end",
+   "lines": [
+    "ONE WEEKEND.",
+    "*WORTH IT?*"
+   ],
+   "choices": [
+    "A  EVERY DOLLAR",
+    "B  ASK ME IN MARCH"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1718
+ }
+}

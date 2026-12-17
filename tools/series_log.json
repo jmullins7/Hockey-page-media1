@@ -622,5 +622,72 @@
    "versus: rink-net-wide / empty-bleachers-night"
   ],
   "look": "rinkreel v3 + split-screen versus beat"
+ },
+ {
+  "date": "2026-12-17",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Can I try goalie?",
+  "reel": "post-can-i-try-goalie",
+  "headline": "Most expensive sentence in youth hockey: \"Can I try goalie?\"",
+  "time_et": "09:41",
+  "sound": "n/a",
+  "look": "post.py card style over blurred skates-on-ice photo"
+ },
+ {
+  "date": "2026-12-17",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 12: Tourney Weekend",
+  "reel": "reel-a-season-ledger-ep12-tourney-weekend",
+  "headline": "One tourney weekend. $703.34.",
+  "time_et": "12:58",
+  "sound": "ledger, C# major 102 bpm, IV-I-V-vi; lead Orchestral Harp, answer Glockenspiel, bass Acoustic Bass; SFX coins, coins_clink, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "highway-night-drive",
+   "fireplace-hotel-lobby",
+   "empty-arena-resurfacer",
+   "cooler-cans-ice",
+   "stick-puck-ice"
+  ],
+  "look": "rinkreel v3 printing receipt + NEW paper-slide / money-bag-drop SFX; NEW ledger harp lead palette"
+ },
+ {
+  "date": "2026-12-17",
+  "series": "Topical one-off (hotel pool before a game)",
+  "format": "reel",
+  "item": "Hotel pool before a game",
+  "reel": "reel-b-hotel-pool-before-game",
+  "headline": "Pool before the game? Yes or no.",
+  "time_et": "16:41",
+  "sound": "garage, G major 145 bpm, vi-IV-I-V; lead Electric Guitar (clean), answer Tenor Sax, bass Electric Bass (pick); SFX crowd_ambient_sports, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "fireplace-hotel-lobby",
+   "cooler-cans-ice",
+   "public-skate-night-blur",
+   "rink-exterior-lot",
+   "rink-net-wide",
+   "versus: outdoor-rink-skating-closeup / empty-bleachers-night"
+  ],
+  "look": "rinkreel v3 split-screen versus, 3-choice end chips; new clips fireplace-hotel-lobby, cooler-cans-ice"
+ },
+ {
+  "date": "2026-12-17",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "10U tied game: equal ice time or shorten the bench",
+  "reel": "reel-c-debate-night-shorten-the-bench",
+  "headline": "10U. Tied. Shorten the bench?",
+  "time_et": "19:53",
+  "sound": "debate, A major 120 bpm, I-iii-IV-V; lead Drawbar Organ, answer Synth Brass 1, bass Electric Bass (pick); SFX buzz_gameshow_in, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "net-closeup-snow",
+   "hockey-skater-wide-rink",
+   "pucks-on-ice",
+   "empty-bleachers-night",
+   "puck-through-glass",
+   "versus: hockey-skater-dark-rink / wooden-rink-bleachers"
+  ],
+  "look": "rinkreel v3 split-screen versus + NEW meter beat (puck slides to 'ME' on a red-blue track)"
  }
 ]
