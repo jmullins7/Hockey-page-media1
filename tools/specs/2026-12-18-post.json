@@ -1,0 +1,27 @@
+{
+ "style": "thisorthat",
+ "photo": "assets/photos/stick-puck-scratched-ice.jpg",
+ "crop": [
+  0,
+  0,
+  1,
+  1
+ ],
+ "focus": [
+  0.5,
+  0.5
+ ],
+ "kicker": "THE STANDS",
+ "lines": [
+  "A PARENT IS ON",
+  "THE 14-YEAR-OLD REF.",
+  "*DO YOU SAY SOMETHING?*"
+ ],
+ "options": [
+  "I SAY\nSOMETHING",
+  "NOT MY\nBUSINESS"
+ ],
+ "box_h": 340,
+ "footer": "BROKE HOCKEY DAD",
+ "grade": "cool"
+}

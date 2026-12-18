@@ -53,7 +53,11 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - coffee-pour-dark-cup: mixkit video 43941
 - cooler-cans-ice: mixkit video 5079 (plain cans, no brand marks)
 - fireplace-hotel-lobby: mixkit video 42782
+- gift-candle-gold: mixkit video 19191
+- christmas-tree-ornament-close: mixkit video 44579
+- notebook-writing-pen: mixkit video 42655 (hands only)
+- binoculars-spotter: mixkit video 46261 (adult, face mostly behind binoculars)
 
-Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527)
+Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369)
 
 Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore), downloaded at build time from ftp.osuosl.org; fallback FluidR3_GM (MIT, Debian fluid-soundfont-gm).

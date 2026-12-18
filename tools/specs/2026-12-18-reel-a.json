@@ -1,0 +1,121 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "rink-doorway-silhouettes",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "binoculars-spotter",
+   "dur": 3.2,
+   "start": 6.0
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 6.4,
+   "move": "pan"
+  },
+  {
+   "id": "notebook-writing-pen",
+   "dur": 5.4,
+   "start": 0.5
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 4.2,
+   "start": 5.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE \u00b7 NO. 13",
+   "lines": [
+    "14 TEXTS.",
+    "BEFORE 7 AM.",
+    "*IS IT YOU?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.2,
+   "kind": "lines",
+   "flash": true,
+   "lines": [
+    "MEET THE",
+    "*GROUP CHAT*",
+    "*CAPTAIN.*"
+   ],
+   "sub": "Rink Field Guide, species no. 13."
+  },
+  {
+   "t0": 6.2,
+   "t1": 12.6,
+   "kind": "panel",
+   "panel": {
+    "style": "fieldcard",
+    "kicker": "SPECIES NO. 13",
+    "name": "The Group Chat Captain",
+    "rows": [
+     [
+      "HABITAT",
+      "The parent chat. 11:48 PM. Then 5:52 AM."
+     ],
+     [
+      "CALL",
+      "\"Quick reminder!!\" (It is never quick.)"
+     ],
+     [
+      "DIET",
+      "Thumbs-up emojis. Reply-alls."
+     ],
+     [
+      "HOW TO SPOT",
+      "Knows the jersey color before the coach."
+     ]
+    ]
+   }
+  },
+  {
+   "t0": 12.6,
+   "t1": 18.2,
+   "kind": "checklist",
+   "title": "FIELD MARKS \u00b7 COUNT YOURS",
+   "rows": [
+    "Snack spreadsheet",
+    "Knows jersey colors",
+    "Texts before 6 AM",
+    "\"Quick reminder!!\"",
+    "Muted the chat once"
+   ],
+   "checked": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "start": 0.35,
+   "step": 0.8,
+   "lines": [
+    "I'M A *3 OF 5.*"
+   ]
+  },
+  {
+   "t0": 18.2,
+   "t1": 22.0,
+   "kind": "end",
+   "lines": [
+    "HOW MANY",
+    "*DID YOU CHECK?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 91813
+ }
+}

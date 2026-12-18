@@ -6,3 +6,4 @@ Mixkit sound effect IDs (https://assets.mixkit.co/active_storage/sfx/<id>/<id>.w
 3005 whoosh_light_pop | 2299 impact_bass_short | 2182 hit_wood_hard | 1993 coins_clink | 2003 coins | 2504 hum_machine
 584 sleigh_bells | 2841 key_press_atm | 939 bell_hit_magic  (added 2026-12-15)
 1989 money_bag_drop | 1530 paper_slide | 1527 glass_plate_slide  (added 2026-12-17)
+2376 pencil_check | 1133 camera_shutter_click | 2369 pencil_scribble  (added 2026-12-18)

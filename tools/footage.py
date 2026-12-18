@@ -144,7 +144,11 @@ def render_panel(img, beat, accent):
         cd.rectangle([0, 0, cw, 14], fill=accent)
         cd.line([(70, 14), (70, h)], fill=(232, 160, 160, 255), width=2)
         cd.text((90, 40), pn.get("kicker", "SPECIES NO. --"), font=lab_f, fill=(120, 100, 80))
-        cd.text((88, 72), pn["name"].upper(), font=name_f, fill=(30, 30, 34))
+        nm, ns = pn["name"].upper(), 96
+        while ns > 60 and lib.text_w(name_f, nm) > cw - 120:   # (Dec 18) shrink long names to fit
+            ns -= 4
+            name_f = lib.font(lib.ANTON, ns)
+        cd.text((88, 72 + (96 - ns) // 2), nm, font=name_f, fill=(30, 30, 34))
         # original drawn skate-blade rule under the name
         bx = 90
         cd.rounded_rectangle([bx, 214, bx + 340, 222], 4, fill=(60, 64, 72))

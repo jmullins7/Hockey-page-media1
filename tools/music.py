@@ -94,8 +94,11 @@ STYLES = {
                    lead=[45, 6, 46], answer=[11, 9, 13, 70], bass=[32], kit=[40]),  # Dec 17: harpsichord / harp leads, bassoon answer
     # 4am (Dec 16): vibraphone lead / nylon-guitar answer options, plus a seeded nylon-guitar
     # 8th-note arpeggio layer and a "first light" string swell over the last two bars.
+    # fieldguide (Dec 18): + piccolo lead option and a seeded "tiptoe" layer: staccato
+    # pizzicato/col-legno steps creeping up chromatically, the nature-doc "sneaking up on the
+    # specimen" figure, under bars 1..n-2; timpani roll into the end card.
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
-                       lead=[73, 71, 68], answer=[12, 45, 70], bass=[45], kit=[48]),
+                       lead=[73, 71, 68, 72], answer=[12, 45, 70], bass=[45], kit=[48]),
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
                 lead=[4, 5, 11], answer=[11, 4, 24], bass=[33, 32], kit=[0, 32]),
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
@@ -113,7 +116,7 @@ STYLES = {
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
-       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64}
+       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -180,6 +183,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
     lead_p, ans_p, bass_p, kit_p = (rnd.choice(st[k]) for k in ("lead", "answer", "bass", "kit"))
     sev = style in ("4am", "ledger", "holiday")
     use_arp = style == "4am" and rnd.random() < 0.75
+    use_tiptoe = style == "fieldguide" and rnd.random() < 0.8
+    tiptoe_prog = rnd.choice([45, 45, 115]) if use_tiptoe else 45   # pizzicato strings, or woodblock for a dry col-legno feel
     arp_up = rnd.random() < 0.5
     info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
                 progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
@@ -226,6 +231,17 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         elif style == "fieldguide":
             for n in ch:
                 song.note(pad, n - 12, b0, 4, 54)
+            if use_tiptoe and 1 <= b <= bars - 2:   # (Dec 18) sneaking-up staccato steps
+                tip = song.track("tiptoe", tiptoe_prog)
+                base = ch[0] - 12 if tiptoe_prog == 45 else 76
+                steps = [0, 1, 2, 3, 4, 3, 4, 5] if b % 2 else [0, 2, 1, 3, 2, 4, 3, 5]
+                for q, st_ in enumerate(steps):
+                    vel_t = 50 + q * 4 + (12 if q == 7 else 0)
+                    song.note(tip, base + (st_ if tiptoe_prog == 45 else (st_ % 2) * 5), b0 + q * 0.5, 0.12, vel_t)
+            if b == bars - 2:   # (Dec 18) timpani roll that swells into the final bar
+                timp = song.track("timp", 47)
+                for r_ in range(16):
+                    song.note(timp, bass_root + 12 if bass_root + 12 <= 55 else bass_root, b0 + r_ * 0.25, 0.2, 40 + r_ * 4)
         elif style == "4am":
             vo = [ch[0], ch[1], ch[2]] + ([ch[3]] if len(ch) > 3 else []) + [ch[1] + 12]
             hit = [0, 2.5] if b % 2 == 0 else [0, 1.5, 3]
@@ -398,6 +414,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
         info["arp"] = "nylon guitar arpeggio" + (" (up)" if arp_up else " (down)")
     if style == "4am":
         info["swell"] = "first-light string swell, last 2 bars"
+    if use_tiptoe:
+        info["tiptoe"] = ("pizzicato" if tiptoe_prog == 45 else "woodblock") + " tiptoe steps + timpani roll"
+    elif style == "fieldguide":
+        info["tiptoe"] = "timpani roll"
     return song.m, info
 
 

@@ -1,0 +1,102 @@
+{
+ "series": "Topical one-off (hockey gear under the tree)",
+ "shots": [
+  {
+   "id": "net-crease-lowangle",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 3.2,
+   "start": 1.0
+  },
+  {
+   "id": "gift-candle-gold",
+   "dur": 6.4,
+   "start": 2.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 5.0,
+   "move": "pan"
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 4.6,
+   "start": 2.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "PICK A SIDE",
+   "lines": [
+    "HOCKEY GEAR",
+    "*UNDER THE TREE?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.2,
+   "kind": "lines",
+   "lines": [
+    "ONE WEEK",
+    "*TILL CHRISTMAS.*"
+   ],
+   "sub": "The wish list is all hockey. Again."
+  },
+  {
+   "t0": 6.2,
+   "t1": 12.6,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "christmas-tree-ornament-close",
+    "label": "*YES, GEAR*",
+    "line": "It's what they want. A new stick IS Christmas."
+   },
+   "b": {
+    "shot": "puck-outdoor-night",
+    "label": "*NOT GEAR*",
+    "line": "Hockey already gets the budget. Give them something else."
+   }
+  },
+  {
+   "t0": 12.6,
+   "t1": 17.6,
+   "kind": "meter",
+   "lines": [
+    "I LAND",
+    "*RIGHT HERE.*"
+   ],
+   "left": "ALL GEAR",
+   "right": "NO GEAR",
+   "at": 0.38,
+   "start": 0.6,
+   "slide": 1.3,
+   "pin": "ME",
+   "sub": "One hockey thing. The rest isn't."
+  },
+  {
+   "t0": 17.6,
+   "t1": 22.2,
+   "kind": "end",
+   "lines": [
+    "GEAR UNDER",
+    "*YOUR TREE?*"
+   ],
+   "choices": [
+    "A  YES, GEAR",
+    "B  NOT GEAR"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 121826,
+  "style": "holiday"
+ }
+}

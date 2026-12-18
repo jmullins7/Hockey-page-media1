@@ -689,5 +689,71 @@
    "versus: hockey-skater-dark-rink / wooden-rink-bleachers"
   ],
   "look": "rinkreel v3 split-screen versus + NEW meter beat (puck slides to 'ME' on a red-blue track)"
+ },
+ {
+  "date": "2026-12-18",
+  "series": "Normal post (this-or-that)",
+  "format": "post",
+  "item": "Parent yelling at a teen ref: say something or stay out",
+  "reel": "post-ref-say-something-or-not",
+  "headline": "A parent is on the 14-year-old ref. Do you say something?",
+  "time_et": "09:22",
+  "sound": "n/a",
+  "look": "post.py thisorthat over stick-puck-scratched-ice photo (cool grade), A/B panels"
+ },
+ {
+  "date": "2026-12-18",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 13: The Group Chat Captain",
+  "reel": "reel-a-field-guide-group-chat-captain",
+  "headline": "14 texts. Before 7 AM. Is it you?",
+  "time_et": "12:39",
+  "sound": "fieldguide, C minor 84 bpm, VI-VII-i-i; lead Clarinet, answer Bassoon, bass Pizzicato Strings, woodblock tiptoe steps + timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "rink-doorway-silhouettes",
+   "binoculars-spotter",
+   "wooden-rink-bleachers",
+   "notebook-writing-pen",
+   "empty-bleachers-night"
+  ],
+  "look": "NEW checklist beat (field marks, self-drawing red checks, pencil ticks) + NEW camera-flash transition on species reveal"
+ },
+ {
+  "date": "2026-12-18",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Last 5 AM ice before the holiday break",
+  "reel": "reel-b-4am-club-miss-5am-ice",
+  "headline": "I'm going to miss 5 AM ice.",
+  "time_et": "16:46",
+  "sound": "4am, D major 80 bpm, I-iii-IV-V; lead Electric Piano 1, answer Electric Piano 1, bass Electric Bass (finger), nylon guitar arpeggio (down), first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "parking-lot-snow-night",
+   "car-interior-night",
+   "dark-road-predawn",
+   "coffee-cup-morning",
+   "streetlight-snowfall",
+   "hockey-skater-dark-rink"
+  ]
+ },
+ {
+  "date": "2026-12-18",
+  "series": "Topical one-off (hockey gear under the tree)",
+  "format": "reel",
+  "item": "Hockey gear as a Christmas gift: yes or no",
+  "reel": "reel-c-gear-under-the-tree",
+  "headline": "Hockey gear under the tree?",
+  "time_et": "19:46",
+  "sound": "holiday, B major 117 bpm, I-V-vi-IV; lead Celesta, answer Muted Trumpet, bass Acoustic Bass; SFX bell_hit_magic, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, sleigh_bells, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "net-crease-lowangle",
+   "christmas-tree-living-room",
+   "gift-candle-gold",
+   "stick-puck-ice",
+   "public-skate-night-blur",
+   "versus: christmas-tree-ornament-close / puck-outdoor-night"
+  ],
+  "note": "Pick-a-side in the evening slot instead of a 5th Debate Night in 7 days"
  }
 ]

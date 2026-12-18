@@ -59,7 +59,8 @@
    ],
    "license": "by-sa 4.0",
    "author": "VKras",
-   "source": "https://commons.wikimedia.org/w/index.php?curid=79574972"
+   "source": "https://commons.wikimedia.org/w/index.php?curid=79574972",
+   "do_not_use": "building shows a business name sign and a round logo (flagged 2026-12-18)"
   },
   {
    "id": "resurfacer-white",
@@ -70,7 +71,8 @@
    ],
    "license": "by 2.0",
    "author": "mark6mauno",
-   "source": "https://commons.wikimedia.org/w/index.php?curid=201417682"
+   "source": "https://commons.wikimedia.org/w/index.php?curid=201417682",
+   "do_not_use": "resurfacer brand wordmark visible (flagged 2026-12-18)"
   },
   {
    "id": "puck-outdoor-night",
@@ -179,7 +181,8 @@
    "license": "CC BY-SA 4.0",
    "author": "Chicken4War",
    "source": "https://commons.wikimedia.org/wiki/File:Rennie_Park_Ice_Rink_and_Zamboni,_Toronto_2025.jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "rink name sign on the scoreboard (flagged 2026-12-18)"
   },
   {
    "id": "empty-outdoor-rink-boards",
@@ -221,7 +224,8 @@
    "license": "CC BY-SA 4.0",
    "author": "Chme82",
    "source": "https://commons.wikimedia.org/wiki/File:Ilfishalle_Interior_View.jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "ice/board sponsor ads and a branded resurfacer (flagged 2026-12-18)"
   },
   {
    "id": "parking-lot-snow-night",
@@ -651,6 +655,65 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/fire-texture-of-a-modern-fireplace-42782/",
    "added": "2026-12-17"
+  },
+  {
+   "id": "gift-candle-gold",
+   "url": "https://assets.mixkit.co/videos/19191/19191-720.mp4",
+   "tags": [
+    "christmas",
+    "gift",
+    "present",
+    "candle",
+    "holiday",
+    "warm"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/christmas-gift-box-and-a-candle-19191/",
+   "added": "2026-12-18"
+  },
+  {
+   "id": "christmas-tree-ornament-close",
+   "url": "https://assets.mixkit.co/videos/44579/44579-1080.mp4",
+   "tags": [
+    "christmas",
+    "tree",
+    "ornament",
+    "holiday",
+    "lights"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/close-view-of-a-christmas-tree-44579/",
+   "added": "2026-12-18"
+  },
+  {
+   "id": "notebook-writing-pen",
+   "url": "https://assets.mixkit.co/videos/42655/42655-1080.mp4",
+   "tags": [
+    "notebook",
+    "writing",
+    "notes",
+    "field-notes",
+    "list",
+    "hand"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/a-woman-writing-in-her-spiral-notebook-42655/",
+   "added": "2026-12-18"
+  },
+  {
+   "id": "binoculars-spotter",
+   "url": "https://assets.mixkit.co/videos/46261/46261-720.mp4",
+   "tags": [
+    "binoculars",
+    "spotting",
+    "observe",
+    "field-guide",
+    "nature-doc",
+    "adult"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/man-with-binoculars-looking-along-the-horizon-46261/",
+   "added": "2026-12-18"
   }
  ]
 }

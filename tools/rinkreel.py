@@ -29,7 +29,12 @@ Timeline (added Dec 16): {"kind": "timeline", "rows": [["4:44", "Alarm."], ...],
 stacks timestamps one at a time (newest lit with glow + accent bar, older rows dimmed), clock tick on each.
 Meter (added Dec 17): {"kind": "meter", "lines", "left", "right", "at": 0..1, "start", "slide", "pin", "sub"} -
 a pick-a-side slider; a puck slides from centre along a red-to-blue track and settles where the dad lands.
-Beat kinds: hook | lines | timeline | meter | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Checklist (added Dec 18): {"kind": "checklist", "title": "FIELD MARKS", "rows": ["Text", ...], "checked": [true, false, ...],
+"start": 0.4, "step": 0.85, "lines": [...]} - field-notebook rows appear one at a time; checked rows get a red
+hand-drawn check that draws itself in (pencil-tick SFX each), unchecked rows dim. Optional big "lines" land after.
+Camera flash (added Dec 18): any beat with "flash": true opens on a white camera-flash that decays in 0.3 s, with a
+shutter click (Field Guide: "specimen photographed").
+Beat kinds: hook | lines | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -378,6 +383,8 @@ def build_beat(beat, accent, follow, is_last):
         els += timeline_rows(beat, accent, x, y)
     elif kind == "meter":
         els += meter_els(beat, accent, x, y)
+    elif kind == "checklist":
+        els += checklist_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -499,6 +506,83 @@ def meter_els(beat, accent, x, y):
     beat["_slide_at"], beat["_settle_at"] = beat["t0"] + s0, beat["t0"] + settle
     if beat.get("sub"):
         els.append(El(body_box([beat["sub"]], 50), x, y + 440, settle + 0.4, "slide"))
+    return els
+
+
+def _check_mark(size, accent, frac=1.0, seed=0):
+    """Hand-drawn check (two strokes, slight wobble) drawn up to `frac` of its length."""
+    r = random.Random(seed)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    pts = [(0.10, 0.55), (0.40, 0.86), (0.95, 0.06)]
+    pts = [(x * size + r.uniform(-4, 4), y * size + r.uniform(-4, 4)) for x, y in pts]
+    segs = [(pts[0], pts[1]), (pts[1], pts[2])]
+    lens = [math.dist(a, b) for a, b in segs]
+    left = frac * sum(lens)
+    for (a, b), ln in zip(segs, lens):
+        if left <= 0:
+            break
+        u = min(1.0, left / ln)
+        e = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+        d.line([a, e], fill=tuple(accent) + (255,), width=max(10, size // 7), joint="curve")
+        for c in (a, e):
+            rr = max(5, size // 14)
+            d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=tuple(accent) + (255,))
+        left -= ln
+    return img
+
+
+def checklist_row(text, state, accent, k):
+    """state: 'open' (empty box), 'dim' (stays unchecked, faded), or a 0..1 check-draw fraction."""
+    fb = F(INTER_XB, 56)
+    box = 92
+    w = min(TEXT_W + 40, box + 60 + tw(fb, text) + 50)
+    if box + 60 + tw(fb, text) + 50 > TEXT_W + 40:
+        raise ValueError(f"checklist row too wide: shorten '{text}'")
+    img = Image.new("RGBA", (w + 40, 150), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    dim = state == "dim"
+    d.rounded_rectangle([0, 10, w, 140], 18, fill=(246, 241, 228, 120 if dim else 236))   # notebook-paper bar
+    d.line([(box + 40, 18), (box + 40, 132)], fill=(226, 54, 66, 90 if dim else 170), width=3)  # margin rule
+    d.rounded_rectangle([24, 29, 24 + box, 29 + box], 10, outline=(30, 34, 44, 120 if dim else 255), width=7)
+    d.text((box + 64, 75), text, font=fb, fill=(24, 26, 32, 120 if dim else 255), anchor="lm")
+    if isinstance(state, float) and state > 0:
+        cm = _check_mark(box + 40, accent, state, seed=k)
+        img.alpha_composite(cm, (14, 0))
+    return img
+
+
+def checklist_els(beat, accent, x, y):
+    """(Dec 18) Field-notebook checklist: rows land one at a time; a checked row's red check
+    draws itself in over ~0.25 s (pencil tick SFX, see audio_plan); unchecked rows dim."""
+    rows = beat["rows"]
+    checked = beat.get("checked", [True] * len(rows))
+    t0, step = beat.get("start", 0.4), beat.get("step", 0.85)
+    els, ticks = [], []
+    if beat.get("title"):
+        els.append(El(chip(beat["title"], (30, 34, 44), 46), x - 4, y, 0.0, "slide"))
+        y += 104
+    gap = 150 if len(rows) <= 5 else 132
+    for k, txt in enumerate(rows):
+        s = t0 + k * step
+        yy = y + k * gap
+        if checked[k]:
+            frames = [0.0, 0.34, 0.67, 1.0]
+            for j, fr_ in enumerate(frames):
+                st = s if j == 0 else s + 0.28 + j * 0.07
+                nxt = (s + 0.28 + (j + 1) * 0.07) if j + 1 < len(frames) else None
+                els.append(El(checklist_row(txt, fr_ if j else "open", accent, k), x - 4, yy, st,
+                              "slide" if j == 0 else "none", until=nxt))
+            ticks.append(beat["t0"] + s + 0.33)
+        else:
+            dim_at = t0 + len(rows) * step
+            els.append(El(checklist_row(txt, "open", accent, k), x - 4, yy, s, "slide", until=dim_at))
+            els.append(El(checklist_row(txt, "dim", accent, k), x - 4, yy, dim_at, "none"))
+    beat["_ticks"] = ticks
+    if beat.get("lines"):
+        yb = y + len(rows) * gap + 30
+        rws, _ = big_rows(beat["lines"], accent, x, yb, t0 + len(rows) * step + 0.1, hi=130)
+        els += rws
     return els
 
 
@@ -722,6 +806,11 @@ def audio_plan(spec, total):
         if b.get("kind") == "timeline" and b.get("_ticks"):   # (Dec 16) a tick per timestamp
             sfx += [("clock_tick_single", t, -10) for t in b["_ticks"]]
             accents += b["_ticks"][-1:]
+        if b.get("kind") == "checklist" and b.get("_ticks"):   # (Dec 18) pencil tick per checked row
+            sfx += [("pencil_check", t - 0.05, -13) for t in b["_ticks"]]
+            accents += b["_ticks"][-1:]
+        if b.get("flash"):                                      # (Dec 18) camera flash
+            sfx.append(("camera_shutter_click", max(0.0, b["t0"] - 0.02), -8))
         if b.get("kind") == "meter" and b.get("_slide_at"):   # (Dec 17) puck slides, then lands
             sfx.append(("glass_plate_slide", b["_slide_at"], -12))
             sfx.append(("hit_wood_hard", b["_settle_at"], -8))
@@ -735,6 +824,17 @@ def audio_plan(spec, total):
     if m.get("bed"):
         bed = tuple(m["bed"])
     return style, accents, sfx, bed
+
+
+def music_true_peak(path):
+    """True peak (dBTP) of a file's audio via ffmpeg ebur128, or None."""
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    vals = [ln.split()[1] for ln in r.stderr.splitlines() if ln.strip().startswith("Peak:")]
+    try:
+        return float(vals[-1])
+    except (IndexError, ValueError):
+        return None
 
 
 # ------------------------------------------------------------------ build
@@ -789,6 +889,11 @@ def build(spec, out):
             M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
             fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
         fr = grade(fr, G, i)
+        fb_ = next((b for b in beats if b.get("flash") and b["t0"] > 0 and b["t0"] <= tt < b["t0"] + 0.32), None)
+        if fb_ is not None:   # (Dec 18) camera flash: white bloom decaying over 0.3 s
+            u = (tt - fb_["t0"]) / 0.32
+            a_ = 0.88 * (1 - u) ** 2
+            fr = cv2.addWeighted(fr, 1 - a_, np.full_like(fr, 255), a_, 0)
         for b, els in zip(beats, layers):
             if b["t0"] <= tt < b["t1"]:
                 for el in els:
@@ -803,9 +908,22 @@ def build(spec, out):
     wav = os.path.join(tmp, "a.wav")
     info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
                       logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
-                    "-movflags", "+faststart", out], check=True)
+    def mux(gain_db=0.0):
+        # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
+        # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
+        # peaks before AAC so the guard below rarely has to turn the whole mix down.
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
+                        "-af", f"afade=t=in:st=0:d=0.015,alimiter=limit=0.79:attack=1:release=40:level=false,volume={gain_db:.2f}dB",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
+                        "-movflags", "+faststart", out], check=True)
+    mux()
+    # (Dec 18) true-peak guard: AAC encoding can push inter-sample peaks over the -1 dBTP target
+    # (a 4am reel measured +1.0 dBTP). Measure the final file and, if needed, re-encode the audio
+    # with just enough gain reduction to land at -1.2 dBTP.
+    tp = music_true_peak(out)
+    if tp is not None and tp > -1.2:
+        mux(-1.2 - tp - 0.3)
+        info["tp_guard_db"] = round(-1.5 - tp, 2)
     # captions
     def ts(x):
         ms = int(round(x * 1000))
@@ -817,6 +935,10 @@ def build(spec, out):
             if b.get("kind") == "meter" and not b.get("srt"):
                 b["srt"] = (" ".join(b.get("lines", [])) + f" {b['left']} or {b['right']}. {b.get('pin', 'Where I land')}: closer to "
                             + (b["left"] if b.get("at", 0.5) < 0.5 else b["right"]) + ". " + b.get("sub", "")).replace("*", "")
+            if b.get("kind") == "checklist" and not b.get("srt"):
+                ck = b.get("checked", [True] * len(b["rows"]))
+                b["srt"] = (b.get("title", "") + ": " + "; ".join(("[x] " if c else "[ ] ") + r for r, c in zip(b["rows"], ck))
+                            + ". " + " ".join(b.get("lines", []))).replace("*", "")
             txt = b.get("srt") or " ".join(x.replace("*", "") for x in
                                          ([b.get("label", "")] if b.get("label") else []) + b.get("lines", []))
             fh.write(f"{k}\n{ts(b['t0'])} --> {ts(b['t1'])}\n{txt.strip()}\n\n")
