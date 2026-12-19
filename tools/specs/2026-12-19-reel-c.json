@@ -1,0 +1,94 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "hockey-skater-wide-rink",
+   "dur": 3.0,
+   "start": 2.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 6.0,
+   "move": "pan"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 7.4,
+   "start": 4.0
+  },
+  {
+   "id": "soccer-fields-aerial-night",
+   "dur": 2.6,
+   "start": 2.0
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 3.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "HOCKEY ONLY.",
+    "*ALL YEAR?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.0,
+   "kind": "versus",
+   "b_delay": 2.4,
+   "a": {
+    "shot": "hockey-skater-dark-rink",
+    "label": "*HOCKEY ONLY*",
+    "line": "They love it. Why make them stop?"
+   },
+   "b": {
+    "shot": "baseball-glove-ball-burlap",
+    "label": "*2ND SPORT*",
+    "line": "Other sports build better hockey players."
+   }
+  },
+  {
+   "t0": 9.0,
+   "t1": 16.4,
+   "kind": "scoreboard",
+   "lines": [
+    "OUR HOUSE:",
+    "*TIED.*"
+   ],
+   "home": "HOCKEY ONLY",
+   "away": "2ND SPORT",
+   "score": [
+    1,
+    1
+   ],
+   "period": 3,
+   "clock_from": 5,
+   "start": 0.8,
+   "final": "YOU BREAK THE TIE"
+  },
+  {
+   "t0": 16.4,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "BREAK",
+    "*THE TIE.*"
+   ],
+   "choices": [
+    "A  HOCKEY ONLY",
+    "B  2ND SPORT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 3067
+ }
+}

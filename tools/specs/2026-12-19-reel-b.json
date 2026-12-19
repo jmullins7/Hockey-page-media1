@@ -1,0 +1,119 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "frost-patterns-window",
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "snow-falling-dark",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "streetlight-snowfall",
+   "dur": 3.6,
+   "move": "out"
+  },
+  {
+   "id": "hot-drink-steam-snow",
+   "dur": 3.6,
+   "start": 3.0
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 4.4,
+   "start": 2.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.2,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "DAY ONE OFF.",
+    "*UP AT 4:41.*"
+   ]
+  },
+  {
+   "t0": 3.2,
+   "t1": 6.4,
+   "kind": "clock",
+   "time": "4:41 AM",
+   "lines": [
+    "NO ALARM.",
+    "*NO PRACTICE.*"
+   ]
+  },
+  {
+   "t0": 6.4,
+   "t1": 13.4,
+   "kind": "timeline",
+   "rows": [
+    [
+     "4:41",
+     "Phantom alarm."
+    ],
+    [
+     "4:48",
+     "Reached for the bag."
+    ],
+    [
+     "5:06",
+     "Coffee. Silence."
+    ],
+    [
+     "5:31",
+     "Checked ice times."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.25
+  },
+  {
+   "t0": 13.4,
+   "t1": 17.6,
+   "kind": "lines",
+   "lines": [
+    "CALLED IT",
+    "YESTERDAY.",
+    "*BODY DIDN'T*",
+    "*GET THE MEMO.*"
+   ]
+  },
+  {
+   "t0": 17.6,
+   "t1": 22.0,
+   "kind": "end",
+   "lines": [
+    "FIRST DAY OFF:",
+    "*DID YOU*",
+    "*SLEEP IN?*"
+   ],
+   "choices": [
+    "A  TILL 9",
+    "B  UP AT 5 ANYWAY"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2040,
+  "sfx": [
+   [
+    "alarm_digital_clock_beep",
+    6.7,
+    -20
+   ]
+  ],
+  "no_drive_sfx": true
+ }
+}

@@ -57,7 +57,11 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - christmas-tree-ornament-close: mixkit video 44579
 - notebook-writing-pen: mixkit video 42655 (hands only)
 - binoculars-spotter: mixkit video 46261 (adult, face mostly behind binoculars)
+- baseball-glove-ball-burlap: mixkit video 28458 (2026-12-19)
+- soccer-goal-net-night: mixkit video 43495 (adult players, distant, behind the net)
+- soccer-fields-aerial-night: mixkit video 42355
+- tying-shoelaces-red: mixkit video 37003 (adult hands, no brand marks visible)
 
-Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369)
+Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369; Dec 19: +scoreboard_countdown_bleeps 916, alarm_digital_clock_beep 989, score_counter_tick 1998)
 
 Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore), downloaded at build time from ftp.osuosl.org; fallback FluidR3_GM (MIT, Debian fluid-soundfont-gm).

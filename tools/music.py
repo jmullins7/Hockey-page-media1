@@ -13,6 +13,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
   4am        - quiet lo-fi: Rhodes 7th/9th chords, soft swung kick/rim, finger bass,
                tape-warm filter; pair with clock-tick SFX.
   topical    - rink-organ rock: rock organ, overdrive guitar chug, power kit.
+  climb      - (Dec 19) any style: music.make(..., climb_to=[t]) adds an accelerating chromatic
+               arena-organ run + snare roll that resolves on t (debate does this automatically into
+               the end card / scoreboard horn). Palettes: ledger banjo lead, 4am felt-grand lead and
+               kalimba answer.
   holiday    - (Dec 15) rink shuffle: celesta/music-box/glock lead, muted trumpet or clarinet
                answers, swung two-feel upright bass, brushes + tambourine jingle, tubular-bell
                chimes on accents; pair with the sleigh-bell SFX. Original tune, never a carol.
@@ -91,7 +95,7 @@ STYLES = {
     "debate": dict(bpm=(118, 134), modes=["minor", "major", "minor"], swing=0.0,
                    lead=[16, 17, 18, 19], answer=[61, 56, 62, 57], bass=[34, 33, 32], kit=[0, 16, 8]),
     "ledger": dict(bpm=(96, 110), modes=["major", "minor"], swing=0.58,
-                   lead=[45, 6, 46], answer=[11, 9, 13, 70], bass=[32], kit=[40]),  # Dec 17: harpsichord / harp leads, bassoon answer
+                   lead=[45, 6, 46, 105], answer=[11, 9, 13, 70], bass=[32], kit=[40]),  # Dec 17: harpsichord / harp leads, bassoon answer; Dec 19: banjo lead
     # 4am (Dec 16): vibraphone lead / nylon-guitar answer options, plus a seeded nylon-guitar
     # 8th-note arpeggio layer and a "first light" string swell over the last two bars.
     # fieldguide (Dec 18): + piccolo lead option and a seeded "tiptoe" layer: staccato
@@ -100,7 +104,7 @@ STYLES = {
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
                        lead=[73, 71, 68, 72], answer=[12, 45, 70], bass=[45], kit=[48]),
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
-                lead=[4, 5, 11], answer=[11, 4, 24], bass=[33, 32], kit=[0, 32]),
+                lead=[4, 5, 11, 0], answer=[11, 4, 24, 108], bass=[33, 32], kit=[0, 32]),  # Dec 19: felt grand lead, kalimba answer
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
                     lead=[18, 16], answer=[29, 61], bass=[34], kit=[16, 0]),
     # added 2026-12-14: garage/surf - tremolo-picked clean guitar lead, baritone/tenor sax
@@ -171,7 +175,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -398,6 +402,25 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True):
                 song.at(acc, n + 12, a, 0.8, 84)
             song.at(kit, 81 if style == "ledger" else 53, a, 0.5, 70)
 
+    # (Dec 19) arena-organ climb: a chromatic run that accelerates up an octave and a half over
+    # ~1.7 s, doubled an octave up, over a crescendo snare roll, resolving on the climb_to time
+    # (scoreboard 0:00 or the end card). Generic rink build-up, not any real arena cue.
+    for ct in climb_to:
+        if ct < 2.0:
+            continue
+        cl = song.track("climb", 19 if style == "debate" else 16)
+        start_n = 48 + tonic
+        n_steps, span = 18, 1.7
+        times = [ct - span * (1 - (k / n_steps) ** 0.8) for k in range(n_steps)]
+        for k, tt in enumerate(times):
+            nxt = times[k + 1] if k + 1 < n_steps else ct
+            for o in (0, 12):
+                song.at(cl, start_n + k + o, tt, max(0.06, nxt - tt), 70 + k * 2)
+            song.at(kit, 38, tt, 0.08, 52 + k * 3)
+        for n in tonal:   # land on the tonic chord
+            song.at(cl, n, ct, 0.9, 108)
+        info["climb"] = "arena-organ chromatic climb + snare roll into " + ", ".join(f"{c:.1f}s" for c in climb_to)
+
     for at in logo_at:
         _logo(song, tonic, at, prog=16 if style != "topical" else 18)
     if end_sting and style in ("debate", "topical", "garage"):
@@ -467,11 +490,11 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 
-def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None):
+def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
-    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at)
+    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

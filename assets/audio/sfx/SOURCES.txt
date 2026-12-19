@@ -7,3 +7,4 @@ Mixkit sound effect IDs (https://assets.mixkit.co/active_storage/sfx/<id>/<id>.w
 584 sleigh_bells | 2841 key_press_atm | 939 bell_hit_magic  (added 2026-12-15)
 1989 money_bag_drop | 1530 paper_slide | 1527 glass_plate_slide  (added 2026-12-17)
 2376 pencil_check | 1133 camera_shutter_click | 2369 pencil_scribble  (added 2026-12-18)
+916 scoreboard_countdown_bleeps | 989 alarm_digital_clock_beep (first 3 beeps) | 1998 score_counter_tick (first 1.3 s)  (added 2026-12-19)

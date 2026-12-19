@@ -34,7 +34,10 @@ Checklist (added Dec 18): {"kind": "checklist", "title": "FIELD MARKS", "rows": 
 hand-drawn check that draws itself in (pencil-tick SFX each), unchecked rows dim. Optional big "lines" land after.
 Camera flash (added Dec 18): any beat with "flash": true opens on a white camera-flash that decays in 0.3 s, with a
 shutter click (Field Guide: "specimen photographed").
-Beat kinds: hook | lines | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Scoreboard (added Dec 19): {"kind": "scoreboard", "home": "SIDE A", "away": "SIDE B", "score": [1, 1], "period": 3,
+"clock_from": 5, "start": 0.6, "final": "YOU BREAK THE TIE", "lines": [...]} - an arena LED scoreboard (seven-segment
+digits with ghost segments) whose clock counts down to 0:00 with bleeps, then the rink horn; music climbs into it.
+Beat kinds: hook | lines | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -385,6 +388,8 @@ def build_beat(beat, accent, follow, is_last):
         els += meter_els(beat, accent, x, y)
     elif kind == "checklist":
         els += checklist_els(beat, accent, x, y)
+    elif kind == "scoreboard":
+        els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -406,6 +411,132 @@ def build_beat(beat, accent, follow, is_last):
         d.rounded_rectangle([0, 6, tw(f, follow) + 50, 86], 14, fill=(8, 10, 14, 215))
         d.text((25, 46), follow, font=f, fill=(255, 214, 90), anchor="lm")
         els.append(El(img, SIDE, SAFE_BOTTOM - 110, 0.6, "slide"))
+    return els
+
+
+# ------------------------------------------------------------------ scoreboard (Dec 19)
+SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc",
+       "7": "abc", "8": "abcdefg", "9": "abcdfg", " ": ""}
+
+
+def _seg_polys(x, y, w, h, t):
+    """Seven bevelled LED segments for one digit cell (x, y, w, h), stroke thickness t."""
+    m = h // 2
+    hz = lambda yy: [(x + t * 0.6, yy), (x + t * 1.1, yy - t / 2), (x + w - t * 1.1, yy - t / 2),
+                     (x + w - t * 0.6, yy), (x + w - t * 1.1, yy + t / 2), (x + t * 1.1, yy + t / 2)]
+    vt = lambda xx, y0, y1: [(xx, y0 + t * 0.6), (xx + t / 2, y0 + t * 1.1), (xx + t / 2, y1 - t * 1.1),
+                             (xx, y1 - t * 0.6), (xx - t / 2, y1 - t * 1.1), (xx - t / 2, y0 + t * 1.1)]
+    return {"a": hz(y + t / 2), "g": hz(y + m), "d": hz(y + h - t / 2),
+            "f": vt(x + t / 2, y, y + m), "b": vt(x + w - t / 2, y, y + m),
+            "e": vt(x + t / 2, y + m, y + h), "c": vt(x + w - t / 2, y + m, y + h)}
+
+
+def led_text(text, h, color, ghost=True):
+    """Render a string of digits / ':' as a glowing seven-segment LED readout (RGBA). Unlit
+    segments stay faintly visible ('ghost 8s') like a real arena board."""
+    w, t, gap = int(h * 0.52), max(6, int(h * 0.13)), int(h * 0.16)
+    cells = [(c, w if c != ":" else int(h * 0.22)) for c in text]
+    W_ = sum(cw for _, cw in cells) + gap * (len(cells) - 1) + 60
+    img = Image.new("RGBA", (W_, h + 60), (0, 0, 0, 0))
+    lit = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    dg, dl = ImageDraw.Draw(img), ImageDraw.Draw(lit)
+    off = tuple(int(c * 0.10) + 7 for c in color) + (255,)
+    xx = 30
+    for c, cw in cells:
+        if c == ":":
+            r = t * 0.62
+            for yy in (30 + h * 0.3, 30 + h * 0.7):
+                dl.ellipse([xx + cw / 2 - r, yy - r, xx + cw / 2 + r, yy + r], fill=color + (255,))
+        else:
+            polys = _seg_polys(xx, 30, cw, h, t)
+            for k, poly in polys.items():
+                if k in SEG.get(c, ""):
+                    dl.polygon(poly, fill=color + (255,))
+                elif ghost:
+                    dg.polygon(poly, fill=off)
+        xx += cw + gap
+    glow = lit.filter(ImageFilter.GaussianBlur(max(4, h // 14)))
+    img = Image.alpha_composite(img, glow)
+    img = Image.alpha_composite(img, glow)
+    core = lit.copy()
+    hot = tuple(min(255, int(c + (255 - c) * 0.45)) for c in color)
+    ImageDraw.Draw(core)  # brighten the segment cores so they read as light, not paint
+    a = np.array(core)
+    a[:, :, :3] = np.where(a[:, :, 3:4] > 0, np.array(hot, np.uint8), a[:, :, :3])
+    return Image.alpha_composite(img, Image.fromarray(a, "RGBA"))
+
+
+def _fit_chip(text, color, maxw, hi=50, lo=28):
+    for sz in range(hi, lo - 1, -2):
+        c = chip(text, color, sz)
+        if c.width <= maxw:
+            return c
+    return chip(text, color, lo)
+
+
+def scoreboard_board(beat, clock, pw, ph, clock_col):
+    home, away = beat["home"].upper(), beat["away"].upper()
+    hs, as_ = (str(v) for v in beat.get("score", [0, 0]))
+    img = Image.new("RGBA", (pw + 20, ph + 20), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([10, 16, pw + 4, ph + 10], 30, fill=(0, 0, 0, 190))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, pw, ph], 30, fill=(30, 32, 37, 245), outline=(78, 82, 90, 255), width=4)
+    d.rounded_rectangle([18, 18, pw - 18, ph - 18], 20, fill=(5, 6, 8, 250))
+    for yy in range(26, ph - 22, 6):           # faint LED-matrix scanlines
+        d.line([(26, yy), (pw - 26, yy)], fill=(14, 15, 18, 255), width=1)
+    clk = led_text(clock, 136, clock_col)
+    img.alpha_composite(clk, ((pw - clk.width) // 2, 14))
+    f = F(INTER_XB, 30)
+    lab = beat.get("period_label", "PERIOD")
+    per = led_text(str(beat.get("period", 3)), 54, (255, 176, 64))
+    tw_l = tw(f, lab)
+    x0 = (pw - tw_l - per.width + 10) // 2
+    d = ImageDraw.Draw(img)
+    d.text((x0, 222), lab, font=f, fill=(206, 170, 120), anchor="lm")
+    img.alpha_composite(per, (x0 + tw_l - 10, 222 - per.height // 2))
+    colw = (pw - 36 * 2 - 40) // 2
+    for k, (lbl, sc, col) in enumerate(((home, hs, RED), (away, as_, BLUE))):
+        cx = 36 + k * (colw + 40)
+        c = _fit_chip(lbl, col, colw)
+        img.alpha_composite(c, (cx + (colw - c.width) // 2, 268))
+        led_c = tuple(min(255, int(v * 0.55 + 255 * 0.45)) for v in col)
+        dig = led_text(sc, 200, led_c)
+        img.alpha_composite(dig, (cx + (colw - dig.width) // 2, 352))
+    return img
+
+
+def scoreboard_els(beat, accent, x, y):
+    """(Dec 19) 'scoreboard' beat: an arena scoreboard (seven-segment LED digits with ghost
+    segments, scanlines, bezel) with SIDE A as HOME (red) and SIDE B as AWAY (blue), the score
+    the dad is calling, and a game clock that counts down second by second to 0:00. At zero the
+    clock flips red, the "final" chip drops under the board. Audio: countdown bleeps on every
+    second, rink horn at 0:00 (see audio_plan).
+    Spec: {"kind": "scoreboard", "lines": [...], "home": "HOCKEY ONLY", "away": "2ND SPORT",
+           "score": [1, 1], "period": 3, "clock_from": 5, "start": 0.6, "final": "YOU BREAK THE TIE",
+           "sub": "..."}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=140, min_size=110)
+        els += rows
+    y += 40
+    pw, ph = TEXT_W + 40, 600
+    n, s0 = int(beat.get("clock_from", 5)), beat.get("start", 0.6)
+    for k in range(n + 1):
+        clock = f"0:{n - k:02d}"
+        st = 0.1 if k == 0 else s0 + k
+        nxt = s0 + k + 1 if k < n else None
+        col = (255, 70, 70) if k == n else (255, 176, 64)
+        board = scoreboard_board(beat, clock, pw, ph, col)
+        els.append(El(board, x - 10, y, st, "slide" if k == 0 else "none", until=nxt))
+    zero = s0 + n
+    beat["_bleep_at"], beat["_zero_at"] = beat["t0"] + s0 + 1 - 0.02, beat["t0"] + zero
+    if beat.get("final"):
+        c = chip(beat["final"].upper(), accent, 56)
+        els.append(El(c, x - 4, y + ph + 34, zero + 0.08, "pop"))
+    if beat.get("sub"):
+        els.append(El(body_box([beat["sub"]], 48), x, y + ph + 160, zero + 0.4, "slide"))
     return els
 
 
@@ -768,6 +899,7 @@ def audio_plan(spec, total):
     beats = spec["beats"]
     accents = [b["t0"] for b in beats if b["t0"] > 0.2]
     sfx, bed = [("impact_bass_short", 0.3, -6)], None
+    climb = []   # (Dec 19) times the arena-organ climb resolves on (music.compose climb_to)
     for k, b in enumerate(beats[1:], 1):
         sfx.append(("whoosh_fast" if k % 2 else "whoosh_small_sweep", max(0, b["t0"] - 0.22), -9))
     last = beats[-1]["t0"]
@@ -798,7 +930,8 @@ def audio_plan(spec, total):
         sfx.append(("whistle_ref_short", last + 0.1, -12))
     elif style == "4am":
         bed = ("clock_tick_close", -22)
-        sfx += [("keys_moving", 0.5, -14), ("car_door_slam", 1.6, -11)]
+        if not spec.get("music", {}).get("no_drive_sfx"):   # (Dec 19) opt out on stay-home mornings
+            sfx += [("keys_moving", 0.5, -14), ("car_door_slam", 1.6, -11)]
     else:
         bed = ("crowd_ambient_sports", -28)
         sfx.append(("horn_hockey_buzzer", last + 0.1, -14))
@@ -815,11 +948,19 @@ def audio_plan(spec, total):
             sfx.append(("glass_plate_slide", b["_slide_at"], -12))
             sfx.append(("hit_wood_hard", b["_settle_at"], -8))
             accents.append(b["_settle_at"])
+        if b.get("kind") == "scoreboard" and b.get("_zero_at"):   # (Dec 19) bleeps each second, horn at 0:00
+            sfx.append(("scoreboard_countdown_bleeps", b["_bleep_at"], -13))
+            sfx.append(("horn_hockey_buzzer", b["_zero_at"] + 0.03, -9))
+            accents.append(b["_zero_at"])
+            climb.append(b["_zero_at"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
             accents.append(b["t0"] + b.get("b_delay", 1.6))
     m = spec.get("music", {})
+    if style == "debate" and not climb and len(beats) > 2:   # debate: climb into the end card
+        climb.append(beats[-1]["t0"])
+    spec["_climb"] = climb + list(m.get("climb", []))
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
         bed = tuple(m["bed"])
@@ -907,13 +1048,17 @@ def build(spec, out):
     style, accents, sfx, bed = audio_plan(spec, total)
     wav = os.path.join(tmp, "a.wav")
     info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
-                      logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed)
+                      logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed,
+                      climb_to=spec.get("_climb", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
         # peaks before AAC so the guard below rarely has to turn the whole mix down.
+        # (Dec 19) that limiter now runs 4x oversampled (192 kHz), so it catches inter-sample peaks too:
+        # the horn + organ-climb Debate reel needed a -1.4 dB whole-mix guard (landing at -15.4 LUFS) before this.
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
-                        "-af", f"afade=t=in:st=0:d=0.015,alimiter=limit=0.79:attack=1:release=40:level=false,volume={gain_db:.2f}dB",
+                        "-af", f"afade=t=in:st=0:d=0.015,aresample=192000,alimiter=limit=0.80:attack=0.5:release=40:level=false,"
+                        f"aresample=48000,volume={gain_db:.2f}dB",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
                         "-movflags", "+faststart", out], check=True)
     mux()

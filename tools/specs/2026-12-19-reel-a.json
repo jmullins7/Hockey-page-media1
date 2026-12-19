@@ -1,0 +1,139 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "outdoor-rink-skating-closeup",
+   "dur": 3.0,
+   "start": 1.0
+  },
+  {
+   "id": "hot-drink-steam-snow",
+   "dur": 2.6,
+   "start": 1.0
+  },
+  {
+   "id": "stick-puck-scratched-ice",
+   "dur": 11.0,
+   "move": "in"
+  },
+  {
+   "id": "tying-shoelaces-red",
+   "dur": 2.8,
+   "start": 3.0
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 4.4,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 13",
+   "lines": [
+    "DAY ONE",
+    "OF BREAK.",
+    "*$143.03.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.6,
+   "kind": "lines",
+   "lines": [
+    "NO PRACTICE.",
+    "*NO GAMES.*"
+   ],
+   "sub": "I thought this was the cheap week."
+  },
+  {
+   "t0": 5.6,
+   "t1": 16.4,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 13",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 13 \u00b7 BREAK, DAY ONE",
+    "subtitle": "Saturday. Nothing on the schedule.",
+    "rows": [
+     [
+      "Holiday skills session",
+      "$45.00"
+     ],
+     [
+      "Skate sharpening",
+      "$8.00"
+     ],
+     [
+      "Gas",
+      "$14.60"
+     ],
+     [
+      "Rink lunch, 3 of us",
+      "$31.45"
+     ],
+     [
+      "Public skate, family",
+      "$16.00"
+     ],
+     [
+      "Skate rental",
+      "$6.00"
+     ],
+     [
+      "Hot chocolate x4",
+      "$12.00"
+     ],
+     [
+      "Tape, 2 rolls",
+      "$9.98"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$143.03"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$9,427.27"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.7,
+     "count_from": 9284.24,
+     "count_dur": 1.0
+    }
+   },
+   "srt": "Holiday skills session $45.00, skate sharpening $8.00, gas $14.60, rink lunch for 3 $31.45, public skate for the family $16.00, skate rental $6.00, hot chocolate x4 $12.00, tape 2 rolls $9.98. Total $143.03. Season to date $9,427.27."
+  },
+  {
+   "t0": 16.4,
+   "t1": 19.2,
+   "kind": "lines",
+   "lines": [
+    "THE \"DAY OFF\"",
+    "*WENT TO THE RINK.*"
+   ]
+  },
+  {
+   "t0": 19.2,
+   "t1": 23.2,
+   "kind": "end",
+   "lines": [
+    "BREAK WEEK:",
+    "*CHEAPER?*"
+   ],
+   "choices": [
+    "A  CHEAPER",
+    "B  SOMEHOW WORSE"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 1935
+ }
+}

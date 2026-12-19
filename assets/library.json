@@ -10,7 +10,8 @@
    ],
    "license": "by-sa 4.0",
    "author": "Santeri Viinam\u00e4ki",
-   "source": "https://commons.wikimedia.org/w/index.php?curid=71052938"
+   "source": "https://commons.wikimedia.org/w/index.php?curid=71052938",
+   "do_not_use": "net pad shows a manufacturer wordmark (flagged 2026-12-19)"
   },
   {
    "id": "net-closeup-snow",
@@ -123,7 +124,8 @@
    "license": "CC BY-SA 4.0",
    "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_skates_on_ice.jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "skate tongue shows a maker logo and model badge (flagged 2026-12-19)"
   },
   {
    "id": "stick-puck-scratched-ice",
@@ -714,6 +716,66 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/man-with-binoculars-looking-along-the-horizon-46261/",
    "added": "2026-12-18"
+  },
+  {
+   "id": "baseball-glove-ball-burlap",
+   "url": "https://assets.mixkit.co/videos/28458/28458-720.mp4",
+   "tags": [
+    "baseball",
+    "glove",
+    "second-sport",
+    "multi-sport",
+    "dark",
+    "still-life"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/baseball-glove-and-a-used-ball-over-a-fabric-28458/",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "soccer-goal-net-night",
+   "url": "https://assets.mixkit.co/videos/43495/43495-720.mp4",
+   "tags": [
+    "soccer",
+    "net",
+    "night",
+    "second-sport",
+    "multi-sport",
+    "adults-distant"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/penalty-kick-seen-from-behind-the-goal-nets-43495/",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "soccer-fields-aerial-night",
+   "url": "https://assets.mixkit.co/videos/42355/42355-720.mp4",
+   "tags": [
+    "soccer",
+    "fields",
+    "aerial",
+    "night",
+    "second-sport",
+    "multi-sport"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/soccer-fields-seen-from-the-air-42355/",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "tying-shoelaces-red",
+   "url": "https://assets.mixkit.co/videos/37003/37003-720.mp4",
+   "tags": [
+    "laces",
+    "tying",
+    "training",
+    "red",
+    "adult-hands",
+    "no-brand"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/athlete-tying-shoelaces-before-training-37003/",
+   "added": "2026-12-19"
   }
  ]
 }

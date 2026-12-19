@@ -755,5 +755,70 @@
    "versus: christmas-tree-ornament-close / puck-outdoor-night"
   ],
   "note": "Pick-a-side in the evening slot instead of a 5th Debate Night in 7 days"
+ },
+ {
+  "date": "2026-12-19",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "\"Last tournament this season\" (two more booked)",
+  "reel": "post-last-tournament-we-said",
+  "headline": "\"This is the last tournament we're doing this season.\" I said it in October.",
+  "time_et": "09:17",
+  "sound": "n/a",
+  "look": "post.py card style over net-crease-lowangle photo (user's Nov 10 pick)"
+ },
+ {
+  "date": "2026-12-19",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 13: Break, Day One",
+  "reel": "reel-a-season-ledger-ep13-break-day-one",
+  "headline": "Day one of break. $143.03.",
+  "time_et": "12:51",
+  "sound": "ledger, F major 98 bpm, I-V-IV-IV; lead Banjo, answer Glockenspiel, bass Acoustic Bass; SFX coins, coins_clink, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "outdoor-rink-skating-closeup",
+   "hot-drink-steam-snow",
+   "stick-puck-scratched-ice",
+   "tying-shoelaces-red",
+   "public-skate-night-blur"
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Day one of break, awake at 4:41 anyway",
+  "reel": "reel-b-4am-club-up-at-441-anyway",
+  "headline": "Day one off. Up at 4:41.",
+  "time_et": "16:52",
+  "sound": "4am, A minor 76 bpm, i-iv-v-i; lead Acoustic Grand Piano, answer Kalimba, bass Acoustic Bass, first-light string swell, last 2 bars; SFX alarm_digital_clock_beep, clock_tick_close, clock_tick_single, impact_bass_short, whoosh_fast, whoosh_small_sweep (no car/keys SFX: stay-home morning)",
+  "shots": [
+   "frost-patterns-window",
+   "snow-falling-dark",
+   "coffee-pour-dark-cup",
+   "streetlight-snowfall",
+   "hot-drink-steam-snow",
+   "empty-bleachers-night"
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Hockey only year-round or a second sport",
+  "reel": "reel-c-debate-night-hockey-only-or-second-sport",
+  "headline": "Hockey only. All year?",
+  "time_et": "19:31",
+  "sound": "debate, F minor 122 bpm, i-VI-III-VII; lead Church Organ, answer Brass Section, bass Acoustic Bass, arena-organ chromatic climb + snare roll into 14.8s; SFX buzz_gameshow_in, crowd_ambient_sports, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, scoreboard_countdown_bleeps, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "hockey-skater-wide-rink",
+   "stick-puck-ice",
+   "empty-bleachers-night",
+   "soccer-fields-aerial-night",
+   "net-closeup-snow",
+   "versus: hockey-skater-dark-rink / baseball-glove-ball-burlap"
+  ],
+  "look": "NEW scoreboard beat (LED arena board, 0:05 countdown, horn at 0:00, 'you break the tie')"
  }
 ]
