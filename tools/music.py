@@ -13,6 +13,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
   4am        - quiet lo-fi: Rhodes 7th/9th chords, soft swung kick/rim, finger bass,
                tape-warm filter; pair with clock-tick SFX.
   topical    - rink-organ rock: rock organ, overdrive guitar chug, power kit.
+  stops      - (Dec 20) any style: music.make(..., stops=[t]) = stop-time break, the band drops out
+               for two beats before t (side-stick + clap pickup in the hole) and slams back on t.
+               rinkreel uses it into the end card for every non-debate style. Topical palette +
+               clavinet lead / distortion-guitar answer.
   climb      - (Dec 19) any style: music.make(..., climb_to=[t]) adds an accelerating chromatic
                arena-organ run + snare roll that resolves on t (debate does this automatically into
                the end card / scoreboard horn). Palettes: ledger banjo lead, 4am felt-grand lead and
@@ -105,8 +109,9 @@ STYLES = {
                        lead=[73, 71, 68, 72], answer=[12, 45, 70], bass=[45], kit=[48]),
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
                 lead=[4, 5, 11, 0], answer=[11, 4, 24, 108], bass=[33, 32], kit=[0, 32]),  # Dec 19: felt grand lead, kalimba answer
+    # Dec 20: + clavinet lead (7) and distortion-guitar answer (30) options
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
-                    lead=[18, 16], answer=[29, 61], bass=[34], kit=[16, 0]),
+                    lead=[18, 16, 7], answer=[29, 61, 30], bass=[34], kit=[16, 0]),
     # added 2026-12-14: garage/surf - tremolo-picked clean guitar lead, baritone/tenor sax
     # answers, palm-muted guitar chugs, driving floor-tom surf beat, spring-ish reverb.
     "garage": dict(bpm=(138, 156), modes=["minor", "major"], swing=0.0,
@@ -175,7 +180,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=()):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -425,6 +430,35 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         _logo(song, tonic, at, prog=16 if style != "topical" else 18)
     if end_sting and style in ("debate", "topical", "garage"):
         info["end_sting"] = True
+    # (Dec 20) stop-time break: the whole band cuts out for the last two beats before each stop
+    # time (only the sonic logo and the climb keep sounding), a lone rimshot/clap answers on the
+    # half-beat, then everything slams back in on the stop with kick + crash + a full-chord stab.
+    # The silence is what makes the end-card question land; the SFX bed and the pop/whoosh keep
+    # the track from reading as a dropout (silencedetect stays clean).
+    for stp in stops:
+        gap = 2 * song.beat
+        a, b = stp - gap, stp
+        if a < 1.0:
+            continue
+        for ins in song.m.instruments:
+            if ins.name in ("logo", "logo-kit", "climb"):
+                continue
+            keep = []
+            for n in ins.notes:
+                if a <= n.start < b:
+                    continue
+                if n.start < a < n.end:
+                    n.end = max(n.start + 0.05, a)
+                keep.append(n)
+            ins.notes = keep
+        song.at(kit, 37, a + song.beat, 0.1, 96)           # side-stick in the hole
+        song.at(kit, 39, a + song.beat * 1.5, 0.1, 90)     # hand clap pickup
+        song.at(kit, 36, b, 0.25, 124)
+        song.at(kit, 49, b, 1.2, 112)
+        stab = song.track("accent", {"debate": 61, "fieldguide": 48, "4am": 4, "ledger": 45}.get(style, 61))
+        for n in tonal:
+            song.at(stab, n, b, 0.45, 104)
+        info["stop_time"] = "band stops 2 beats before " + ", ".join(f"{t:.1f}s" for t in stops) + ", slams back on kick+crash+stab"
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -490,11 +524,11 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 
-def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=()):
+def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
-    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to)
+    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

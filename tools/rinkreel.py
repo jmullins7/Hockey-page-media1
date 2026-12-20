@@ -37,7 +37,11 @@ shutter click (Field Guide: "specimen photographed").
 Scoreboard (added Dec 19): {"kind": "scoreboard", "home": "SIDE A", "away": "SIDE B", "score": [1, 1], "period": 3,
 "clock_from": 5, "start": 0.6, "final": "YOU BREAK THE TIE", "lines": [...]} - an arena LED scoreboard (seven-segment
 digits with ghost segments) whose clock counts down to 0:00 with bleeps, then the rink horn; music climbs into it.
-Beat kinds: hook | lines | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Chat (added Dec 20): {"kind": "chat", "title": "TEAM CHAT", "msgs": [["Coach", "Optional skate Tues."], ["me", "We'll be there."]],
+"start": 0.3, "step": 1.2, "lines": [...]} - group-chat bubbles (typing dots first, then a pop) stack down the screen; "me" is
+accent-red on the right, others light on the left with a role label (no real names). Music: stop-time break into the end card
+for every non-debate style (music.make stops=), "music": {"no_stop": true} to opt out.
+Beat kinds: hook | lines | chat | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -388,6 +392,8 @@ def build_beat(beat, accent, follow, is_last):
         els += meter_els(beat, accent, x, y)
     elif kind == "checklist":
         els += checklist_els(beat, accent, x, y)
+    elif kind == "chat":
+        els += chat_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
@@ -851,6 +857,92 @@ def vs_compose(fa, fb, t_rel):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+# ------------------------------------------------------------------ chat (Dec 20)
+def _bubble(text, me, accent, sender=None, maxw=700):
+    f = F(INTER_B, 60)
+    fs = F(INTER_XB, 34)
+    rows, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if tw(f, t) > maxw - 80 and cur:
+            rows.append(cur)
+            cur = w
+        else:
+            cur = t
+    rows.append(cur)
+    lh = 76
+    bw = max(tw(f, r) for r in rows) + 80
+    if sender and not me:
+        bw = max(bw, tw(fs, sender.upper()) + 72)
+    top = 50 if (sender and not me) else 0
+    bh = top + lh * len(rows) + 44
+    img = Image.new("RGBA", (bw + 40, bh + 40), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([10, 16, bw + 10, bh + 16], 34, fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(img)
+    fill = accent + (255,) if me else (238, 240, 244, 250)
+    d.rounded_rectangle([4, 4, bw, bh], 34, fill=fill)
+    # little tail at the bottom corner
+    if me:
+        d.polygon([(bw - 30, bh - 6), (bw + 14, bh + 8), (bw - 4, bh - 34)], fill=fill)
+    else:
+        d.polygon([(30, bh - 6), (-6 + 10, bh + 8), (8, bh - 34)], fill=fill)
+    y = 26
+    if top:
+        d.text((36, y - 2), sender.upper(), font=fs, fill=(150, 30, 40))
+        y += top
+    for r in rows:
+        d.text((36, y), r, font=f, fill=WHITE if me else (18, 20, 26))
+        y += lh
+    return img
+
+
+def _typing(me, accent, phase):
+    img = Image.new("RGBA", (190, 104), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([4, 4, 180, 96], 40, fill=(accent + (235,)) if me else (238, 240, 244, 235))
+    for k in range(3):
+        lift = 10 if k == phase % 3 else 0
+        c = (255, 255, 255, 255) if me else (120, 124, 134, 255)
+        d.ellipse([40 + k * 40, 38 - lift, 62 + k * 40, 60 - lift], fill=c)
+    return img
+
+
+def chat_els(beat, accent, x, y):
+    """(Dec 20) group-chat beat: a header chip, then message bubbles land one at a time, each
+    preceded by a bouncing three-dot typing indicator; "me" bubbles are accent-red on the right,
+    everyone else light on the left with the sender's role in small caps (never real names).
+    A soft message pop SFX lands on each bubble (audio_plan). Optional big "lines" after.
+    Spec: {"kind": "chat", "title": "TEAM CHAT", "msgs": [["Coach", "text"], ["me", "text"]],
+           "start": 0.3, "step": 1.2, "lines": [...]}"""
+    msgs = beat["msgs"]
+    t0, step = beat.get("start", 0.3), beat.get("step", 1.2)
+    els, pops = [], []
+    if beat.get("title"):
+        els.append(El(chip(beat["title"], (30, 34, 44), 44), x - 4, y, 0.0, "slide"))
+        y += 110
+    right = x + TEXT_W
+    for k, (who, text) in enumerate(msgs):
+        me = who.lower() == "me"
+        s = t0 + k * step
+        b = _bubble(text, me, accent, None if me else who, maxw=TEXT_W - 40)
+        bx = right - b.width + 20 if me else x - 10
+        typing_on = max(0.0, s - 0.5)
+        for ph in range(3):
+            tx = right - 190 + 20 if me else x - 10
+            els.append(El(_typing(me, accent, ph), tx, y, typing_on + ph * 0.16,
+                          "pop" if ph == 0 else "none", until=typing_on + (ph + 1) * 0.16 if ph < 2 else s))
+        els.append(El(b, bx, y, s, "pop"))
+        pops.append(beat["t0"] + s)
+        y += b.height - 6
+    beat["_pops"] = pops
+    if beat.get("lines"):
+        rws, _ = big_rows(beat["lines"], accent, x, y + 24, t0 + len(msgs) * step - 0.2, hi=130)
+        els += rws
+    return els
+
+
 def ease_out(u):
     u = min(1.0, max(0.0, u))
     return 1 - (1 - u) ** 3
@@ -953,6 +1045,9 @@ def audio_plan(spec, total):
             sfx.append(("horn_hockey_buzzer", b["_zero_at"] + 0.03, -9))
             accents.append(b["_zero_at"])
             climb.append(b["_zero_at"])
+        if b.get("kind") == "chat" and b.get("_pops"):   # (Dec 20) message pop per bubble
+            sfx += [("chat_pop" if j % 2 == 0 else "chat_pop_dry", t, -9) for j, t in enumerate(b["_pops"])]
+            accents += b["_pops"][-1:]
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -961,6 +1056,12 @@ def audio_plan(spec, total):
     if style == "debate" and not climb and len(beats) > 2:   # debate: climb into the end card
         climb.append(beats[-1]["t0"])
     spec["_climb"] = climb + list(m.get("climb", []))
+    # (Dec 20) stop-time break into the end card for every style without a climb there
+    stops = list(m.get("stops", []))
+    if not m.get("no_stop") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
+        if not any(abs(c - beats[-1]["t0"]) < 0.5 for c in spec["_climb"]):
+            stops.append(beats[-1]["t0"])
+    spec["_stops"] = stops
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
         bed = tuple(m["bed"])
@@ -1049,7 +1150,7 @@ def build(spec, out):
     wav = os.path.join(tmp, "a.wav")
     info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
                       logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed,
-                      climb_to=spec.get("_climb", []))
+                      climb_to=spec.get("_climb", []), stops=spec.get("_stops", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

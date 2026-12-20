@@ -61,7 +61,11 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - soccer-goal-net-night: mixkit video 43495 (adult players, distant, behind the net)
 - soccer-fields-aerial-night: mixkit video 42355
 - tying-shoelaces-red: mixkit video 37003 (adult hands, no brand marks visible)
+- phone-texting-night-bokeh: mixkit video 14669 (adult hands, no brand marks visible) (2026-12-20)
+- hands-phone-dark-table: mixkit video 4915 (adult hands)
+- snowy-forest-aerial: mixkit video 3403 (no people)
+- phone-texting-city-night: mixkit video 21840 (adult hands, street bokeh)
 
-Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369; Dec 19: +scoreboard_countdown_bleeps 916, alarm_digital_clock_beep 989, score_counter_tick 1998)
+Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369; Dec 19: +scoreboard_countdown_bleeps 916, alarm_digital_clock_beep 989, score_counter_tick 1998; Dec 20: +chat_pop 2357, chat_pop_dry 2356, pop_long 2358)
 
 Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore), downloaded at build time from ftp.osuosl.org; fallback FluidR3_GM (MIT, Debian fluid-soundfont-gm).

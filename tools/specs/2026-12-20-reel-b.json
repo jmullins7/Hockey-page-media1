@@ -1,0 +1,104 @@
+{
+ "series": "Topical one-off (holiday break)",
+ "shots": [
+  {
+   "id": "snowy-forest-aerial",
+   "dur": 3.0,
+   "start": 2.0
+  },
+  {
+   "id": "phone-texting-night-bokeh",
+   "dur": 6.6,
+   "start": 1.0
+  },
+  {
+   "id": "outdoor-skate-closeup",
+   "dur": 6.0
+  },
+  {
+   "id": "christmas-lights-bokeh",
+   "dur": 3.8
+  },
+  {
+   "id": "empty-outdoor-rink-boards",
+   "dur": 4.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "HOLIDAY BREAK",
+   "lines": [
+    "BREAK WEEK.",
+    "*SKATES OFF?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.6,
+   "kind": "chat",
+   "title": "TEAM CHAT · 6:12 AM",
+   "msgs": [
+    [
+     "Coach",
+     "Optional ice Tues + Thurs over break. No pressure."
+    ],
+    [
+     "Team parent",
+     "We're in! Both days!!"
+    ],
+    [
+     "me",
+     "Checking with the boss."
+    ]
+   ],
+   "start": 0.6,
+   "step": 1.7
+  },
+  {
+   "t0": 9.6,
+   "t1": 15.6,
+   "kind": "versus",
+   "b_delay": 2.4,
+   "a": {
+    "shot": "empty-outdoor-rink-boards",
+    "label": "*SKATE*",
+    "line": "A week off and the hands go soft."
+   },
+   "b": {
+    "shot": "christmas-tree-living-room",
+    "label": "*REST*",
+    "line": "They're 11. Let them sleep in."
+   }
+  },
+  {
+   "t0": 15.6,
+   "t1": 19.0,
+   "kind": "lines",
+   "lines": [
+    "I'M *TORN.*"
+   ],
+   "sub": "Kid wants to sleep. I already paid for the ice."
+  },
+  {
+   "t0": 19.0,
+   "t1": 23.0,
+   "kind": "end",
+   "lines": [
+    "SKATES ON",
+    "*OR OFF?*"
+   ],
+   "choices": [
+    "A  SKATE ALL BREAK",
+    "B  FULL WEEK OFF"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 20215
+ }
+}

@@ -820,5 +820,69 @@
    "versus: hockey-skater-dark-rink / baseball-glove-ball-burlap"
   ],
   "look": "NEW scoreboard beat (LED arena board, 0:05 countdown, horn at 0:00, 'you break the tie')"
+ },
+ {
+  "date": "2026-12-20",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Holiday tournament vs Grandma's dinner, same day",
+  "reel": "post-tournament-or-grandmas",
+  "headline": "Holiday tournament: Dec 27. Grandma's dinner: Dec 27.",
+  "time_et": "09:36",
+  "sound": "n/a",
+  "look": "post.py card style over wooden-rink-bleachers photo (cool grade, blurred)"
+ },
+ {
+  "date": "2026-12-20",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 14: The Tape Job Perfectionist",
+  "reel": "reel-a-field-guide-tape-job-perfectionist",
+  "headline": "Retapes the stick. Between periods.",
+  "time_et": "12:47",
+  "sound": "fieldguide, B minor 92 bpm, i-VI-III-VII; lead Oboe, answer Pizzicato Strings, bass Pizzicato Strings; band stops 2 beats before 18.2s, slams back on kick+crash+stab; pizzicato tiptoe steps + timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-ice",
+   "hockey-skater-dark-rink",
+   "wooden-rink-bleachers",
+   "pucks-on-ice",
+   "puck-through-glass"
+  ],
+  "look": "hook / flash lines / fieldcard panel / checklist 4 of 5 / end pick-a-side (toe-to-heel vs heel-to-toe)"
+ },
+ {
+  "date": "2026-12-20",
+  "series": "Topical one-off (holiday break: skate or rest)",
+  "format": "reel",
+  "item": "Break week: optional ice or a full week off",
+  "reel": "reel-b-break-week-skates-off",
+  "headline": "Break week. Skates off?",
+  "time_et": "16:37",
+  "sound": "topical, G# major 120 bpm, vi-IV-I-V; lead Clavinet, answer Distortion Guitar, bass Electric Bass (pick); band stops 2 beats before 19.0s, slams back on kick+crash+stab; SFX chat_pop, chat_pop_dry, crowd_ambient_sports, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "snowy-forest-aerial",
+   "phone-texting-night-bokeh",
+   "outdoor-skate-closeup",
+   "christmas-lights-bokeh",
+   "empty-outdoor-rink-boards"
+  ],
+  "look": "hook / NEW chat beat (team chat bubbles) / versus split / lines I'm torn / end A-B"
+ },
+ {
+  "date": "2026-12-20",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "8 years old: private skills coach or too early",
+  "reel": "reel-c-debate-night-private-coach-at-8",
+  "headline": "8 years old. Private coach?",
+  "time_et": "19:42",
+  "sound": "debate, G major 127 bpm, I-iii-IV-V; lead Drawbar Organ, answer Brass Section, bass Electric Bass (finger); arena-organ chromatic climb + snare roll into 15.4s; SFX buzz_gameshow_in, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "puck-through-glass",
+   "hockey-skater-dark-rink",
+   "public-skate-arena",
+   "net-crease-lowangle"
+  ],
+  "look": "hook / versus split / meter (lands toward too early) / end A-B"
  }
 ]
