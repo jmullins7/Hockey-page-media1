@@ -1,0 +1,111 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "moon-dusk-snowy-forest",
+   "dur": 3.0,
+   "start": 0.5
+  },
+  {
+   "id": "parking-lot-snow-night",
+   "dur": 3.4,
+   "move": "in"
+  },
+  {
+   "id": "dark-road-predawn",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.4,
+   "start": 4.0
+  },
+  {
+   "id": "icy-street-winter-dawn",
+   "dur": 3.8,
+   "start": 1.0
+  },
+  {
+   "id": "coffee-cup-morning",
+   "dur": 4.6,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "LONGEST NIGHT",
+    "OF THE YEAR.",
+    "*HIS IDEA.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.4,
+   "kind": "clock",
+   "time": "5:15 AM",
+   "lines": [
+    "HE WOKE",
+    "*ME* UP."
+   ]
+  },
+  {
+   "t0": 6.4,
+   "t1": 13.4,
+   "kind": "timeline",
+   "rows": [
+    [
+     "5:15",
+     "Dressed. His idea."
+    ],
+    [
+     "5:52",
+     "Lot's dark. 4 cars."
+    ],
+    [
+     "6:15",
+     "Optional ice."
+    ],
+    [
+     "7:19",
+     "Sun shows up."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.3
+  },
+  {
+   "t0": 13.4,
+   "t1": 17.4,
+   "kind": "lines",
+   "lines": [
+    "SHORTEST DAY.",
+    "*NOBODY MADE*",
+    "*HIM GO.*"
+   ]
+  },
+  {
+   "t0": 17.4,
+   "t1": 21.8,
+   "kind": "end",
+   "lines": [
+    "OPTIONAL ICE",
+    "THIS WEEK:",
+    "*IS YOURS GOING?*"
+   ],
+   "choices": [
+    "A  FIRST ONE THERE",
+    "B  STILL ASLEEP"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2104
+ }
+}

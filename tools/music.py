@@ -17,6 +17,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                for two beats before t (side-stick + clap pickup in the hole) and slams back on t.
                rinkreel uses it into the end card for every non-debate style. Topical palette +
                clavinet lead / distortion-guitar answer.
+  stars      - (Dec 21) 4am: a seeded "starlight" layer - sparse celesta / music-box droplets two
+               octaves up on chord tones (2-3 per bar, never on the downbeat, soft, panned right
+               and drenched in reverb), thinning out as the "first light" swell arrives; music-box
+               answer option.
   climb      - (Dec 19) any style: music.make(..., climb_to=[t]) adds an accelerating chromatic
                arena-organ run + snare roll that resolves on t (debate does this automatically into
                the end card / scoreboard horn). Palettes: ledger banjo lead, 4am felt-grand lead and
@@ -108,7 +112,7 @@ STYLES = {
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
                        lead=[73, 71, 68, 72], answer=[12, 45, 70], bass=[45], kit=[48]),
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
-                lead=[4, 5, 11, 0], answer=[11, 4, 24, 108], bass=[33, 32], kit=[0, 32]),  # Dec 19: felt grand lead, kalimba answer
+                lead=[4, 5, 11, 0], answer=[11, 4, 24, 108, 10], bass=[33, 32], kit=[0, 32]),  # Dec 21: + music-box answer  # Dec 19: felt grand lead, kalimba answer
     # Dec 20: + clavinet lead (7) and distortion-guitar answer (30) options
     "topical": dict(bpm=(120, 140), modes=["major", "minor"], swing=0.0,
                     lead=[18, 16, 7], answer=[29, 61, 30], bass=[34], kit=[16, 0]),
@@ -125,7 +129,7 @@ STYLES = {
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
-       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70}
+       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -195,6 +199,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
     use_tiptoe = style == "fieldguide" and rnd.random() < 0.8
     tiptoe_prog = rnd.choice([45, 45, 115]) if use_tiptoe else 45   # pizzicato strings, or woodblock for a dry col-legno feel
     arp_up = rnd.random() < 0.5
+    use_stars = style == "4am" and rnd.random() < 0.85          # (Dec 21) starlight droplets
+    stars_prog = rnd.choice([8, 10, 8]) if use_stars else 8
     info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
                 progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
                 answer=pm.program_to_instrument_name(ans_p), bass=pm.program_to_instrument_name(bass_p), kit=kit_p)
@@ -262,6 +268,15 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                 shape = [0, 1, 2, len(ch) - 1, 2, 1, 2, 0] if arp_up else [len(ch) - 1, 2, 1, 0, 1, 2, 1, 2]
                 for q, idx in enumerate(shape):
                     song.note(arp, ch[min(idx, len(ch) - 1)] - 12, b0 + q * 0.5, 0.45, 60 if q % 2 == 0 else 50)
+            if use_stars and 0 < b < bars - 1:   # (Dec 21) sparse high droplets, thinning at first light
+                stars = song.track("stars", stars_prog)
+                k_n = 1 if b >= bars - 3 else rnd.choice([2, 2, 3])
+                slots = rnd.sample([0.5, 1, 1.5, 2, 2.5, 3, 3.5], k_n)
+                for q in sorted(slots):
+                    n = rnd.choice(ch[:3]) + 24
+                    while n > 100:
+                        n -= 12
+                    song.note(stars, n, b0 + q, 1.6, rnd.randint(36, 52))
             if b >= bars - 2:       # (Dec 16) "first light" string swell into the end card
                 sw = song.track("swell", 49)
                 for n in ch[:3]:
@@ -465,10 +480,13 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         if ins.name in ("lead", "answer") and rnd.random() < 0.5:
             pan = 128 - pan  # mirror the call/response sides per reel for variety
         ins.control_changes.append(pm.ControlChange(10, int(pan), 0.0))
-        ins.control_changes.append(pm.ControlChange(91, int(VERB.get(style, 40) * (0.5 if ins.is_drum or ins.name == "bass" else 1)), 0.0))
+        verb = 112 if ins.name == "stars" else int(VERB.get(style, 40) * (0.5 if ins.is_drum or ins.name == "bass" else 1))
+        ins.control_changes.append(pm.ControlChange(91, verb, 0.0))
     info["mix"] = "panned call/response, per-style reverb sends"
     if use_arp:
         info["arp"] = "nylon guitar arpeggio" + (" (up)" if arp_up else " (down)")
+    if use_stars:
+        info["stars"] = ("celesta" if stars_prog == 8 else "music box") + " starlight droplets, 2 octaves up"
     if style == "4am":
         info["swell"] = "first-light string swell, last 2 bars"
     if use_tiptoe:

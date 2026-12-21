@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:03,000
+RINK COFFEE? NEVER.
+
+2
+00:00:03,000 --> 00:00:06,200
+MEET THE THERMOS SOMMELIER.
+
+3
+00:00:06,200 --> 00:00:12,400
+
+
+4
+00:00:12,400 --> 00:00:18,200
+FIELD MARKS · COUNT YOURS: [x] Owns 3+ thermoses; [x] Rink coffee? $3.50.; [ ] Brings a spare cup; [x] Opinions on lids; [x] Caves by period 3. I'M A 4 OF 5.
+
+5
+00:00:18,200 --> 00:00:22,200
+WHICH ONE ARE YOU?
+

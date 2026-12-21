@@ -1,0 +1,97 @@
+{
+ "series": "Topical one-off (Grandma buying the stick)",
+ "shots": [
+  {
+   "id": "stick-puck-scratched-ice",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "christmas-lights-bokeh",
+   "dur": 6.4,
+   "start": 0.5
+  },
+  {
+   "id": "christmas-tree-ornament-close",
+   "dur": 5.8,
+   "start": 1.0
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 6.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "PICK A SIDE",
+   "lines": [
+    "GRANDMA'S BUYING",
+    "THE STICK.",
+    "*SEND SPECS?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.4,
+   "kind": "versus",
+   "b_delay": 2.6,
+   "a": {
+    "shot": "stick-puck-ice",
+    "label": "*SEND SPECS*",
+    "line": "Wrong flex = a $200 wall decoration."
+   },
+   "b": {
+    "shot": "gift-candle-gold",
+    "label": "*LET HER PICK*",
+    "line": "It's a gift, not a purchase order."
+   }
+  },
+  {
+   "t0": 9.4,
+   "t1": 15.2,
+   "kind": "tag",
+   "lines": [
+    "WHAT I SENT:"
+   ],
+   "to": "TO: GRANDMA",
+   "rows": [
+    [
+     "FLEX",
+     "50"
+    ],
+    [
+     "CURVE",
+     "P92"
+    ],
+    [
+     "HAND",
+     "LEFT"
+    ]
+   ],
+   "note": "Sent it. Felt like a jerk.",
+   "start": 0.3
+  },
+  {
+   "t0": 15.2,
+   "t1": 21.0,
+   "kind": "end",
+   "lines": [
+    "SPECS OR",
+    "*SURPRISE?*"
+   ],
+   "choices": [
+    "A  SEND THE SPECS",
+    "B  LET HER PICK"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "style": "holiday",
+  "seed": 2124
+ }
+}

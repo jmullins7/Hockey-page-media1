@@ -41,7 +41,11 @@ Chat (added Dec 20): {"kind": "chat", "title": "TEAM CHAT", "msgs": [["Coach", "
 "start": 0.3, "step": 1.2, "lines": [...]} - group-chat bubbles (typing dots first, then a pop) stack down the screen; "me" is
 accent-red on the right, others light on the left with a role label (no real names). Music: stop-time break into the end card
 for every non-debate style (music.make stops=), "music": {"no_stop": true} to opt out.
-Beat kinds: hook | lines | chat | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Gift tag (added Dec 21): {"kind": "tag", "to": "TO: GRANDMA", "rows": [["FLEX", "50"], ["CURVE", "P92"]], "note": "...",
+"start": 0.3, "lines": [...]} - a kraft-paper gift tag taped at the top drops in on a red string and swings to rest
+(damped pendulum, pre-rotated frames), rows typeset in JetBrains Mono with dot leaders; paper-crinkle SFX on the drop,
+page-turn tick on the settle; optional big "lines" above it.
+Beat kinds: hook | lines | chat | tag | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -339,14 +343,24 @@ def build_beat(beat, accent, follow, is_last):
         els.append(El(chip(beat["tag"], accent), x - 4, y, 0.0, "slide"))
         y += 104
     if kind in ("hook", "lines", "end"):
-        rows, y = big_rows(beat["lines"], accent, x, y, 0.0 if kind == "hook" else 0.05,
-                           hi=200 if kind != "lines" else 176, min_size=170 if kind != "lines" else 140)
+        hi_, min_ = (200 if kind != "lines" else 176), (170 if kind != "lines" else 140)
+        rows, y2 = big_rows(beat["lines"], accent, x, y, 0.0 if kind == "hook" else 0.05, hi=hi_, min_size=min_)
+        if kind == "end" and beat.get("choices"):
+            # (Dec 21) collision guard: the choice chips and the follow line must not touch. Shrink
+            # the end headline until the last chip clears the follow line by 24 px.
+            need = len(beat["choices"]) * 122 + (110 + 24 if (is_last and follow) else 0)
+            while max(y2 + 40, 980) + need > SAFE_BOTTOM and hi_ > 110:
+                hi_, min_ = hi_ - 10, min_ - 10
+                rows, y2 = big_rows(beat["lines"], accent, x, y, 0.05, hi=hi_, min_size=min_)
+        y = y2
         els += rows
         if beat.get("sub"):
             els.append(El(body_box([beat["sub"]], 50), x, y + 24, 0.35, "slide"))
             y += 200
         if kind == "end" and beat.get("choices"):
             yy = max(y + 40, 980)
+            if is_last and follow:
+                yy = min(yy, SAFE_BOTTOM - 110 - 24 - len(beat["choices"]) * 122 + 18)
             for k, c in enumerate(beat["choices"]):
                 col = (RED, BLUE, AMBER)[min(k, 2)]
                 els.append(El(chip(c, col, 58), x - 4, yy + k * 122, 0.35 + 0.15 * k, "slide"))
@@ -394,6 +408,8 @@ def build_beat(beat, accent, follow, is_last):
         els += checklist_els(beat, accent, x, y)
     elif kind == "chat":
         els += chat_els(beat, accent, x, y)
+    elif kind == "tag":
+        els += tag_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
@@ -943,6 +959,85 @@ def chat_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ gift tag (Dec 21)
+MONO_B = os.path.expanduser("~/fonts/jbm/fonts/ttf/JetBrainsMono-Bold.ttf")
+
+
+def _gift_tag(beat, accent):
+    """Kraft-paper tag with clipped top corners, punched hole, red string up to a tape strip."""
+    tw_, th_ = 840, 250 + 112 * len(beat.get("rows", [])) + (96 if beat.get("note") else 24)
+    string = 150
+    cw, ch_ = 1180, string + th_ + 60
+    img = Image.new("RGBA", (cw, ch_), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = cw // 2
+    x0, y0 = cx - tw_ // 2, string
+    cut = 90
+    poly = [(x0 + cut, y0), (x0 + tw_ - cut, y0), (x0 + tw_, y0 + cut), (x0 + tw_, y0 + th_),
+            (x0, y0 + th_), (x0, y0 + cut)]
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).polygon([(px + 14, py + 18) for px, py in poly], fill=(0, 0, 0, 150))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    d.polygon(poly, fill=(214, 186, 140, 255))
+    rnd = random.Random(7)   # paper fibre speckle
+    for _ in range(900):
+        px, py = rnd.randint(x0 + 10, x0 + tw_ - 10), rnd.randint(y0 + 10, y0 + th_ - 10)
+        v = rnd.randint(-26, 18)
+        d.point((px, py), fill=(214 + v, 186 + v, 140 + v, 255))
+    d.line([(x0 + 26, y0 + th_ - 26), (x0 + tw_ - 26, y0 + th_ - 26)], fill=(180, 150, 104, 255), width=3)
+    hy = y0 + 58
+    d.ellipse([cx - 22, hy - 22, cx + 22, hy + 22], fill=(150, 120, 80, 255))
+    d.ellipse([cx - 15, hy - 15, cx + 15, hy + 15], fill=(0, 0, 0, 0))
+    d.line([(cx, 14), (cx - 6, hy - 8)], fill=tuple(accent) + (255,), width=7)
+    d.line([(cx - 6, hy - 8), (cx + 10, hy + 16)], fill=tuple(int(c * 0.7) for c in accent) + (255,), width=6)
+    tape = Image.new("RGBA", (170, 54), (236, 232, 214, 225))
+    tape = tape.rotate(-4, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(tape, (cx - tape.width // 2, 0))
+    ink = (34, 28, 22, 255)
+    yy = y0 + 104
+    f_to = F(ANTON, 100)
+    d.text((x0 + 56, yy), beat.get("to", "TO:").upper(), font=f_to, fill=ink)
+    yy += 140
+    fm, fmb = F(MONO_B, 58), F(MONO_B, 64)
+    for lab, val in beat.get("rows", []):
+        lab, val = lab.upper(), str(val).upper()
+        lw_, vw_ = tw(fm, lab), tw(fmb, val)
+        d.text((x0 + 56, yy), lab, font=fm, fill=ink)
+        dots_x0, dots_x1 = x0 + 56 + lw_ + 18, x0 + tw_ - 56 - vw_ - 18
+        for dx_ in range(dots_x0, max(dots_x0, dots_x1), 22):
+            d.ellipse([dx_, yy + 46, dx_ + 7, yy + 53], fill=(120, 96, 66, 255))
+        d.text((x0 + tw_ - 56 - vw_, yy - 2), val, font=fmb, fill=tuple(int(c * 0.82) for c in accent) + (255,))
+        yy += 112
+    if beat.get("note"):
+        fn = F(INTER_B, 44)
+        d.text((x0 + 56, yy + 8), beat["note"], font=fn, fill=(70, 56, 40, 255))
+    return img, (cx, 14)
+
+
+def tag_els(beat, accent, x, y):
+    """(Dec 21) gift-tag beat: drops in from above on its string, swings and settles (damped
+    pendulum), then holds. Frames are pre-rotated around the tape strip and swapped with El.until."""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=140, min_size=110)
+        els += rows
+        y += 80
+    tag, (pvx, pvy) = _gift_tag(beat, accent)
+    s0 = beat.get("start", 0.3)
+    swing, n, amp = 1.9, 22, 11.0
+    cx_screen = x + TEXT_W // 2
+    for k in range(n + 1):
+        t = k * swing / n
+        ang = amp * math.exp(-t / 0.55) * math.cos(2 * math.pi * t / 0.95) if k < n else 0.0
+        drop = int(-320 * (1 - ease_out(min(1.0, t / 0.28))))
+        fr_ = tag.rotate(ang, center=(pvx, pvy), resample=Image.BICUBIC)
+        st = s0 + t
+        nxt = s0 + (k + 1) * swing / n if k < n else None
+        els.append(El(fr_, cx_screen - pvx, y + drop, st, "none", until=nxt))
+    beat["_tag_drop"], beat["_tag_settle"] = beat["t0"] + s0, beat["t0"] + s0 + 0.55
+    return els
+
+
 def ease_out(u):
     u = min(1.0, max(0.0, u))
     return 1 - (1 - u) ** 3
@@ -1048,6 +1143,10 @@ def audio_plan(spec, total):
         if b.get("kind") == "chat" and b.get("_pops"):   # (Dec 20) message pop per bubble
             sfx += [("chat_pop" if j % 2 == 0 else "chat_pop_dry", t, -9) for j, t in enumerate(b["_pops"])]
             accents += b["_pops"][-1:]
+        if b.get("kind") == "tag" and b.get("_tag_drop") is not None:   # (Dec 21) paper on the drop
+            sfx.append(("paper_crinkle", b["_tag_drop"], -13))
+            sfx.append(("page_turn", b["_tag_settle"], -11))
+            accents.append(b["_tag_settle"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))

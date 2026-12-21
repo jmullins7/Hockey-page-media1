@@ -884,5 +884,72 @@
    "net-crease-lowangle"
   ],
   "look": "hook / versus split / meter (lands toward too early) / end A-B"
+ },
+ {
+  "date": "2026-12-21",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Four days to Christmas: presents wrapped 0",
+  "reel": "post-four-days-presents-wrapped-0",
+  "headline": "Four days to Christmas. Skates sharpened: 2. Presents wrapped: 0",
+  "time_et": "09:23",
+  "sound": "n/a",
+  "look": "post.py card style over pucks-on-ice photo (cool grade, blurred)"
+ },
+ {
+  "date": "2026-12-21",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Winter solstice optional ice, kid's idea",
+  "reel": "reel-a-4am-club-longest-night",
+  "headline": "Longest night of the year. His idea.",
+  "time_et": "12:44",
+  "sound": "4am, G major 72 bpm, I-V-IV-IV; lead Vibraphone, answer Music Box, bass Electric Bass (finger); nylon guitar arpeggio (down); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "moon-dusk-snowy-forest",
+   "parking-lot-snow-night",
+   "dark-road-predawn",
+   "hockey-skater-dark-rink",
+   "icy-street-winter-dawn",
+   "coffee-cup-morning"
+  ],
+  "look": "hook / clock 5:15 AM / timeline / lines / end A-B; NEW moon-dusk lead clip; NEW celesta starlight layer + music-box answer"
+ },
+ {
+  "date": "2026-12-21",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 15: The Thermos Sommelier",
+  "reel": "reel-b-field-guide-thermos-sommelier",
+  "headline": "Rink coffee? Never.",
+  "time_et": "16:49",
+  "sound": "fieldguide, E minor 87 bpm, i-VII-VI-VII; lead Flute, answer Marimba, bass Pizzicato Strings; timpani roll; band stops 2 beats before 18.2s, slams back on kick+crash+stab; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "coffee-pour-dark-cup",
+   "hot-drink-steam-snow",
+   "wooden-rink-bleachers",
+   "empty-bleachers-night",
+   "net-closeup-snow"
+  ],
+  "look": "hook / flash lines / fieldcard / checklist 4 of 5 / end thermos vs rink coffee"
+ },
+ {
+  "date": "2026-12-21",
+  "series": "Topical one-off (Grandma buying the stick)",
+  "format": "reel",
+  "item": "Grandma buys the stick: send her the specs or let her pick",
+  "reel": "reel-c-grandma-stick-specs",
+  "headline": "Grandma's buying the stick. Send specs?",
+  "time_et": "19:38",
+  "sound": "holiday, D major 104 bpm, I-iii-IV-V; lead Celesta, answer Vibraphone, bass Acoustic Bass; band stops 2 beats before 15.2s, slams back on kick+crash+stab; SFX bell_hit_magic, crowd_ambient_sports, hit_wood_hard, impact_bass_short, page_turn, paper_crinkle, sleigh_bells, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-scratched-ice",
+   "christmas-lights-bokeh",
+   "christmas-tree-ornament-close",
+   "net-crease-lowangle",
+   "versus: stick-puck-ice / gift-candle-gold"
+  ],
+  "look": "hook / versus split / NEW gift-tag beat (swinging kraft tag, flex/curve/hand) / end A-B; end-card collision guard",
+  "note": "Pick-a-side in the evening slot instead of a 6th Debate Night in 7 days"
  }
 ]

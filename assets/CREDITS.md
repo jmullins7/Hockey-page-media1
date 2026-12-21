@@ -66,6 +66,10 @@ Video clips (Mixkit, Mixkit Stock Video Free License: free commercial use, no at
 - snowy-forest-aerial: mixkit video 3403 (no people)
 - phone-texting-city-night: mixkit video 21840 (adult hands, street bokeh)
 
-Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369; Dec 19: +scoreboard_countdown_bleeps 916, alarm_digital_clock_beep 989, score_counter_tick 1998; Dec 20: +chat_pop 2357, chat_pop_dry 2356, pop_long 2358)
+Sound effects (Mixkit Sound Effects Free License, free commercial use): assets/audio/sfx/*.wav, IDs in assets/audio/sfx/SOURCES.txt (Dec 17: +money_bag_drop 1989, paper_slide 1530, glass_plate_slide 1527; Dec 18: +pencil_check 2376, camera_shutter_click 1133, pencil_scribble 2369; Dec 19: +scoreboard_countdown_bleeps 916, alarm_digital_clock_beep 989, score_counter_tick 1998; Dec 20: +chat_pop 2357, chat_pop_dry 2356, pop_long 2358; Dec 21: +paper_crinkle 2385, paper_crumple 2996, page_turn 1104)
 
 Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore), downloaded at build time from ftp.osuosl.org; fallback FluidR3_GM (MIT, Debian fluid-soundfont-gm).
+- cracked-ice-texture-light: mixkit video 28450 (no people) (2026-12-21)
+- moon-dusk-snowy-forest: mixkit video 3350 (no people)
+- snowy-forest-road-car: mixkit video 3317 (distant cars, no plates readable)
+- store-aisle-shopping: mixkit video 22293 (adult shoppers, no kids; packaging not legible at reel size)
