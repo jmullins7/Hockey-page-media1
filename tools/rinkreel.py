@@ -45,7 +45,12 @@ Gift tag (added Dec 21): {"kind": "tag", "to": "TO: GRANDMA", "rows": [["FLEX", 
 "start": 0.3, "lines": [...]} - a kraft-paper gift tag taped at the top drops in on a red string and swings to rest
 (damped pendulum, pre-rotated frames), rows typeset in JetBrains Mono with dot leaders; paper-crinkle SFX on the drop,
 page-turn tick on the settle; optional big "lines" above it.
-Beat kinds: hook | lines | chat | tag | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Whiteboard (added Dec 22): {"kind": "board", "title": "THE HOUSE VOTE", "cols": ["CLAP", "DON'T"],
+"votes": [["ME", 0], ["THE KID", 1], ...], "result": "2-2. YOU BREAK IT.", "start": 0.4, "step": 0.8, "lines": [...]} -
+a coach's dry-erase board (aluminium frame, ghosted old X/O plays, faint rink diagram) where each voter's mark is
+drawn in by marker (red X in column A, blue O in column B), one at a time with a board-writing squeak, then
+the result is written under a marker line. Permanent Marker handwriting, roles only (no names).
+Beat kinds: hook | lines | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -306,17 +311,35 @@ def body_box(lines, size=54, maxw=TEXT_W):
 
 
 def rewrap(lines, maxw, size):
-    """Re-break the words so each row fits at `size` (keeps *accent* marks per word)."""
+    """Re-break the words so each row fits at `size` (keeps *accent* marks per word).
+    (Dec 22) A *highlighted phrase* is wrapped as one unit, so the red bar never splits across
+    rows ("YOU / CLAP?"); it only breaks inside if the phrase alone is wider than a row."""
     f = F(ANTON, size)
-    toks = [t for ln in lines for t in tokens(ln.upper())]
+    units = []
+    for ln in lines:
+        acc = False
+        for part in ln.upper().split("*"):
+            ws = part.split()
+            if acc and ws:
+                units.append([(w, True) for w in ws])
+            else:
+                units += [[(w, False)] for w in ws]
+            acc = not acc
+    width = lambda ts: tw(f, " ".join(w for w, _ in ts))
     rows, cur = [], []
-    for t in toks:
-        trial = cur + [t]
-        if cur and tw(f, " ".join(w for w, _ in trial)) > maxw:
+    for u in units:
+        if width(u) > maxw:                       # phrase too long for any row: fall back to words
+            for t in u:
+                if cur and width(cur + [t]) > maxw:
+                    rows.append(cur)
+                    cur = []
+                cur = cur + [t]
+            continue
+        if cur and width(cur + u) > maxw:
             rows.append(cur)
-            cur = [t]
+            cur = list(u)
         else:
-            cur = trial
+            cur = cur + u
     rows.append(cur)
     return [" ".join(f"*{w}*" if a else w for w, a in r) for r in rows]
 
@@ -410,6 +433,8 @@ def build_beat(beat, accent, follow, is_last):
         els += chat_els(beat, accent, x, y)
     elif kind == "tag":
         els += tag_els(beat, accent, x, y)
+    elif kind == "board":
+        els += board_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
@@ -1038,6 +1063,143 @@ def tag_els(beat, accent, x, y):
     return els
 
 
+MARKER = os.path.join(HERE, "fonts", "PermanentMarker-Regular.ttf")
+INK = (30, 34, 44)
+
+
+def _board_base(beat, accent, bw, bh, colx):
+    """(Dec 22) Coach's dry-erase board: aluminium frame, off-white surface with erased-play
+    ghosts and a faint rink diagram, marker title and two column headers."""
+    img = Image.new("RGBA", (bw + 30, bh + 40), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([14, 22, bw + 14, bh + 22], 22, fill=(0, 0, 0, 170))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, bw, bh], 22, fill=(178, 184, 192, 255))          # aluminium frame
+    d.rounded_rectangle([3, 3, bw - 3, bh - 3], 20, outline=(222, 226, 232, 255), width=3)
+    d.rounded_rectangle([20, 20, bw - 20, bh - 20], 12, fill=(244, 245, 241, 255))  # board surface
+    # ghosts of old plays that were never quite erased + a faint rink diagram
+    ghost = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    g = ImageDraw.Draw(ghost)
+    r = random.Random(beat.get("seed", 22))
+    for _ in range(9):
+        gx, gy = r.randint(60, bw - 120), r.randint(170, bh - 120)
+        if r.random() < 0.5:
+            g.line([(gx, gy), (gx + 56, gy + 56)], fill=(90, 96, 110, 34), width=9)
+            g.line([(gx + 56, gy), (gx, gy + 56)], fill=(90, 96, 110, 34), width=9)
+        else:
+            g.ellipse([gx, gy, gx + 60, gy + 60], outline=(90, 96, 110, 30), width=8)
+        g.line([(gx + 30, gy + 30), (gx + r.randint(-180, 180), gy + r.randint(-120, 120))], fill=(90, 96, 110, 22), width=6)
+    m = 60
+    g.rounded_rectangle([m, 140, bw - m, bh - 40], 120, outline=(40, 90, 200, 40), width=6)
+    cyy = (140 + bh - 40) // 2
+    g.line([(m, cyy), (bw - m, cyy)], fill=(210, 40, 50, 44), width=8)
+    for dy in (-(bh // 5), bh // 5):
+        g.line([(m, cyy + dy), (bw - m, cyy + dy)], fill=(40, 90, 200, 38), width=8)
+    g.ellipse([bw // 2 - 90, cyy - 90, bw // 2 + 90, cyy + 90], outline=(40, 90, 200, 36), width=5)
+    img.alpha_composite(ghost.filter(ImageFilter.GaussianBlur(1.6)))
+    d = ImageDraw.Draw(img)
+    for k in range(6):   # marker tray shadow line at the bottom of the frame
+        d.line([(40, bh - 6 + k), (bw - 40, bh - 6 + k)], fill=(150, 156, 164, 255))
+    ft = F(MARKER, 74)
+    d.text((56, 44), beat.get("title", "THE HOUSE VOTE"), font=ft, fill=INK)
+    fh = F(MARKER, 60)
+    cols = beat.get("cols", ["A", "B"])
+    blue = BLUE
+    for k, (cx, col) in enumerate(zip(colx, cols)):
+        c = tuple(accent) if k == 0 else blue
+        d.text((cx, 196), col, font=fh, fill=c, anchor="mm")
+        d.line([(cx - tw(fh, col) // 2 - 6, 236), (cx + tw(fh, col) // 2 + 6, 240)], fill=c, width=5)
+    d.line([(colx[0] - 150, 160), (colx[0] - 150, bh - 60)], fill=(30, 34, 44, 150), width=4)
+    d.line([((colx[0] + colx[1]) // 2, 160), ((colx[0] + colx[1]) // 2 + 4, bh - 60)], fill=(30, 34, 44, 150), width=4)
+    return img
+
+
+def _marker_mark(kind, color, size, frac, seed):
+    """Hand-drawn marker X (two strokes) or O (one loop) drawn up to `frac` of its length."""
+    r = random.Random(seed)
+    img = Image.new("RGBA", (size + 20, size + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wdt = max(10, size // 8)
+    col = tuple(color) + (255,)
+    if kind == 0:
+        j = lambda v: v + r.uniform(-5, 5)
+        segs = [((j(14), j(14)), (j(size), j(size))), ((j(size), j(16)), (j(16), j(size)))]
+        lens = [math.dist(a, b) for a, b in segs]
+        left = frac * sum(lens)
+        for (a, b), ln in zip(segs, lens):
+            if left <= 0:
+                break
+            u = min(1.0, left / ln)
+            e = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+            d.line([a, e], fill=col, width=wdt)
+            for c in (a, e):
+                d.ellipse([c[0] - wdt / 2, c[1] - wdt / 2, c[0] + wdt / 2, c[1] + wdt / 2], fill=col)
+            left -= ln
+    else:
+        cx = cy = (size + 20) / 2
+        rad = size / 2 - 4
+        steps = max(2, int(48 * min(1.0, frac * 1.08)))
+        start = r.uniform(-120, -60)
+        pts = []
+        for k in range(steps + 1):
+            a = math.radians(start + 370 * min(1.0, frac * 1.08) * k / steps)
+            rr = rad * (1 + 0.05 * math.sin(3 * a))
+            pts.append((cx + rr * math.cos(a), cy + rr * 0.92 * math.sin(a)))
+        d.line(pts, fill=col, width=wdt, joint="curve")
+        for c in (pts[0], pts[-1]):
+            d.ellipse([c[0] - wdt / 2, c[1] - wdt / 2, c[0] + wdt / 2, c[1] + wdt / 2], fill=col)
+    return img
+
+
+def board_els(beat, accent, x, y):
+    """(Dec 22) whiteboard vote beat: rows land one at a time, each voter's mark draws itself in
+    (board-writing SFX, see audio_plan), then the result is written under a marker rule."""
+    els = []
+    if beat.get("lines"):
+        rows_, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=128, min_size=100)
+        els += rows_
+        y += 50
+    votes = beat["votes"]
+    bw = TEXT_W + 40
+    row_h = 118
+    bh = 270 + row_h * len(votes) + (150 if beat.get("result") else 40)
+    colx = [bw - 330, bw - 130]
+    base = _board_base(beat, accent, bw, bh, colx)
+    els.append(El(base, x - 10, y, 0.0, "slide"))
+    t0, step = beat.get("start", 0.4), beat.get("step", 0.8)
+    fl = F(MARKER, 58)
+    marks = []
+    for k, (who, side) in enumerate(votes):
+        s = t0 + k * step
+        yy = y + 262 + k * row_h
+        lab = Image.new("RGBA", (bw - 420, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(lab).text((0, 50), who.upper(), font=fl, fill=INK, anchor="lm")
+        els.append(El(lab, x + 46, yy, s, "slide"))
+        col = tuple(accent) if side == 0 else BLUE
+        size = 84
+        fracs = [0.25, 0.5, 0.75, 1.0]
+        for j, fr_ in enumerate(fracs):
+            st = s + 0.18 + j * 0.07
+            nxt = s + 0.18 + (j + 1) * 0.07 if j + 1 < len(fracs) else None
+            mk = _marker_mark(side, col, size, fr_, seed=k * 7 + side)
+            els.append(El(mk, x - 10 + colx[side] - mk.width // 2, yy + 50 - mk.height // 2, st, "none", until=nxt))
+        marks.append(beat["t0"] + s + 0.16)
+    beat["_marks"] = marks
+    if beat.get("result"):
+        rs = t0 + len(votes) * step + 0.15
+        yr = y + 262 + row_h * len(votes) + 6
+        rule = Image.new("RGBA", (bw - 100, 16), (0, 0, 0, 0))
+        ImageDraw.Draw(rule).line([(0, 6), (bw - 110, 10)], fill=INK + (230,), width=6)
+        els.append(El(rule, x + 36, yr, rs, "slide"))
+        fr = F(MARKER, 66)
+        res = Image.new("RGBA", (bw - 80, 110), (0, 0, 0, 0))
+        ImageDraw.Draw(res).text((0, 55), beat["result"], font=fr, fill=tuple(int(c * 0.85) for c in accent) + (255,), anchor="lm")
+        els.append(El(res, x + 40, yr + 18, rs + 0.25, "pop"))
+        beat["_result_at"] = beat["t0"] + rs + 0.25
+    return els
+
+
 def ease_out(u):
     u = min(1.0, max(0.0, u))
     return 1 - (1 - u) ** 3
@@ -1147,6 +1309,11 @@ def audio_plan(spec, total):
             sfx.append(("paper_crinkle", b["_tag_drop"], -13))
             sfx.append(("page_turn", b["_tag_settle"], -11))
             accents.append(b["_tag_settle"])
+        if b.get("kind") == "board" and b.get("_marks"):   # (Dec 22) marker squeak per vote, pop on result
+            sfx += [("chalk_write_short", t, -15) for t in b["_marks"]]
+            if b.get("_result_at"):
+                sfx.append(("chalk_write_short", b["_result_at"] - 0.25, -14))
+                accents.append(b["_result_at"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))

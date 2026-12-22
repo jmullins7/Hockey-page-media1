@@ -1,0 +1,135 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "cooler-cans-ice",
+   "dur": 3.0,
+   "start": 1.0
+  },
+  {
+   "id": "tying-shoelaces-red",
+   "dur": 2.6,
+   "start": 2.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 10.8,
+   "move": "in"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 2.8,
+   "move": "pan"
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 4.0,
+   "start": 2.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 14",
+   "lines": [
+    "TOURNEY IS",
+    "5 DAYS OUT.",
+    "*ALREADY $196.42.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.6,
+   "kind": "lines",
+   "lines": [
+    "WE HAVEN'T",
+    "*LEFT THE DRIVEWAY.*"
+   ],
+   "sub": "Holiday tournament starts Sunday."
+  },
+  {
+   "t0": 5.6,
+   "t1": 16.4,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 14",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 14 \u00b7 TOURNEY PREP",
+    "subtitle": "Tuesday. Five days to puck drop.",
+    "rows": [
+     [
+      "Skate sharpening",
+      "$8.00"
+     ],
+     [
+      "New laces",
+      "$6.99"
+     ],
+     [
+      "Tape, 4 rolls",
+      "$15.96"
+     ],
+     [
+      "Parent wristbands x2",
+      "$40.00"
+     ],
+     [
+      "Team dinner deposit",
+      "$25.00"
+     ],
+     [
+      "Snack run, bulk",
+      "$48.37"
+     ],
+     [
+      "Gas, fill-up",
+      "$52.10"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$196.42"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$9,623.69"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.75,
+     "count_from": 9427.27,
+     "count_dur": 1.0
+    }
+   },
+   "srt": "Skate sharpening $8.00, new laces $6.99, tape 4 rolls $15.96, parent wristbands x2 $40.00, team dinner deposit $25.00, bulk snack run $48.37, gas fill-up $52.10. Total $196.42. Season to date $9,623.69."
+  },
+  {
+   "t0": 16.4,
+   "t1": 19.2,
+   "kind": "lines",
+   "lines": [
+    "$40 TO WATCH",
+    "*MY OWN KID.*"
+   ]
+  },
+  {
+   "t0": 19.2,
+   "t1": 23.2,
+   "kind": "end",
+   "lines": [
+    "PAYING AT",
+    "*THE DOOR?*"
+   ],
+   "choices": [
+    "A  FAIR, ICE AIN'T FREE",
+    "B  ROBBERY"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2214
+ }
+}

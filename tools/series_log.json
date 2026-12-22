@@ -951,5 +951,76 @@
   ],
   "look": "hook / versus split / NEW gift-tag beat (swinging kraft tag, flex/curve/hand) / end A-B; end-card collision guard",
   "note": "Pick-a-side in the evening slot instead of a 6th Debate Night in 7 days"
+ },
+ {
+  "date": "2026-12-22",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Three days out: mini sticks in the house",
+  "reel": "post-three-days-mini-sticks",
+  "headline": "Three days to Christmas. Mini sticks in the house: allowed or banned?",
+  "time_et": "08:52",
+  "sound": "n/a",
+  "look": "post.py card style over net-crease-lowangle photo (cool grade, blurred); follows the Dec 21 countdown card that reached 310",
+  "shots": [
+   "net-crease-lowangle"
+  ]
+ },
+ {
+  "date": "2026-12-22",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 14: Tourney Prep ($196.42, parent wristbands $40)",
+  "reel": "reel-a-ledger-tourney-prep",
+  "headline": "Tourney is 5 days out. Already $196.42.",
+  "time_et": "12:28",
+  "sound": "ledger, B minor 110 bpm, i-iv-v-i; lead Pizzicato Strings, answer Bassoon, bass Acoustic Bass; band stops 2 beats before 19.2s, slams back on kick+crash+stab; SFX coins, coins_clink, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "cooler-cans-ice",
+   "tying-shoelaces-red",
+   "stick-puck-ice",
+   "wooden-rink-bleachers",
+   "hockey-skater-dark-rink"
+  ],
+  "look": "hook / lines / printing receipt / lines / end A-B; NEW cooler-cans lead"
+ },
+ {
+  "date": "2026-12-22",
+  "series": "Topical one-off (outdoor rink)",
+  "format": "reel",
+  "item": "Outdoor rink opened: skate with them or watch from the car",
+  "reel": "reel-b-outdoor-rink-car-or-ice",
+  "headline": "Outdoor rink. On the ice? In the car?",
+  "time_et": "16:24",
+  "sound": "pond, E major 109 bpm, I-V-vi-IV; lead Banjo, answer Whistle, bass Acoustic Bass; band stops 2 beats before 17.8s, slams back on kick+crash+stab; SFX crowd_ambient_sports, glass_plate_slide, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "puck-outdoor-night",
+   "frozen-lake-snowy-forest",
+   "frost-covered-branches-blue-sky",
+   "outdoor-rink-skating-closeup",
+   "empty-outdoor-rink-boards",
+   "versus: skates-outdoor-ice-golden / car-interior-night"
+  ],
+  "look": "hook / versus split / meter / lines / end A-B; NEW pond music style; NEW frozen-lake + frost-branches clips"
+ },
+ {
+  "date": "2026-12-22",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Other team's kid scores a beauty: clap or not",
+  "reel": "reel-c-debate-clap-their-goal",
+  "headline": "Their kid scores a beauty. You clap?",
+  "time_et": "19:47",
+  "sound": "debate, A minor 133 bpm, i-iv-v-i; lead Rock Organ, answer Trumpet, bass Electric Bass (pick); arena-organ chromatic climb + snare roll into 18.6s; SFX buzz_gameshow_in, chalk_write_short, crowd_ambient_sports, hit_wood_hard, impact_bass_short, one_man_golf_clap, small_crowd_clapping, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "hockey-skater-dark-rink",
+   "audience-hands-clapping-theater",
+   "empty-bleachers-night",
+   "wooden-rink-bleachers",
+   "hands-clapping-red-blue-lights",
+   "net-crease-lowangle"
+  ],
+  "look": "hook / side A / side B / NEW whiteboard house-vote beat / lines / end A-B; NEW clapping clips; golf-clap SFX",
+  "note": "5th Debate Night in Dec 16-22 (Dec 16 drops off tomorrow); topical slots already used for the outdoor rink"
  }
 ]

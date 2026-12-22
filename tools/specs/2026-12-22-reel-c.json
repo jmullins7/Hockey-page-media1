@@ -1,0 +1,140 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.0,
+   "start": 3.0
+  },
+  {
+   "id": "audience-hands-clapping-theater",
+   "dur": 3.6,
+   "start": 0.5
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.6,
+   "start": 2.0
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 5.6,
+   "move": "in"
+  },
+  {
+   "id": "hands-clapping-red-blue-lights",
+   "dur": 2.8,
+   "start": 0.3
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 4.4,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "THEIR KID",
+    "SCORES A BEAUTY.",
+    "*YOU CLAP?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "side",
+   "side": "A",
+   "label": "CLAP",
+   "lines": [
+    "A beauty's a beauty.",
+    "They're 10. Clap."
+   ]
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.2,
+   "kind": "side",
+   "side": "B",
+   "label": "DON'T CLAP",
+   "lines": [
+    "Wrong bleachers.",
+    "Our goalie hears everything."
+   ]
+  },
+  {
+   "t0": 10.2,
+   "t1": 15.8,
+   "kind": "board",
+   "title": "THE HOUSE VOTE",
+   "cols": [
+    "CLAP",
+    "DON'T"
+   ],
+   "votes": [
+    [
+     "ME",
+     0
+    ],
+    [
+     "THE KID",
+     1
+    ],
+    [
+     "GRANDPA",
+     1
+    ],
+    [
+     "ROW 3",
+     0
+    ]
+   ],
+   "result": "2-2. YOU BREAK IT.",
+   "start": 0.45,
+   "step": 0.8
+  },
+  {
+   "t0": 15.8,
+   "t1": 18.6,
+   "kind": "lines",
+   "lines": [
+    "I DO THE",
+    "*GOLF CLAP.*"
+   ],
+   "sub": "Hands at chest height. Nobody sees it."
+  },
+  {
+   "t0": 18.6,
+   "t1": 23.0,
+   "kind": "end",
+   "lines": [
+    "THEIR GOAL:",
+    "*CLAP OR NOT?*"
+   ],
+   "choices": [
+    "A  I CLAP",
+    "B  NOT A CHANCE"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2241,
+  "sfx": [
+   [
+    "one_man_golf_clap",
+    16.05,
+    -11
+   ],
+   [
+    "small_crowd_clapping",
+    3.1,
+    -16
+   ]
+  ]
+ }
+}

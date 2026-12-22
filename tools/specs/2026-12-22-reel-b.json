@@ -1,0 +1,101 @@
+{
+ "series": "Topical one-off (outdoor rink)",
+ "shots": [
+  {
+   "id": "puck-outdoor-night",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "frozen-lake-snowy-forest",
+   "dur": 6.4,
+   "start": 0.5
+  },
+  {
+   "id": "frost-covered-branches-blue-sky",
+   "dur": 5.6,
+   "start": 2.0
+  },
+  {
+   "id": "outdoor-rink-skating-closeup",
+   "dur": 2.8,
+   "start": 3.0
+  },
+  {
+   "id": "empty-outdoor-rink-boards",
+   "dur": 4.6,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "OUTDOOR RINK SEASON",
+   "lines": [
+    "OUTDOOR RINK.",
+    "*ON THE ICE?*",
+    "*IN THE CAR?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.4,
+   "kind": "versus",
+   "b_delay": 2.6,
+   "a": {
+    "shot": "skates-outdoor-ice-golden",
+    "label": "*I'M OUT THERE*",
+    "line": "Bought adult skates in 2024. Used them twice."
+   },
+   "b": {
+    "shot": "car-interior-night",
+    "label": "*CAR, HEAT ON*",
+    "line": "Somebody has to guard the hot chocolate."
+   }
+  },
+  {
+   "t0": 9.4,
+   "t1": 15.0,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND:"
+   ],
+   "left": "ON THE ICE",
+   "right": "IN THE CAR",
+   "at": 0.62,
+   "start": 0.5,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "20 minutes out there. Then the heater."
+  },
+  {
+   "t0": 15.0,
+   "t1": 17.8,
+   "kind": "lines",
+   "lines": [
+    "THE KIDS JUST WANT",
+    "*A DAD IN NET.*"
+   ]
+  },
+  {
+   "t0": 17.8,
+   "t1": 22.4,
+   "kind": "end",
+   "lines": [
+    "OUTDOOR RINK:",
+    "*WHERE ARE YOU?*"
+   ],
+   "choices": [
+    "A  ON THE ICE",
+    "B  IN THE CAR"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "style": "pond",
+  "seed": 2228
+ }
+}

@@ -28,6 +28,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
   holiday    - (Dec 15) rink shuffle: celesta/music-box/glock lead, muted trumpet or clarinet
                answers, swung two-feel upright bass, brushes + tambourine jingle, tubular-bell
                chimes on accents; pair with the sleigh-bell SFX. Original tune, never a carol.
+  pond       - (Dec 22) outdoor-rink folk stomp: strummed steel-string acoustic (down/up 8ths,
+               each chord rolled low-to-high on downs, high-to-low on ups), fiddle / harmonica /
+               accordion / banjo lead, banjo / ocarina / whistle answers, boom-chick acoustic bass or
+               tuba, foot-stomp + hand-clap kit with a shaker, glockenspiel "ice sparkle" accents.
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -125,16 +129,20 @@ STYLES = {
     # string pad with organ doubling, tubular-bell chimes on accents. Original tune, no carols.
     "holiday": dict(bpm=(104, 120), modes=["major", "major", "minor"], swing=0.64,
                     lead=[8, 10, 9], answer=[59, 71, 11], bass=[32], kit=[40, 32]),
+    # added 2026-12-22: "pond" - outdoor-rink folk stomp (see docstring). For outdoor-rink,
+    # pond-hockey and backyard-rink reels: daylight, cold air, everybody out on the ice.
+    "pond": dict(bpm=(100, 116), modes=["major", "major", "minor"], swing=0.0,
+                 lead=[40, 22, 21, 105], answer=[105, 79, 78, 22], bass=[32, 58], kit=[0]),
 }
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
        "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
-        "holiday": 78}
+        "holiday": 78, "pond": 56}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
                    "rink field guide": "fieldguide", "4 am club": "4am", "you told us": "topical",
-                   "holiday": "holiday"}
+                   "holiday": "holiday", "outdoor rink": "pond", "pond hockey": "pond"}
 
 
 class Song:
@@ -210,7 +218,7 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
     bass = song.track("bass", bass_p)
     kit = song.track("kit", kit_p, drum=True)
     pad = song.track("pad", {"debate": 16, "ledger": 48, "fieldguide": 49, "4am": 4, "topical": 18,
-                             "garage": 16, "holiday": 48}[style])
+                             "garage": 16, "holiday": 48, "pond": 25}[style])
 
     # a one-bar motif (rhythm + scale-step contour) that gets re-voiced per chord
     rh_choices = {"debate": [[0, 0.5, 1.5, 2, 3], [0, 0.75, 1.5, 2.5, 3], [0, 1, 1.5, 2.5, 3.5]],
@@ -219,7 +227,8 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                   "4am": [[0, 1.5, 2.5], [0.5, 2, 3], [0, 2.5, 3.5]],
                   "topical": [[0, 0.5, 1, 1.5, 2.5, 3], [0, 1, 2, 2.5, 3.5]],
                   "garage": [[0, 1, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3], [0, 1.5, 2, 3, 3.5]],
-                  "holiday": [[0, 0.5, 1, 2, 3], [0, 1, 1.5, 2.5], [0.5, 1, 1.5, 2, 3]]}[style]
+                  "holiday": [[0, 0.5, 1, 2, 3], [0, 1, 1.5, 2.5], [0.5, 1, 1.5, 2, 3]],
+                  "pond": [[0, 0.5, 1, 2, 2.5, 3], [0, 1, 1.5, 2, 3], [0, 0.5, 1.5, 2, 3, 3.5]]}[style]
     rhythm = rnd.choice(rh_choices)
     contour = [rnd.choice([-2, -1, 0, 1, 2, 3]) for _ in rhythm]
     scl = scale_notes(tonic, mode, 55, 88)
@@ -297,6 +306,13 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
             for q in (1.5, 3.5):
                 for n in ch:
                     song.note(horg, n, b0 + q, 0.35, 58)
+        elif style == "pond":  # (Dec 22) strummed acoustic: D D-U -U D-U, rolled like a real strum
+            voicing = [ch[0] - 12, ch[0] - 5 if ch[0] - 5 > ch[0] - 12 else ch[0], ch[0], ch[1], ch[2], ch[0] + 12]
+            pattern = [(0, "d", 84), (1, "d", 72), (1.5, "u", 58), (2.5, "u", 60), (3, "d", 74), (3.5, "u", 56)]
+            for q, dirn, v in pattern:
+                notes = voicing if dirn == "d" else voicing[::-1][:4]
+                for k, n in enumerate(notes):
+                    song.at(pad, n, song.t(b0 + q) + k * 0.014, song.beat * 0.48, v - k * 2)
         else:  # topical rock organ: held chord + guitar chug
             for n in ch:
                 song.note(pad, n, b0, 4, 70)
@@ -312,6 +328,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
             song.note(bass, bass_root, b0, 1.6, 90)
             song.note(bass, bass_root + 7, b0 + 2, 1.2, 82)
             song.note(bass, bass_root + 11 if mode == "major" else bass_root + 10, b0 + 3.5, 0.4, 70)
+        elif style == "pond":  # boom-chick: root on 1, fifth on 3, passing tone on 4
+            song.note(bass, bass_root, b0, 0.9, 92)
+            song.note(bass, bass_root + 7, b0 + 2, 0.9, 84)
+            song.note(bass, bass_root + (4 if mode == "major" else 3), b0 + 3, 0.5, 70)
         elif style == "ledger":  # walking quarters
             nxt = chord(tonic, mode, prog[(b + 1) % len(prog)])[0] - 24
             walk = [bass_root, bass_root + 4 if mode == "major" else bass_root + 3, bass_root + 7, nxt - 1]
@@ -388,6 +408,16 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         elif style == "fieldguide":
             if sect in (1, 3):
                 song.note(kit, 81, b0, 0.5, 50)  # triangle
+        elif style == "pond":  # foot stomp on 1 & 3, hand claps on 2 & 4, shaker 8ths
+            for q in (0, 2):
+                song.note(kit, 36, b0 + q, 0.2, 104)
+            if sect == 3:
+                song.note(kit, 36, b0 + 3.5, 0.2, 86)
+            for q in (1, 3):
+                song.note(kit, 39, b0 + q, 0.2, 96)
+                song.note(kit, 39, b0 + q + 0.02, 0.2, 70)   # doubled clap = a few people clapping
+            for q in range(8):
+                song.note(kit, 70, b0 + q * 0.5, 0.1, 62 if q % 2 == 0 else 46)
         elif style == "holiday":  # brushes, 2 & 4, swung tambourine 8ths as the "jingle"
             song.note(kit, 36, b0, 0.2, 62)
             song.note(kit, 36, b0 + 2.5, 0.2, 50)
@@ -405,7 +435,7 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
 
     # ---- accents synced to the edit (cuts and text pops)
     acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61, "garage": 67,
-                "holiday": 14}[style]
+                "holiday": 14, "pond": 9}[style]
     acc = song.track("accent", acc_inst)
     tonal = chord(tonic, mode, "I" if mode == "major" else "i", octave=5)
     for a in accents:
