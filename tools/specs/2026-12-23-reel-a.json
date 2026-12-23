@@ -1,0 +1,127 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "stick-puck-ice",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 2.8,
+   "start": 1.5
+  },
+  {
+   "id": "hands-wrapping-gift-tree-vertical",
+   "dur": 3.6,
+   "start": 0.3
+  },
+  {
+   "id": "hands-cutting-wrapping-paper",
+   "dur": 3.4,
+   "start": 0.4
+  },
+  {
+   "id": "wrapping-station-tree",
+   "dur": 3.8,
+   "start": 9.0
+  },
+  {
+   "id": "streetlight-snowfall",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 5.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "WRAPPED EVERY GIFT",
+    "IN *HOCKEY TAPE.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 11.4,
+   "kind": "timeline",
+   "rows": [
+    [
+     "4:52",
+     "Awake. No practice."
+    ],
+    [
+     "4:58",
+     "Coffee. Garage."
+    ],
+    [
+     "5:06",
+     "Out of Scotch tape."
+    ],
+    [
+     "5:07",
+     "Opened the bag."
+    ],
+    [
+     "5:31",
+     "All gifts: white tape."
+    ],
+    [
+     "5:40",
+     "His: black. He knows."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.25
+  },
+  {
+   "t0": 11.4,
+   "t1": 15.4,
+   "kind": "lines",
+   "lines": [
+    "THE BODY",
+    "DOESN'T KNOW",
+    "IT'S *BREAK.*"
+   ],
+   "sub": "A season of 5 AM ice will do that."
+  },
+  {
+   "t0": 15.4,
+   "t1": 21.4,
+   "kind": "end",
+   "lines": [
+    "WHAT TIME",
+    "DID *YOU*",
+    "WAKE UP?"
+   ],
+   "choices": [
+    "A  BEFORE 5",
+    "B  SLEPT IN. FINALLY."
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2320,
+  "no_drive_sfx": true,
+  "sfx": [
+   [
+    "paper_crinkle",
+    6.7,
+    -15
+   ],
+   [
+    "page_turn",
+    9.2,
+    -14
+   ]
+  ]
+ }
+}

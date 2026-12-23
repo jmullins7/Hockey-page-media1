@@ -50,7 +50,11 @@ Whiteboard (added Dec 22): {"kind": "board", "title": "THE HOUSE VOTE", "cols": 
 a coach's dry-erase board (aluminium frame, ghosted old X/O plays, faint rink diagram) where each voter's mark is
 drawn in by marker (red X in column A, blue O in column B), one at a time with a board-writing squeak, then
 the result is written under a marker line. Permanent Marker handwriting, roles only (no names).
-Beat kinds: hook | lines | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Payment request (added Dec 23): {"kind": "request", "from": "TEAM PARENT", "amount": "$25.00", "memo": "...",
+"paid": [5, 11], "of": 14, "bar_note": "...", "buttons": ["PAY", "DECLINE"], "start", "step", "lines"} - an original
+payment-request card (role initials avatar, huge Anton amount, memo, notched PAID-so-far bar that ticks up family by
+family, then PAY / DECLINE buttons as the two sides); bell-notification SFX in, soft pop per family, ding on buttons.
+Beat kinds: hook | lines | request | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -435,6 +439,8 @@ def build_beat(beat, accent, follow, is_last):
         els += tag_els(beat, accent, x, y)
     elif kind == "board":
         els += board_els(beat, accent, x, y)
+    elif kind == "request":
+        els += request_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
@@ -1063,6 +1069,88 @@ def tag_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ payment request (Dec 23)
+def _request_card(beat, accent, paid, show_buttons):
+    """Original payment-request card (no real app name, logo or colours): avatar initials, who is
+    asking (a role, never a name), a huge amount, the memo, a paid-so-far bar and PAY / DECLINE."""
+    cw = TEXT_W + 40
+    of = beat.get("of", 14)
+    ink, grey = (20, 22, 28), (118, 122, 132)
+    ch_ = 700 + (150 if beat.get("buttons") else 0)
+    img = Image.new("RGBA", (cw + 40, ch_ + 40), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([12, 20, cw + 12, ch_ + 20], 44, fill=(0, 0, 0, 170))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([4, 4, cw, ch_], 44, fill=(246, 247, 250, 252))
+    # header: avatar + who
+    who = beat.get("from", "TEAM PARENT").upper()
+    ini = "".join(w[0] for w in who.split()[:2])
+    d.ellipse([44, 40, 140, 136], fill=tuple(accent) + (255,))
+    d.text((92, 88), ini, font=F(INTER_XB, 40), fill=WHITE, anchor="mm")
+    d.text((166, 46), "PAYMENT REQUEST", font=F(INTER_XB, 30), fill=grey)
+    d.text((166, 82), who, font=F(INTER_XB, 44), fill=ink)
+    # amount + memo
+    fa = F(ANTON, 190)
+    d.text((44, 150), beat.get("amount", "$25.00"), font=fa, fill=ink)
+    d.text((48, 400), beat.get("memo", ""), font=F(INTER_B, 50), fill=(60, 64, 74))
+    # paid-so-far bar
+    fm = F(MONO_B, 40)
+    lab = f"PAID  {paid} OF {of}"
+    d.text((48, 492), lab, font=fm, fill=ink)
+    if beat.get("bar_note"):
+        d.text((cw - 44, 498), beat["bar_note"].upper(), font=F(INTER_XB, 32), fill=grey, anchor="ra")
+    bx0, bx1, by = 48, cw - 44, 568
+    d.rounded_rectangle([bx0, by, bx1, by + 44], 22, fill=(218, 221, 228))
+    fill_w = int((bx1 - bx0) * paid / max(1, of))
+    if fill_w > 44:
+        d.rounded_rectangle([bx0, by, bx0 + fill_w, by + 44], 22, fill=tuple(accent) + (255,))
+    for k in range(1, of):   # one notch per family
+        xx = bx0 + int((bx1 - bx0) * k / of)
+        d.line([(xx, by + 8), (xx, by + 36)], fill=(255, 255, 255, 120), width=2)
+    if beat.get("buttons"):
+        # buttons sit greyed-out while the bar fills (no empty card), then light up as the two sides
+        bw = (cw - 44 * 2 - 30) // 2
+        yb = 660
+        l, r = beat["buttons"][:2]
+        ca = tuple(accent) if show_buttons else (214, 200, 202)
+        cb = BLUE if show_buttons else (196, 204, 222)
+        d.rounded_rectangle([44, yb, 44 + bw, yb + 120], 60, fill=ca + (255,))
+        d.text((44 + bw // 2, yb + 60), l.upper(), font=F(ANTON, 72), fill=WHITE, anchor="mm")
+        d.rounded_rectangle([74 + bw, yb, 74 + 2 * bw, yb + 120], 60, outline=cb + (255,), width=6, fill=(255, 255, 255, 255))
+        d.text((74 + bw + bw // 2, yb + 60), r.upper(), font=F(ANTON, 72), fill=cb, anchor="mm")
+    return img
+
+
+def request_els(beat, accent, x, y):
+    """(Dec 23) payment-request beat: big optional lines, then an original request card pops in
+    (bell-notification SFX), the PAID bar ticks up family by family from paid[0] to paid[1]
+    (a soft pop per family), and the PAY / DECLINE buttons land last as the two sides.
+    Spec: {"kind": "request", "from": "TEAM PARENT", "amount": "$25.00", "memo": "Coach's gift. Due Fri.",
+           "paid": [5, 11], "of": 14, "bar_note": "3 days left", "buttons": ["PAY", "DECLINE"],
+           "start": 0.3, "step": 0.28, "lines": [...]}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=130, min_size=104)
+        els += rows
+        y += 40
+    p0, p1 = beat.get("paid", [0, 0])
+    s0, step = beat.get("start", 0.3), beat.get("step", 0.28)
+    n = max(0, p1 - p0)
+    btn_at = s0 + 0.5 + n * step + 0.25
+    ticks = []
+    cx = x - 20
+    for k in range(n + 1):
+        st = s0 if k == 0 else s0 + 0.5 + k * step
+        nxt = s0 + 0.5 + (k + 1) * step if k < n else btn_at
+        els.append(El(_request_card(beat, accent, p0 + k, False), cx, y, st, "pop" if k == 0 else "none", until=nxt))
+        if k:
+            ticks.append(beat["t0"] + st)
+    els.append(El(_request_card(beat, accent, p1, True), cx, y, btn_at, "none"))   # buttons light up
+    beat["_req_at"], beat["_req_ticks"], beat["_req_btn"] = beat["t0"] + s0, ticks, beat["t0"] + btn_at
+    return els
+
+
 MARKER = os.path.join(HERE, "fonts", "PermanentMarker-Regular.ttf")
 INK = (30, 34, 44)
 
@@ -1314,6 +1402,11 @@ def audio_plan(spec, total):
             if b.get("_result_at"):
                 sfx.append(("chalk_write_short", b["_result_at"] - 0.25, -14))
                 accents.append(b["_result_at"])
+        if b.get("kind") == "request" and b.get("_req_at") is not None:   # (Dec 23) bell in, pop per family, ding on buttons
+            sfx.append(("bell_notification", b["_req_at"], -12))
+            sfx += [("chat_pop_dry", t, -17) for t in b["_req_ticks"]]
+            sfx.append(("positive_notification", b["_req_btn"], -13))
+            accents.append(b["_req_btn"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -1451,6 +1544,10 @@ def build(spec, out):
                 ck = b.get("checked", [True] * len(b["rows"]))
                 b["srt"] = (b.get("title", "") + ": " + "; ".join(("[x] " if c else "[ ] ") + r for r, c in zip(b["rows"], ck))
                             + ". " + " ".join(b.get("lines", []))).replace("*", "")
+            if b.get("kind") == "request" and not b.get("srt"):   # (Dec 23)
+                b["srt"] = (" ".join(b.get("lines", [])) + f" Payment request from {b.get('from', 'team parent').lower()}: "
+                            f"{b.get('amount', '')}. {b.get('memo', '')} Paid {b.get('paid', [0, 0])[1]} of {b.get('of', 14)}. "
+                            + " or ".join(b.get("buttons", [])) + "?").replace("*", "").strip()
             txt = b.get("srt") or " ".join(x.replace("*", "") for x in
                                          ([b.get("label", "")] if b.get("label") else []) + b.get("lines", []))
             fh.write(f"{k}\n{ts(b['t0'])} --> {ts(b['t1'])}\n{txt.strip()}\n\n")

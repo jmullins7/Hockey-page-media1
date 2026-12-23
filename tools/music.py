@@ -32,6 +32,8 @@ progression, groove and instrument palette from the seed, inside a per-series so
                each chord rolled low-to-high on downs, high-to-low on ups), fiddle / harmonica /
                accordion / banjo lead, banjo / ocarina / whistle answers, boom-chick acoustic bass or
                tuba, foot-stomp + hand-clap kit with a shaker, glockenspiel "ice sparkle" accents.
+  harmony    - (Dec 23) any style: the lead is doubled in diatonic thirds above (or sixths below,
+               seeded) over the two bars into the end card, on its own track panned opposite.
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -137,7 +139,7 @@ STYLES = {
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
-       "logo-kit": 64, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100}
+       "logo-kit": 64, "harm": 82, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78, "pond": 56}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -432,6 +434,28 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                 song.note(kit, 37, b0 + q, 0.2, 62)
             for q in range(8):
                 song.note(kit, 42, b0 + q * 0.5, 0.1, 40 + (8 if q % 2 == 0 else 0))
+
+    # (Dec 23) harmony lift: over the two bars leading into the end card, the lead line is doubled
+    # in diatonic thirds above (or sixths below, seeded) on its own track, panned opposite the lead
+    # and a touch softer, so the tune visibly "opens up" into the question instead of just looping.
+    # Real arranging move (parallel thirds / sixths), stays in key because it walks the scale.
+    end_t = max(logo_at) if logo_at else 0.0
+    if end_t > 6.0 and rnd.random() < 0.9:
+        span = 8 * song.beat
+        up = rnd.random() < 0.62
+        sc_all = scale_notes(tonic, mode, 24, 108)
+        n_h = 0
+        for src_tr, prog_h in ((lead, lead_p), (ans, ans_p)):   # call and response both get the lift
+            hm = song.track("harm", prog_h)
+            for nt in list(src_tr.notes):
+                if end_t - span <= nt.start < end_t - 0.05 and nt.pitch in sc_all:
+                    j = sc_all.index(nt.pitch)
+                    k = j + 2 if up else j - 5
+                    if 0 <= k < len(sc_all):
+                        hm.notes.append(pm.Note(max(1, nt.velocity - 14), sc_all[k], nt.start, nt.end))
+                        n_h += 1
+        if n_h:
+            info["harmony"] = f"lead doubled in diatonic {'thirds above' if up else 'sixths below'} for the last 2 bars before {end_t:.1f}s ({n_h} notes)"
 
     # ---- accents synced to the edit (cuts and text pops)
     acc_inst = {"debate": 61, "ledger": 11, "fieldguide": 46, "4am": 11, "topical": 61, "garage": 67,

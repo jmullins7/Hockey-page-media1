@@ -1,0 +1,117 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.0,
+   "start": 2.5
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 3.6,
+   "start": 1.5
+  },
+  {
+   "id": "hands-phone-dark-table",
+   "dur": 5.8,
+   "start": 0.5
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.0,
+   "move": "pan"
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 4.6,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "TEAM GIFT",
+    "FOR THE COACH.",
+    "*CHIP IN?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "side",
+   "side": "A",
+   "label": "CHIP IN",
+   "lines": [
+    "5 AM ice. Every weekend.",
+    "$25 is nothing."
+   ]
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.2,
+   "kind": "side",
+   "side": "B",
+   "label": "SKIP IT",
+   "lines": [
+    "We pay $4,000 a season.",
+    "That's the gift."
+   ]
+  },
+  {
+   "t0": 10.2,
+   "t1": 16.0,
+   "kind": "request",
+   "from": "TEAM PARENT",
+   "amount": "$25.00",
+   "memo": "Coach gift. Due Friday.",
+   "paid": [
+    6,
+    11
+   ],
+   "of": 14,
+   "bar_note": "2 days left",
+   "buttons": [
+    "PAY",
+    "DECLINE"
+   ],
+   "start": 0.3,
+   "step": 0.4
+  },
+  {
+   "t0": 16.0,
+   "t1": 18.6,
+   "kind": "lines",
+   "lines": [
+    "I PAID IN",
+    "*FOUR SECONDS.*"
+   ],
+   "sub": "Ours is a volunteer. That settled it."
+  },
+  {
+   "t0": 18.6,
+   "t1": 23.0,
+   "kind": "end",
+   "lines": [
+    "COACH GIFT:",
+    "*CHIP IN OR SKIP?*"
+   ],
+   "choices": [
+    "A  CHIP IN",
+    "B  SKIP IT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2329
+ }
+}

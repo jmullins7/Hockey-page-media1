@@ -1022,5 +1022,71 @@
   ],
   "look": "hook / side A / side B / NEW whiteboard house-vote beat / lines / end A-B; NEW clapping clips; golf-clap SFX",
   "note": "5th Debate Night in Dec 16-22 (Dec 16 drops off tomorrow); topical slots already used for the outdoor rink"
+ },
+ {
+  "date": "2026-12-23",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Two days out: hockey before presents or after",
+  "reel": "post-two-days-hockey-before-presents",
+  "headline": "Two days to Christmas. Christmas morning: hockey before presents, or after?",
+  "time_et": "08:46",
+  "sound": "n/a",
+  "look": "post.py card style over empty-outdoor-rink-boards photo (cool grade, blurred); continues the countdown cards that reached 310 (Dec 21) and 428 + 2 comments (Dec 22)"
+ },
+ {
+  "date": "2026-12-23",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Up at 4:52 on break, wrapped every gift in hockey tape",
+  "reel": "reel-a-4am-club-hockey-tape-wrapping",
+  "headline": "Wrapped every gift in hockey tape.",
+  "time_et": "12:37",
+  "sound": "4am, F minor 77 bpm, i-iv-v-i; lead Electric Piano 1, answer Music Box, bass Electric Bass (finger); nylon guitar arpeggio (up); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX clock_tick_close, clock_tick_single, impact_bass_short, page_turn, paper_crinkle, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-ice",
+   "coffee-pour-dark-cup",
+   "hands-wrapping-gift-tree-vertical",
+   "hands-cutting-wrapping-paper",
+   "wrapping-station-tree",
+   "streetlight-snowfall",
+   "net-crease-lowangle"
+  ]
+ },
+ {
+  "date": "2026-12-23",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 16: The Early Packer",
+  "reel": "reel-b-field-guide-early-packer",
+  "headline": "Tourney's the 27th. Bag's packed.",
+  "time_et": "16:43",
+  "sound": "fieldguide, E minor 98 bpm, i-iv-VII-III; lead Clarinet, answer Pizzicato Strings, bass Pizzicato Strings; lead doubled in diatonic thirds above for the last 2 bars before 18.3s (8 notes); timpani roll; band stops 2 beats before 18.2s, slams back on kick+crash+stab; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "wooden-rink-bleachers",
+   "cooler-cans-ice",
+   "tying-shoelaces-red",
+   "fireplace-hotel-lobby",
+   "notebook-writing-pen",
+   "pucks-on-ice"
+  ]
+ },
+ {
+  "date": "2026-12-23",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Team gift for the coach: chip in or skip",
+  "reel": "reel-c-debate-coach-gift-chip-in",
+  "headline": "Team gift for the coach. Chip in?",
+  "time_et": "19:34",
+  "sound": "debate, C# major 124 bpm, I-vi-IV-V; lead Church Organ, answer Trumpet, bass Electric Bass (pick); lead doubled in diatonic sixths below for the last 2 bars before 18.7s (10 notes); arena-organ chromatic climb + snare roll into 18.6s; SFX bell_notification, buzz_gameshow_in, chat_pop_dry, crowd_ambient_sports, hit_wood_hard, impact_bass_short, positive_notification, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "empty-bleachers-night",
+   "rink-resurfacing-night",
+   "public-skate-night-blur",
+   "hands-phone-dark-table",
+   "wooden-rink-bleachers",
+   "net-closeup-snow"
+  ]
  }
 ]
