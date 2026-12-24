@@ -1,0 +1,137 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "gifts-gold-ribbons-vertical",
+   "dur": 3.0,
+   "start": 0.5,
+   "move": "in"
+  },
+  {
+   "id": "christmas-tree-ornament-close",
+   "dur": 2.6,
+   "start": 1.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 10.8,
+   "move": "in"
+  },
+  {
+   "id": "fireplace-flames-dark",
+   "dur": 2.8,
+   "start": 4.0
+  },
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 4.0,
+   "start": 3.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 15",
+   "lines": [
+    "CHRISTMAS EVE.",
+    "*$231.41*",
+    "OF HOCKEY."
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.6,
+   "kind": "lines",
+   "lines": [
+    "SANTA SHOPS",
+    "*AT THE PRO SHOP.*"
+   ],
+   "sub": "I counted the boxes. Then the receipts."
+  },
+  {
+   "t0": 5.6,
+   "t1": 16.4,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 15",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 15 \u00b7 UNDER THE TREE",
+    "subtitle": "Christmas Eve. Three days to puck drop.",
+    "rows": [
+     [
+      "Stick (half, w/ Grandma)",
+      "$119.50"
+     ],
+     [
+      "Pro shop gift card",
+      "$50.00"
+     ],
+     [
+      "Tape, 6 rolls (festive)",
+      "$23.94"
+     ],
+     [
+      "Socks, red and green",
+      "$14.99"
+     ],
+     [
+      "Mouthguard, the fun one",
+      "$12.99"
+     ],
+     [
+      "Stickhandling ball",
+      "$9.99"
+     ],
+     [
+      "Wrapping (hockey tape)",
+      "$0.00"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$231.41"
+    ],
+    "running": [
+     "SEASON TO DATE",
+     "$9,855.10"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.75,
+     "count_from": 9623.69,
+     "count_dur": 1.0
+    }
+   },
+   "srt": "Stick, half with Grandma $119.50, pro shop gift card $50.00, tape 6 rolls festive $23.94, socks red and green $14.99, mouthguard the fun one $12.99, stickhandling ball $9.99, wrapping (hockey tape) $0.00. Total $231.41. Season to date $9,855.10."
+  },
+  {
+   "t0": 16.4,
+   "t1": 19.2,
+   "kind": "lines",
+   "lines": [
+    "THE WRAPPING",
+    "*WAS FREE.*"
+   ],
+   "sub": "Leftover tape. He'll unwrap it and use it."
+  },
+  {
+   "t0": 19.2,
+   "t1": 23.2,
+   "kind": "end",
+   "lines": [
+    "HOW MUCH OF YOUR",
+    "*TREE IS HOCKEY?*"
+   ],
+   "choices": [
+    "A  HALF, EASY",
+    "B  ALL OF IT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2451
+ }
+}

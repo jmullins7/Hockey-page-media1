@@ -12,3 +12,4 @@ Mixkit sound effect IDs (https://assets.mixkit.co/active_storage/sfx/<id>/<id>.w
 2385 paper_crinkle | 2996 paper_crumple | 1104 page_turn  (added 2026-12-21)
 523 one_man_golf_clap (first 2.6 s) | 437 small_crowd_clapping (first 4 s) | 2536 chalk_write_short (first 0.75 s, one board-writing stroke)  (added 2026-12-22)
 933 bell_notification (first 2.4 s) | 951 positive_notification | 937 happy_bells_notification  (added 2026-12-23)
+1330 fireplace_crackle (Campfire crackles, full 24 s, loudness-matched, used as a looped bed)  (added 2026-12-24)

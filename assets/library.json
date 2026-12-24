@@ -696,11 +696,13 @@
     "notes",
     "field-notes",
     "list",
-    "hand"
+    "hand",
+    "face-near-start"
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/a-woman-writing-in-her-spiral-notebook-42655/",
-   "added": "2026-12-18"
+   "added": "2026-12-18",
+   "note": "2026-12-24: a chin/face edge is in frame around 0-2 s and the crop is soft; avoid start<3 s"
   },
   {
    "id": "binoculars-spotter",
@@ -1006,6 +1008,68 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/wrapping-station-and-christmas-tree-101664/ (video 101664)",
    "added": "2026-12-23"
+  },
+  {
+   "id": "fireplace-christmas-mantel",
+   "url": "https://assets.mixkit.co/videos/2707/2707-1080.mp4",
+   "tags": [
+    "christmas",
+    "fireplace",
+    "home",
+    "night",
+    "warm",
+    "mantel",
+    "focus-center"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/fireplace/ (video 2707, A fireplace lit at Christmas time)",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "fireplace-logs-closeup",
+   "url": "https://assets.mixkit.co/videos/2709/2709-1080.mp4",
+   "tags": [
+    "fireplace",
+    "logs",
+    "fire",
+    "home",
+    "warm",
+    "closeup"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/fireplace/ (video 2709, Closeup view of a fireplace)",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "fireplace-flames-dark",
+   "url": "https://assets.mixkit.co/videos/17158/17158-720.mp4",
+   "tags": [
+    "fireplace",
+    "flames",
+    "dark",
+    "night",
+    "warm",
+    "text-friendly"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/fireplace/ (video 17158, Fireplace burning bright; 720p is the largest file served)",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "gifts-gold-ribbons-vertical",
+   "url": "https://assets.mixkit.co/active_storage/video_items/100626/1730161374/100626-video-1080.mp4",
+   "tags": [
+    "christmas",
+    "gifts",
+    "presents",
+    "ribbon",
+    "vertical",
+    "bright",
+    "needs-scrim"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/christmas/ (video 100626, Vertical assortment of gifts wrapped with Christmas paper and golden ribbons)",
+   "added": "2026-12-24"
   }
  ]
 }

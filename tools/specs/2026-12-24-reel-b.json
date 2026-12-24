@@ -1,0 +1,117 @@
+{
+ "series": "Topical one-off (Christmas Eve list)",
+ "snow": {
+  "density": 1.1,
+  "wind": 10
+ },
+ "shots": [
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 3.0,
+   "start": 5.0,
+   "move": "in"
+  },
+  {
+   "id": "christmas-tree-ornament-close",
+   "dur": 3.2,
+   "start": 2.0,
+   "move": "in"
+  },
+  {
+   "id": "fireplace-christmas-mantel",
+   "dur": 4.4,
+   "start": 2.0,
+   "move": "in",
+   "focus_x": 0.45
+  },
+  {
+   "id": "fireplace-logs-closeup",
+   "dur": 3.4,
+   "start": 3.0
+  },
+  {
+   "id": "frozen-lake-snowy-forest",
+   "dur": 4.0,
+   "start": 1.0,
+   "move": "pan"
+  },
+  {
+   "id": "moon-dusk-snowy-forest",
+   "dur": 4.0,
+   "start": 1.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "CHRISTMAS EVE",
+   "lines": [
+    "HIS LIST.",
+    "4 THINGS.",
+    "*#4 GOT ME.*"
+   ],
+   "snow": false
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.4,
+   "kind": "checklist",
+   "title": "HIS CHRISTMAS LIST",
+   "rows": [
+    "New stick. Lefty.",
+    "Gloves that don't stink",
+    "A real goalie mask",
+    "Pond hockey with Dad"
+   ],
+   "checked": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "start": 0.4,
+   "step": 1.0,
+   "snow": false
+  },
+  {
+   "t0": 10.4,
+   "t1": 13.8,
+   "kind": "lines",
+   "lines": [
+    "#3? SANTA'S",
+    "*STILL THINKING.*"
+   ],
+   "sub": "Goalie gear costs more than the car.",
+   "snow": false
+  },
+  {
+   "t0": 13.8,
+   "t1": 17.8,
+   "kind": "lines",
+   "lines": [
+    "#4 COSTS $0.",
+    "*I ALMOST SAID*",
+    "*I'M TIRED.*"
+   ],
+   "sub": "Pond's frozen. We go at first light."
+  },
+  {
+   "t0": 17.8,
+   "t1": 22.0,
+   "kind": "end",
+   "lines": [
+    "WHAT'S ON",
+    "*YOUR KID'S LIST?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2462,
+  "style": "holiday",
+  "fireside": true
+ }
+}

@@ -1,5 +1,5 @@
 {
- "season_to_date": 9623.69,
+ "season_to_date": 9855.1,
  "how_set": "Started 2026-11-25 at $6,214.37 as a believable Aug-Nov travel hockey season-to-date (club dues installments, ~4 tournaments with hotels/gas, extra ice and skills sessions, gear). Each Season Ledger episode adds its receipt total exactly.",
  "episodes": [
   {
@@ -99,6 +99,13 @@
    "total": 196.42,
    "prev": 9427.27,
    "new": 9623.69
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Ep. 15: Under the Tree",
+   "total": 231.41,
+   "prev": 9623.69,
+   "new": 9855.1
   }
  ]
 }

@@ -57,6 +57,9 @@ family, then PAY / DECLINE buttons as the two sides); bell-notification SFX in, 
 Beat kinds: hook | lines | request | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
+Snow (added Dec 24): top-level "snow": true or {"density", "wind"} lays a seeded three-layer parallax snowfall
+(far / mid / defocused near flakes, each on its own sideways sway) over the footage and under the type; a beat with
+"snow": false clears it for that beat. Holiday fireside: "music": {"style": "holiday", "fireside": true} (see music.py).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
 """
@@ -209,6 +212,52 @@ def grade(fr, G, i):
     fr = cv2.multiply(fr, mult, scale=1 / 255)
     p, n = grains[i % len(grains)]
     return cv2.subtract(cv2.add(fr, p), n)
+
+
+# ------------------------------------------------------------------ weather (Dec 24)
+class Snow:
+    """Parallax snowfall drawn over the graded footage and UNDER the type (added 2026-12-24).
+    Three depth layers: far (tiny, slow, faint), mid, near (big, fast, defocused like a lens
+    close-up). Each flake drifts sideways on its own sine sway; the near layer is drawn at half
+    resolution and blurred so it reads as out-of-focus foreground, not clip-art dots. Seeded, so
+    a re-render is identical. Spec: "snow": true or {"density": 0.6..1.6, "wind": -40..40 px/s};
+    per beat "snow": false switches it off for that beat (e.g. indoor panels)."""
+
+    LAYERS = [  # count, radius range, fall speed px/s, alpha, sway px, blur
+        (110, (1.2, 2.4), (55, 85), 0.42, 10, 0),
+        (55, (2.8, 4.6), (115, 165), 0.62, 22, 0),
+        (12, (9.0, 15.0), (250, 330), 0.40, 40, 9),
+    ]
+
+    def __init__(self, seed, density=1.0, wind=12.0):
+        r = np.random.default_rng(seed)
+        self.wind = wind
+        self.layers = []
+        for n, rad, spd, alpha, sway, blur in self.LAYERS:
+            n = max(1, int(n * density))
+            self.layers.append(dict(
+                x=r.uniform(0, W, n), y=r.uniform(-H * 0.1, H, n), rad=r.uniform(*rad, n),
+                spd=r.uniform(*spd, n), ph=r.uniform(0, 2 * math.pi, n), fq=r.uniform(0.25, 0.7, n),
+                alpha=alpha, sway=sway, blur=blur))
+
+    def apply(self, fr, t):
+        tint = np.array([255, 248, 240], np.float32)   # BGR: a touch cool, matches the grade
+        out = fr.astype(np.float32)
+        for L in self.layers:
+            half = L["blur"] > 0
+            sc = 0.5 if half else 1.0
+            m = np.zeros((int(H * sc), int(W * sc)), np.float32)
+            ys = (L["y"] + L["spd"] * t) % (H * 1.1) - H * 0.05
+            xs = (L["x"] + self.wind * t * (L["spd"] / 150) + L["sway"] * np.sin(L["ph"] + 2 * math.pi * L["fq"] * t)) % W
+            for x, y, rr in zip(xs, ys, L["rad"]):
+                cv2.circle(m, (int(x * sc), int(y * sc)), max(1, int(rr * sc)), 1.0, -1, lineType=cv2.LINE_AA)
+            if half:
+                m = cv2.GaussianBlur(m, (0, 0), L["blur"] * sc)
+                m = m / max(1e-3, m.max()) if m.max() > 0 else m
+                m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
+            a = (m * L["alpha"])[..., None]
+            out = out * (1 - a) + tint * a
+        return np.clip(out, 0, 255).astype(np.uint8)
 
 
 # ------------------------------------------------------------------ type layers
@@ -1359,7 +1408,7 @@ def audio_plan(spec, total):
             elif b.get("kind") == "panel":
                 sfx.append(("coins_clink", b["t1"] - 1.2, -8))
     elif style == "holiday":
-        bed = ("crowd_ambient_sports", -31)
+        bed = ("fireplace_crackle", -27) if spec.get("music", {}).get("fireside") else ("crowd_ambient_sports", -31)
         sfx.append(("sleigh_bells", 0.05, -16))
         sfx.append(("bell_hit_magic", last + 0.05, -14))
     elif style == "fieldguide":
@@ -1468,6 +1517,11 @@ def build(spec, out):
     n = int(round(total * FPS))
     cur, src = None, None
     vs_src = {}
+    sw_ = spec.get("snow")
+    snow = None
+    if sw_:
+        sw_ = sw_ if isinstance(sw_, dict) else {}
+        snow = Snow(rnd.randrange(1 << 30), sw_.get("density", 1.0), sw_.get("wind", 12.0))
     cover_path = out.rsplit(".", 1)[0] + "-cover.jpg"
     for i in range(n):
         tt = i / FPS
@@ -1490,6 +1544,10 @@ def build(spec, out):
             M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
             fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
         fr = grade(fr, G, i)
+        if snow is not None:   # (Dec 24) parallax snowfall under the type
+            bnow = next((b for b in beats if b["t0"] <= tt < b["t1"]), beats[-1])
+            if bnow.get("snow", True):
+                fr = snow.apply(fr, tt)
         fb_ = next((b for b in beats if b.get("flash") and b["t0"] > 0 and b["t0"] <= tt < b["t0"] + 0.32), None)
         if fb_ is not None:   # (Dec 18) camera flash: white bloom decaying over 0.3 s
             u = (tt - fb_["t0"]) / 0.32
@@ -1509,7 +1567,8 @@ def build(spec, out):
     wav = os.path.join(tmp, "a.wav")
     info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
                       logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed,
-                      climb_to=spec.get("_climb", []), stops=spec.get("_stops", []))
+                      climb_to=spec.get("_climb", []), stops=spec.get("_stops", []),
+                      fireside=bool(spec.get("music", {}).get("fireside")))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

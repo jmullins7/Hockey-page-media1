@@ -1088,5 +1088,70 @@
    "wooden-rink-bleachers",
    "net-closeup-snow"
   ]
+ },
+ {
+  "date": "2026-12-24",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Pro shop gift card in the stocking: best gift or cop-out",
+  "post": "post-christmas-eve-gift-card",
+  "headline": "Gift card in the stocking: best gift, or cop-out?",
+  "time_et": "09:08",
+  "sound": "n/a",
+  "shots": [
+   "pucks-on-ice"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 15: Under the Tree (Christmas Eve)",
+  "reel": "reel-a-ledger-christmas-eve-tree",
+  "headline": "Christmas Eve. $231.41 of hockey.",
+  "time_et": "12:22",
+  "sound": "ledger, G# minor 99 bpm, i-iv-v-i; lead Pizzicato Strings, answer Glockenspiel, bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 19.3s (8 notes); band stops 2 beats before 19.2s, slams back on kick+crash+stab; SFX coins, coins_clink, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "gifts-gold-ribbons-vertical",
+   "christmas-tree-ornament-close",
+   "stick-puck-ice",
+   "fireplace-flames-dark",
+   "christmas-tree-living-room"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "series": "Topical one-off (Christmas Eve list)",
+  "format": "reel",
+  "item": "His Christmas list, #4 pond hockey with Dad",
+  "reel": "reel-b-christmas-list-number-four",
+  "headline": "His list. 4 things. #4 got me.",
+  "time_et": "16:17",
+  "sound": "holiday, E major 108 bpm, I-V-IV-IV; lead Music Box, answer French Horn, bass Acoustic Bass; fingerpicked nylon guitar (Travis pattern), horn/clarinet answers, no tambourine, fireplace bed; lead doubled in diatonic thirds above for the last 2 bars before 17.9s (10 notes); band stops 2 beats before 17.8s, slams back on kick+crash+stab; SFX bell_hit_magic, fireplace_crackle, impact_bass_short, pencil_check, sleigh_bells, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "christmas-tree-living-room",
+   "christmas-tree-ornament-close",
+   "fireplace-christmas-mantel",
+   "fireplace-logs-closeup",
+   "frozen-lake-snowy-forest",
+   "moon-dusk-snowy-forest"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Big gift tag: from Santa or from Mom & Dad",
+  "reel": "reel-c-debate-santa-or-you",
+  "headline": "$300 skates: Santa or you?",
+  "time_et": "19:19",
+  "sound": "debate, E minor 129 bpm, i-VI-III-VII; lead Drawbar Organ, answer Synth Brass 1, bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 17.7s (9 notes); arena-organ chromatic climb + snare roll into 17.6s; SFX buzz_gameshow_in, crowd_ambient_sports, hit_wood_hard, impact_bass_short, page_turn, paper_crinkle, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "net-closeup-snow",
+   "gift-candle-gold",
+   "hands-wrapping-gift-tree-vertical",
+   "fireplace-flames-dark",
+   "christmas-trees-night"
+  ]
  }
 ]

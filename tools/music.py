@@ -28,6 +28,11 @@ progression, groove and instrument palette from the seed, inside a per-series so
   holiday    - (Dec 15) rink shuffle: celesta/music-box/glock lead, muted trumpet or clarinet
                answers, swung two-feel upright bass, brushes + tambourine jingle, tubular-bell
                chimes on accents; pair with the sleigh-bell SFX. Original tune, never a carol.
+  fireside   - (Dec 24) holiday option (music.make(..., fireside=True); rinkreel spec
+               "music": {"style": "holiday", "fireside": true}): Christmas-Eve living room instead of the
+               rink - a Travis-picked nylon guitar (alternating root/fifth thumb, swung offbeat pinches,
+               humanised timing) replaces the organ stabs, French horn / clarinet answers, a quiet brush
+               swirl replaces the tambourine, and rinkreel lays a real fireplace-crackle bed under it.
   pond       - (Dec 22) outdoor-rink folk stomp: strummed steel-string acoustic (down/up 8ths,
                each chord rolled low-to-high on downs, high-to-low on ups), fiddle / harmonica /
                accordion / banjo lead, banjo / ocarina / whistle answers, boom-chick acoustic bass or
@@ -194,7 +199,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=()):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -214,6 +219,11 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
     info = dict(style=style, seed=seed, bpm=bpm, key=pm.note_number_to_name(60 + tonic)[:-1] + (" minor" if mode == "minor" else " major"),
                 progression="-".join(prog), lead=pm.program_to_instrument_name(lead_p),
                 answer=pm.program_to_instrument_name(ans_p), bass=pm.program_to_instrument_name(bass_p), kit=kit_p)
+    fireside = fireside and style == "holiday"
+    if fireside:   # (Dec 24) living-room palette: French horn / clarinet answers instead of muted trumpet
+        ans_p = rnd.choice([60, 71, 60])
+        info["answer"] = pm.program_to_instrument_name(ans_p)
+        info["fireside"] = "fingerpicked nylon guitar (Travis pattern), horn/clarinet answers, no tambourine, fireplace bed"
 
     lead = song.track("lead", lead_p)
     ans = song.track("answer", ans_p)
@@ -304,10 +314,26 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         elif style == "holiday":  # held strings + soft organ "and" stabs on the shuffle
             for n in ch[:3]:
                 song.note(pad, n - 12, b0, 4, 52)
-            horg = song.track("chug", 16)
-            for q in (1.5, 3.5):
-                for n in ch:
-                    song.note(horg, n, b0 + q, 0.35, 58)
+            if fireside:
+                # (Dec 24) Travis-picked nylon guitar: the thumb alternates root / fifth on every
+                # beat (low, steady, a touch of palm mute), the fingers pinch the top chord tones on
+                # the offbeats - swung by the song - with a melody note that walks up the chord
+                # across the bar. Humanised timing and velocity so it sounds played, not sequenced.
+                gtr = song.track("arp", 24)
+                thumb = [root - 12, root - 5, root - 12, root - 5] if root - 12 >= 40 else [root, root + 7, root, root + 7]
+                top = sorted(ch[:3])
+                for q in range(4):
+                    jit = rnd.uniform(-0.012, 0.012)
+                    song.at(gtr, thumb[q], song.t(b0 + q) + jit, song.beat * 0.55, 70 + (6 if q == 0 else 0) + rnd.randint(-4, 4))
+                    hi = top[(q + b) % 3] + (12 if q == 3 else 0)
+                    song.at(gtr, hi, song.t(b0 + q + 0.5) + jit, song.beat * 0.45, 56 + rnd.randint(-5, 5))
+                    if q in (1, 3):   # pinch: a second finger under the melody note
+                        song.at(gtr, top[(q + b + 1) % 3], song.t(b0 + q + 0.5) + jit + 0.008, song.beat * 0.4, 48)
+            else:
+                horg = song.track("chug", 16)
+                for q in (1.5, 3.5):
+                    for n in ch:
+                        song.note(horg, n, b0 + q, 0.35, 58)
         elif style == "pond":  # (Dec 22) strummed acoustic: D D-U -U D-U, rolled like a real strum
             voicing = [ch[0] - 12, ch[0] - 5 if ch[0] - 5 > ch[0] - 12 else ch[0], ch[0], ch[1], ch[2], ch[0] + 12]
             pattern = [(0, "d", 84), (1, "d", 72), (1.5, "u", 58), (2.5, "u", 60), (3, "d", 74), (3.5, "u", 56)]
@@ -426,7 +452,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
             for q in (1, 3):
                 song.note(kit, 38, b0 + q, 0.2, 60)
             for q in range(8):
-                song.note(kit, 54, b0 + q * 0.5, 0.1, 58 if q % 2 == 0 else 42)
+                if fireside:   # (Dec 24) soft brush swirl (closed hat, quiet) instead of the tambourine
+                    song.note(kit, 42, b0 + q * 0.5, 0.1, 34 if q % 2 == 0 else 26)
+                else:
+                    song.note(kit, 54, b0 + q * 0.5, 0.1, 58 if q % 2 == 0 else 42)
         else:  # 4am lo-fi
             song.note(kit, 36, b0, 0.2, 76)
             song.note(kit, 36, b0 + 2.5, 0.2, 64)
@@ -596,11 +625,11 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 
-def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=()):
+def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
-    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops)
+    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

@@ -1,0 +1,124 @@
+{
+ "series": "Debate Night",
+ "snow": {
+  "density": 0.9,
+  "wind": -14
+ },
+ "shots": [
+  {
+   "id": "net-closeup-snow",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "gift-candle-gold",
+   "dur": 6.4,
+   "start": 1.0
+  },
+  {
+   "id": "hands-wrapping-gift-tree-vertical",
+   "dur": 5.0,
+   "start": 1.0
+  },
+  {
+   "id": "fireplace-flames-dark",
+   "dur": 3.2,
+   "start": 8.0
+  },
+  {
+   "id": "christmas-trees-night",
+   "dur": 4.6,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "$300 SKATES:",
+    "*SANTA OR YOU?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.4,
+   "kind": "versus",
+   "b_delay": 1.9,
+   "a": {
+    "shot": "christmas-tree-living-room",
+    "label": "*SANTA*",
+    "line": "One more year of the magic.",
+    "opts": {
+     "start": 2.0
+    }
+   },
+   "b": {
+    "shot": "outdoor-skate-closeup",
+    "label": "*MOM & DAD*",
+    "line": "His linemate got socks from Santa.",
+    "opts": {
+     "start": 1.0
+    }
+   },
+   "snow": false
+  },
+  {
+   "t0": 9.4,
+   "t1": 14.4,
+   "kind": "tag",
+   "to": "TO: THE KID",
+   "rows": [
+    [
+     "FROM",
+     "________"
+    ],
+    [
+     "SIZE",
+     "5.5 WIDE"
+    ],
+    [
+     "SHARPENED",
+     "YES"
+    ]
+   ],
+   "note": "Haven't signed it yet.",
+   "start": 0.3,
+   "lines": [
+    "I'M HOLDING",
+    "*THE PEN.*"
+   ],
+   "snow": false
+  },
+  {
+   "t0": 14.4,
+   "t1": 17.6,
+   "kind": "lines",
+   "lines": [
+    "SANTA GETS",
+    "THE STOCKING.",
+    "*WE GET THE SKATES.*"
+   ],
+   "sub": "Where I landed. Took me till 11 PM."
+  },
+  {
+   "t0": 17.6,
+   "t1": 22.0,
+   "kind": "end",
+   "lines": [
+    "THE BIG GIFT TAG:",
+    "*SANTA OR YOU?*"
+   ],
+   "choices": [
+    "A  SANTA",
+    "B  MOM & DAD"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2473
+ }
+}
