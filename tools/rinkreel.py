@@ -60,6 +60,10 @@ same "panel" dict as footage.py) | end (big question, optional "choices", follow
 Snow (added Dec 24): top-level "snow": true or {"density", "wind"} lays a seeded three-layer parallax snowfall
 (far / mid / defocused near flakes, each on its own sideways sway) over the footage and under the type; a beat with
 "snow": false clears it for that beat. Holiday fireside: "music": {"style": "holiday", "fireside": true} (see music.py).
+Tear (added Dec 25): any beat with "tear": true (or {"paper": "red"|"green"|"kraft", "seed"}) opens with an original
+gift-wrap sheet dropping over the old beat (0.18 s) and ripping open down a jagged seeded line (0.52 s), halves flying
+apart with white torn cores and a shadow on the revealed picture; paper-slide + crumple + whoosh SFX.
+Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
 """
@@ -215,6 +219,88 @@ def grade(fr, G, i):
 
 
 # ------------------------------------------------------------------ weather (Dec 24)
+class Tear:
+    """Wrapping-paper rip transition (added 2026-12-25). A beat with "tear": true (or
+    {"paper": "red" | "green" | "kraft", "seed": n}) gets a sheet of original procedurally drawn
+    gift wrap that drops over the end of the previous beat (0.18 s, slight overshoot) and is then
+    ripped open down a jagged, seeded tear line: the two halves fly apart with a touch of rotation,
+    each torn edge showing the white paper core and fibres, with a soft shadow on the revealed
+    picture. The whole beat (footage + type) is revealed by the rip. Paper pattern: diagonal
+    pinstripes + scattered stars/dots (no brand, no real print). SFX: paper_slide on the drop,
+    paper_crumple + whoosh on the rip (audio_plan)."""
+
+    DROP, RIP = 0.18, 0.52
+    COLORS = {"red": ((40, 36, 178), (70, 72, 214)), "green": ((52, 96, 30), (78, 132, 52)),
+              "kraft": ((96, 148, 190), (120, 170, 210))}   # BGR base, stripe
+
+    def __init__(self, seed, paper="red"):
+        r = np.random.default_rng(seed)
+        base, stripe = self.COLORS.get(paper, self.COLORS["red"])
+        yy, xx = np.mgrid[0:H, 0:W]
+        img = np.empty((H, W, 3), np.float32)
+        img[:] = base
+        band = ((xx + yy) // 26) % 5 == 0                       # diagonal pinstripes
+        img[band] = stripe
+        pil = Image.fromarray(img.astype(np.uint8)[:, :, ::-1])
+        d = ImageDraw.Draw(pil)
+        gold, white = (232, 196, 92), (246, 240, 228)
+        for _ in range(150):                                    # scattered five-point stars + dots
+            cx, cy = r.uniform(0, W), r.uniform(0, H)
+            if r.random() < 0.55:
+                rr = r.uniform(10, 22)
+                pts = [(cx + (rr if k % 2 == 0 else rr * 0.42) * math.cos(-math.pi / 2 + k * math.pi / 5),
+                        cy + (rr if k % 2 == 0 else rr * 0.42) * math.sin(-math.pi / 2 + k * math.pi / 5)) for k in range(10)]
+                d.polygon(pts, fill=gold if r.random() < 0.6 else white)
+            else:
+                rr = r.uniform(3, 6)
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=white)
+        paperimg = np.asarray(pil)[:, :, ::-1].astype(np.float32)
+        # paper sheen: a soft diagonal highlight + gentle crease shading so it reads as a physical sheet
+        sheen = 1.0 + 0.10 * np.exp(-(((xx - yy * 0.55) - W * 0.25) / 260.0) ** 2)
+        crease = 1.0 - 0.05 * np.abs(np.sin(yy / 180.0 + xx / 900.0))
+        self.paper = np.clip(paperimg * (sheen * crease)[..., None], 0, 255).astype(np.uint8)
+        # jagged tear line: random walk around the centre, roughened at two scales
+        walk = np.cumsum(r.normal(0, 6, H))
+        walk -= np.linspace(walk[0], walk[-1], H)
+        self.jag = (W * 0.5 + 0.6 * walk + r.normal(0, 3.5, H)).astype(np.float32)
+        self.fib = r.uniform(5, 16, H).astype(np.float32)          # white core width per row
+        self.X = np.arange(W, dtype=np.float32)[None, :]
+        self.rows = np.arange(H)[:, None]
+
+    def apply(self, fr, u_drop, u_rip):
+        """u_drop 0..1 = sheet falling in over the old beat; u_rip 0..1 = halves flying apart."""
+        if u_rip <= 0:
+            e = 1 - (1 - min(1.0, u_drop)) ** 3
+            off = int(round((1 - e) * -H + math.sin(min(1.0, u_drop) * math.pi) * 14))
+            out = fr.copy()
+            if off <= -H:
+                return out
+            if off >= 0:
+                out[off:] = self.paper[:H - off]
+            else:
+                out[:H + off] = self.paper[-off:]
+            return out
+        k = u_rip ** 1.7
+        dx = k * W * 0.78
+        dy = k * 90.0                                   # halves sag as they are pulled away
+        jag = self.jag[:, None]
+        out = fr.astype(np.float32)
+        # soft shadow on the revealed picture next to each torn edge
+        dist = np.minimum(np.abs(self.X - (jag - dx)), np.abs(self.X - (jag + dx)))
+        out *= (1 - 0.45 * np.exp(-dist / 26.0) * (1 - k))[..., None]
+        for sgn in (-1, 1):
+            edge = jag + sgn * dx
+            src_x = np.clip(self.X - sgn * dx, 0, W - 1).astype(np.int32)
+            src_y = np.clip(self.rows - int(dy), 0, H - 1)
+            m = (self.X < edge) if sgn < 0 else (self.X > edge)
+            m &= (self.rows >= int(dy))
+            piece = self.paper[src_y, src_x].astype(np.float32)
+            core = (np.abs(self.X - edge) < self.fib[:, None]) & m          # white paper core along the rip
+            piece[core] = (piece[core] * 0.25 + np.array([236, 240, 244], np.float32) * 0.75)
+            out[m] = piece[m]
+        return np.clip(out, 0, 255).astype(np.uint8)
+
+
 class Snow:
     """Parallax snowfall drawn over the graded footage and UNDER the type (added 2026-12-24).
     Three depth layers: far (tiny, slow, faint), mid, near (big, fast, defocused like a lens
@@ -1428,6 +1514,10 @@ def audio_plan(spec, total):
         if b.get("kind") == "checklist" and b.get("_ticks"):   # (Dec 18) pencil tick per checked row
             sfx += [("pencil_check", t - 0.05, -13) for t in b["_ticks"]]
             accents += b["_ticks"][-1:]
+        if b.get("tear") and b["t0"] > 0.5:                     # (Dec 25) wrapping-paper rip
+            sfx.append(("paper_slide", max(0.0, b["t0"] - 0.2), -14))
+            sfx.append(("paper_crumple", b["t0"] + 0.01, -8))
+            sfx.append(("whoosh_light_pop", b["t0"] + 0.06, -12))
         if b.get("flash"):                                      # (Dec 18) camera flash
             sfx.append(("camera_shutter_click", max(0.0, b["t0"] - 0.02), -8))
         if b.get("kind") == "meter" and b.get("_slide_at"):   # (Dec 17) puck slides, then lands
@@ -1522,6 +1612,11 @@ def build(spec, out):
     if sw_:
         sw_ = sw_ if isinstance(sw_, dict) else {}
         snow = Snow(rnd.randrange(1 << 30), sw_.get("density", 1.0), sw_.get("wind", 12.0))
+    tear_beats = [b for b in beats if b.get("tear") and b["t0"] > 0.5]
+    tears = {}
+    for tb in tear_beats:
+        to_ = tb["tear"] if isinstance(tb["tear"], dict) else {}
+        tears[id(tb)] = Tear(to_.get("seed", rnd.randrange(1 << 30)), to_.get("paper", "red"))
     cover_path = out.rsplit(".", 1)[0] + "-cover.jpg"
     for i in range(n):
         tt = i / FPS
@@ -1557,6 +1652,10 @@ def build(spec, out):
             if b["t0"] <= tt < b["t1"]:
                 for el in els:
                     composite(fr, el, tt - b["t0"], b["t1"] - tt if b is not beats[-1] else 9)
+        for tb in tear_beats:   # (Dec 25) wrapping-paper rip over the beat change
+            t0_ = tb["t0"]
+            if t0_ - Tear.DROP <= tt < t0_ + Tear.RIP:
+                fr = tears[id(tb)].apply(fr, (tt - (t0_ - Tear.DROP)) / Tear.DROP, (tt - t0_) / Tear.RIP)
         if i == 0:
             cv2.imwrite(cover_path, fr, [cv2.IMWRITE_JPEG_QUALITY, 92])
         enc.stdin.write(fr.tobytes())
@@ -1568,7 +1667,8 @@ def build(spec, out):
     info = music.make(wav, total, style, spec.get("music", {}).get("seed", 1), accents=accents,
                       logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed,
                       climb_to=spec.get("_climb", []), stops=spec.get("_stops", []),
-                      fireside=bool(spec.get("music", {}).get("fireside")))
+                      fireside=bool(spec.get("music", {}).get("fireside")),
+                      lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

@@ -1,0 +1,104 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "gifts-gold-ribbons-vertical",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "christmas-tree-ornament-close",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 3.2,
+   "start": 0.5
+  },
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 3.4,
+   "start": 6.0,
+   "move": "in"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 5.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE No. 17",
+   "lines": [
+    "NEW SKATES.",
+    "*ON BY 6:20.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.6,
+   "kind": "checklist",
+   "tear": {
+    "paper": "green"
+   },
+   "flash": false,
+   "title": "THE LIVING ROOM SKATER",
+   "rows": [
+    "Guards on. Mostly.",
+    "Still in pajamas",
+    "Laced them himself",
+    "Walks like a fawn",
+    "Wore them to pancakes"
+   ],
+   "checked": [
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "start": 0.7,
+   "step": 1.05
+  },
+  {
+   "t0": 10.6,
+   "t1": 14.6,
+   "kind": "lines",
+   "flash": true,
+   "lines": [
+    "HABITAT:",
+    "*THE KITCHEN TILE.*"
+   ],
+   "sub": "Spotted: Christmas morning, every hockey house."
+  },
+  {
+   "t0": 14.6,
+   "t1": 20.6,
+   "kind": "end",
+   "lines": [
+    "SPOTTED ONE",
+    "*IN YOUR HOUSE*",
+    "TODAY?"
+   ],
+   "choices": [
+    "A  MY KID",
+    "B  ME. 40. NEW SKATES."
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2593,
+  "lift": true
+ }
+}

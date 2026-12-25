@@ -363,10 +363,12 @@
     "skates",
     "outdoor",
     "ice",
-    "bright"
+    "bright",
+    "figure-skates"
    ],
    "license": "Mixkit Stock Video Free License",
-   "source": "https://mixkit.co/ (video 48673)"
+   "source": "https://mixkit.co/ (video 48673)",
+   "note": "white figure skates, not hockey skates (tagged 2026-12-25): avoid as 'hockey skates' shots"
   },
   {
    "id": "empty-bleachers-night",
@@ -488,11 +490,13 @@
     "ice",
     "outdoor",
     "closeup",
-    "morning"
+    "morning",
+    "figure-skates"
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/ (video 48674)",
-   "added": "2026-12-14"
+   "added": "2026-12-14",
+   "note": "white figure skates, not hockey skates (tagged 2026-12-25): avoid as 'hockey skates' shots"
   },
   {
    "id": "hot-drink-steam-snow",
@@ -577,11 +581,13 @@
     "outdoor",
     "close-up",
     "golden hour",
-    "blades"
+    "blades",
+    "figure-skates"
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/ (video 48674)",
-   "added": "2026-12-16"
+   "added": "2026-12-16",
+   "note": "white figure skates, not hockey skates (tagged 2026-12-25): avoid as 'hockey skates' shots"
   },
   {
    "id": "outdoor-rink-skating-closeup",
@@ -593,11 +599,13 @@
     "rink",
     "close-up",
     "sunny",
-    "skating"
+    "skating",
+    "figure-skates"
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/ (video 48673)",
-   "added": "2026-12-16"
+   "added": "2026-12-16",
+   "note": "white figure skates, not hockey skates (tagged 2026-12-25): avoid as 'hockey skates' shots"
   },
   {
    "id": "icy-street-winter-dawn",
@@ -1070,6 +1078,72 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/christmas/ (video 100626, Vertical assortment of gifts wrapped with Christmas paper and golden ribbons)",
    "added": "2026-12-24"
+  },
+  {
+   "id": "winter-dawn-horizon-pines",
+   "url": "https://assets.mixkit.co/videos/35088/35088-720.mp4",
+   "tags": [
+    "dawn",
+    "sunrise",
+    "first-light",
+    "winter",
+    "pines",
+    "no-people",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/winter/ (video 35088, Yellow sunrise in the snowy mountains; orange horizon, dark pine silhouettes)",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "sunrise-aerial-snowy-pines",
+   "url": "https://assets.mixkit.co/videos/34950/34950-720.mp4",
+   "tags": [
+    "sunrise",
+    "aerial",
+    "snow",
+    "pines",
+    "morning",
+    "no-people",
+    "bright",
+    "needs-scrim"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/winter/ (video 34950, Sunrise in the skyline of the snowy mountains)",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "doorway-snowy-village-morning",
+   "url": "https://assets.mixkit.co/videos/2611/2611-720.mp4",
+   "tags": [
+    "doorway",
+    "morning",
+    "snow",
+    "street",
+    "village",
+    "no-people",
+    "4am"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/morning/ (video 2611, The streets of a small snowy town; looking out a dark doorway)",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "hands-wrapping-present-tree-bokeh",
+   "url": "https://assets.mixkit.co/wh2x4sdoh83td790ripl2bzx45l2",
+   "tags": [
+    "christmas",
+    "gift",
+    "wrapping",
+    "hands",
+    "tree",
+    "bokeh",
+    "vertical",
+    "low-res-360x640"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/christmas-present/ (video 101673, Neatly Arranged Presents and Christmas Tree; hands only, 360x640 preview: short cuts only)",
+   "added": "2026-12-25"
   }
  ]
 }

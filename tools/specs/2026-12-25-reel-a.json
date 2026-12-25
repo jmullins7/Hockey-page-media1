@@ -1,0 +1,126 @@
+{
+ "series": "4 AM Club",
+ "snow": {
+  "density": 0.7,
+  "wind": 8
+ },
+ "shots": [
+  {
+   "id": "frost-patterns-window",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "streetlight-snowfall",
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "christmas-lights-bokeh",
+   "dur": 3.0,
+   "start": 1.0
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 2.8,
+   "start": 1.5
+  },
+  {
+   "id": "christmas-tree-living-room",
+   "dur": 3.6,
+   "start": 3.0
+  },
+  {
+   "id": "hands-wrapping-present-tree-bokeh",
+   "dur": 2.4,
+   "start": 2.0
+  },
+  {
+   "id": "winter-dawn-horizon-pines",
+   "dur": 5.4,
+   "start": 1.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "CHRISTMAS.",
+    "UP AT *5:04.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 11.2,
+   "kind": "timeline",
+   "rows": [
+    [
+     "5:04",
+     "Eyes open. No alarm."
+    ],
+    [
+     "5:06",
+     "Remembered: no ice."
+    ],
+    [
+     "5:09",
+     "Hallway. He's up too."
+    ],
+    [
+     "5:11",
+     "\"Is it time?\""
+    ],
+    [
+     "5:12",
+     "It is not time."
+    ],
+    [
+     "6:15",
+     "Okay. It's time."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.2,
+   "snow": false
+  },
+  {
+   "t0": 11.2,
+   "t1": 15.4,
+   "kind": "lines",
+   "tear": {
+    "paper": "red"
+   },
+   "lines": [
+    "FIRST GIFT",
+    "HE OPENED:",
+    "*A ROLL OF TAPE.*"
+   ],
+   "sub": "From me. Wrapped in hockey tape. Obviously.",
+   "snow": false
+  },
+  {
+   "t0": 15.4,
+   "t1": 21.2,
+   "kind": "end",
+   "lines": [
+    "WHAT TIME",
+    "WAS *YOUR HOUSE*",
+    "UP TODAY?"
+   ],
+   "choices": [
+    "A  BEFORE 6",
+    "B  AFTER 7. A MIRACLE."
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2512,
+  "no_drive_sfx": true,
+  "lift": true
+ }
+}

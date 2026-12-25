@@ -1153,5 +1153,75 @@
    "fireplace-flames-dark",
    "christmas-trees-night"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Christmas morning: big gift or stocking stuffer won",
+  "post": "post-christmas-big-gift-or-stocking",
+  "headline": "At your house this morning: big gift, or stocking stuffer?",
+  "time_et": "09:17",
+  "sound": "n/a",
+  "shots": [
+   "puck-outdoor-night"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Christmas morning, up at 5:04 out of habit, first gift a roll of tape",
+  "reel": "reel-a-4am-club-christmas-504",
+  "headline": "Christmas. Up at 5:04.",
+  "time_et": "12:26",
+  "sound": "4am, F major 81 bpm, ii-V-I-vi; lead Vibraphone, answer Electric Piano 1, bass Electric Bass (finger); nylon guitar arpeggio (down); music box starlight droplets, 2 octaves up; lead doubled in diatonic sixths below for the last 2 bars before 15.5s (6 notes); key change up a whole step at 15.4s (pivot D7 -> G); first-light string swell, last 2 bars; SFX clock_tick_close, clock_tick_single, impact_bass_short, paper_crumple, paper_slide, whoosh_fast, whoosh_light_pop, whoosh_small_sweep",
+  "shots": [
+   "frost-patterns-window",
+   "streetlight-snowfall",
+   "christmas-lights-bokeh",
+   "coffee-pour-dark-cup",
+   "christmas-tree-living-room",
+   "hands-wrapping-present-tree-bokeh",
+   "winter-dawn-horizon-pines"
+  ],
+  "look": "timeline beat + new wrapping-paper tear (red) into the tape reveal, light snow"
+ },
+ {
+  "date": "2026-12-25",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 17: The Living Room Skater",
+  "reel": "reel-b-field-guide-living-room-skater",
+  "headline": "New skates. On by 6:20.",
+  "time_et": "16:38",
+  "sound": "fieldguide, G major 98 bpm, I-V-IV-IV; lead Oboe, answer Bassoon, bass Pizzicato Strings; lead doubled in diatonic sixths below for the last 2 bars before 14.7s (7 notes); key change up a whole step at 14.6s (pivot E7 -> A); band stops 2 beats before 14.6s, slams back on kick+crash+stab; pizzicato tiptoe steps + timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, paper_crumple, paper_slide, pencil_check, whistle_ref_short, whoosh_fast, whoosh_light_pop, whoosh_small_sweep",
+  "shots": [
+   "gifts-gold-ribbons-vertical",
+   "christmas-tree-ornament-close",
+   "stick-puck-ice",
+   "public-skate-night-blur",
+   "christmas-tree-living-room",
+   "wooden-rink-bleachers"
+  ],
+  "look": "green wrapping-paper tear into the field-marks checklist, camera flash on habitat"
+ },
+ {
+  "date": "2026-12-25",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "New skates for Christmas, tourney in 2 days: wear them or old ones",
+  "reel": "reel-c-debate-new-skates-tourney",
+  "headline": "New skates. Tourney Sunday. Wear them?",
+  "time_et": "19:43",
+  "sound": "debate, E major 121 bpm, I-vi-IV-V; lead Drawbar Organ, answer Brass Section, bass Electric Bass (pick); arena-organ chromatic climb + snare roll into 15.4s; SFX buzz_gameshow_in, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-scratched-ice",
+   "pucks-on-ice",
+   "empty-bleachers-night",
+   "puck-through-glass",
+   "net-crease-lowangle"
+  ],
+  "look": "versus split screen + where-I-land meter"
  }
 ]

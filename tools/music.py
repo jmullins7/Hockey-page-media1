@@ -39,6 +39,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                tuba, foot-stomp + hand-clap kit with a shaker, glockenspiel "ice sparkle" accents.
   harmony    - (Dec 23) any style: the lead is doubled in diatonic thirds above (or sixths below,
                seeded) over the two bars into the end card, on its own track panned opposite.
+  lift       - (Dec 25) any style: music.make(..., lift_to=[t]) = key change up a whole step at t
+               (every pitched note after t, incl. the logo + stop stab), led in by a V7 pivot of the
+               new key on the accent voice in the beat before, crash on arrival. rinkreel spec
+               "music": {"lift": true} lifts into the end card.
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -199,7 +203,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -209,6 +213,10 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
     song = Song(bpm, st["swing"])
     bars = max(2, int(math.ceil(seconds / (song.beat * 4))))
     lead_p, ans_p, bass_p, kit_p = (rnd.choice(st[k]) for k in ("lead", "answer", "bass", "kit"))
+    if ans_p == lead_p:   # (Dec 25) call and response on the SAME patch is no conversation: re-pick the answer
+        alt = [p_ for p_ in st["answer"] if p_ != lead_p]       # (own RNG, so every other seeded choice is unchanged)
+        if alt:
+            ans_p = random.Random(seed * 7919 + 3).choice(alt)
     sev = style in ("4am", "ledger", "holiday")
     use_arp = style == "4am" and rnd.random() < 0.75
     use_tiptoe = style == "fieldguide" and rnd.random() < 0.8
@@ -557,6 +565,30 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         for n in tonal:
             song.at(stab, n, b, 0.45, 104)
         info["stop_time"] = "band stops 2 beats before " + ", ".join(f"{t:.1f}s" for t in stops) + ", slams back on kick+crash+stab"
+    # (Dec 25) key-change lift ("truck-driver" modulation): from each lift time on, every pitched
+    # note (band, logo, stop-time stab) moves up a whole step; notes ringing across the line are cut
+    # there so nothing smears between keys. In the beat before, a pivot chord - the V7 of the NEW key,
+    # voiced on the accent track (brass / organ per style) - leads the ear up, so the end-card
+    # question arrives on a brighter, higher home key instead of the same loop again. Drums untouched.
+    for lt in lift_to:
+        if lt < 2.0:
+            continue
+        for ins in song.m.instruments:
+            if ins.is_drum:
+                continue
+            for n in ins.notes:
+                if n.start >= lt - 0.01:
+                    n.pitch = min(127, n.pitch + 2)
+                elif n.end > lt:
+                    n.end = max(n.start + 0.05, lt)
+        piv = song.track("pivot", {"debate": 61, "fieldguide": 60, "4am": 4, "ledger": 45, "holiday": 60,
+                                   "pond": 21}.get(style, 61))
+        root = 12 * 5 + (tonic + 2 + 7) % 12          # V of the new key
+        for iv in (0, 4, 7, 10):                       # dominant seventh
+            song.at(piv, root - 12 + iv if iv else root - 12, lt - song.beat, song.beat * 0.92, 92)
+        song.at(kit, 49, lt, 1.4, 104)                 # crash on the arrival
+        info["lift"] = "key change up a whole step at " + ", ".join(f"{t:.1f}s" for t in lift_to) + \
+                       f" (pivot {pm.note_number_to_name(60 + (tonic + 9) % 12)[:-1]}7 -> {pm.note_number_to_name(60 + (tonic + 2) % 12)[:-1]})"
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -625,11 +657,13 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 
-def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False):
+def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
+         lift_to=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
-    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside)
+    midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
+                              lift_to=lift_to)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)
