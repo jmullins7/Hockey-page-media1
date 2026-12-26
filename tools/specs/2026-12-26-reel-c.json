@@ -1,0 +1,106 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "hotel-corridor-elegant",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hotel-hallway-suitcase-dim",
+   "dur": 4.2,
+   "start": 6.0
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.6,
+   "start": 4.0
+  },
+  {
+   "id": "pucks-on-ice",
+   "dur": 3.4,
+   "move": "in"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.4,
+   "move": "in"
+  },
+  {
+   "id": "puck-outdoor-night",
+   "dur": 5.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "HALLWAY HOCKEY",
+    "AT THE HOTEL.",
+    "*LET THEM?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.4,
+   "kind": "hanger",
+   "lines": [
+    "9:40 PM. THIRD FLOOR."
+   ],
+   "a": {
+    "top": "PLEASE",
+    "big": [
+     "LET THEM",
+     "PLAY"
+    ],
+    "sub": "Tennis ball, mini sticks. Best part of the trip."
+   },
+   "b": {
+    "top": "PLEASE",
+    "big": [
+     "LIGHTS",
+     "OUT"
+    ],
+    "sub": "Somebody's baby is asleep. 8 AM game."
+   },
+   "flip_at": 3.7,
+   "start": 0.3
+  },
+  {
+   "t0": 10.4,
+   "t1": 15.4,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND:"
+   ],
+   "left": "PLAY",
+   "right": "QUIET",
+   "at": 0.42,
+   "start": 0.5,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "Until 9. Tennis ball only. Then quiet."
+  },
+  {
+   "t0": 15.4,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "HALLWAY HOCKEY:",
+    "*LET THEM PLAY?*"
+   ],
+   "choices": [
+    "A  LET THEM PLAY",
+    "B  LIGHTS OUT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 3461
+ }
+}

@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:03,000
+LOBBY CLAIMED. 4:06 PM.
+
+2
+00:00:03,000 --> 00:00:10,600
+THE LOBBY BASE CAMP: [x] Two couches. Claimed.; [x] Cooler under the table; [x] Brought a power strip; [x] Printed 14 schedules; [ ] Knows the night clerk.
+
+3
+00:00:10,600 --> 00:00:14,600
+HABITAT: NEAREST OUTLET.
+
+4
+00:00:14,600 --> 00:00:20,800
+AT THE HOTEL, WHICH ONE ARE YOU?
+

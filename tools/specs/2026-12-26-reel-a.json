@@ -1,0 +1,102 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hotel-service-bell-desk",
+   "dur": 3.6,
+   "start": 3.4,
+   "focus_x": 0.3
+  },
+  {
+   "id": "cooler-cans-ice",
+   "dur": 3.4,
+   "start": 0.8
+  },
+  {
+   "id": "hotel-corridor-elegant",
+   "dur": 3.2,
+   "start": 0.2,
+   "move": "in"
+  },
+  {
+   "id": "fireplace-hotel-lobby",
+   "dur": 3.6,
+   "start": 0.5,
+   "move": "in"
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 5.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE No. 18",
+   "lines": [
+    "LOBBY CLAIMED.",
+    "*4:06 PM.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.6,
+   "kind": "checklist",
+   "flash": true,
+   "title": "THE LOBBY BASE CAMP",
+   "rows": [
+    "Two couches. Claimed.",
+    "Cooler under the table",
+    "Brought a power strip",
+    "Printed 14 schedules",
+    "Knows the night clerk"
+   ],
+   "checked": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "start": 0.7,
+   "step": 1.05
+  },
+  {
+   "t0": 10.6,
+   "t1": 14.6,
+   "kind": "lines",
+   "flash": true,
+   "lines": [
+    "HABITAT:",
+    "*NEAREST OUTLET.*"
+   ],
+   "sub": "Spotted: every tournament hotel, by dinner."
+  },
+  {
+   "t0": 14.6,
+   "t1": 20.8,
+   "kind": "end",
+   "lines": [
+    "AT THE HOTEL,",
+    "*WHICH ONE*",
+    "ARE YOU?"
+   ],
+   "choices": [
+    "A  BASE CAMP. COOLER'S OPEN.",
+    "B  STRAIGHT TO THE ROOM."
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 3187
+ }
+}

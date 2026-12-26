@@ -1144,6 +1144,56 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/christmas-present/ (video 101673, Neatly Arranged Presents and Christmas Tree; hands only, 360x640 preview: short cuts only)",
    "added": "2026-12-25"
+  },
+  {
+   "id": "hotel-corridor-elegant",
+   "url": "https://assets.mixkit.co/videos/34613/34613-720.mp4",
+   "tags": [
+    "hotel",
+    "hallway",
+    "corridor",
+    "tournament",
+    "night",
+    "no-people",
+    "720p",
+    "short-5s"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/hotel/ (video 34613, Corridor of an elegant hotel; empty, no people, 5.3 s: use dur<=5)",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "hotel-hallway-suitcase-dim",
+   "url": "https://assets.mixkit.co/videos/21817/21817-720.mp4",
+   "tags": [
+    "hotel",
+    "hallway",
+    "door",
+    "suitcase",
+    "tournament",
+    "night",
+    "dim",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/hotel/ (video 21817, Opening a hotel room door; adult seen from behind only, no face, dim orange corridor)",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "hotel-service-bell-desk",
+   "url": "https://assets.mixkit.co/videos/21907/21907-720.mp4",
+   "tags": [
+    "hotel",
+    "lobby",
+    "front-desk",
+    "bell",
+    "check-in",
+    "tournament",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/hotel/ (video 21907, Ringing a bell for service; silhouette bell on a desk, a blurred adult walks past in the first ~2 s and a hand taps the bell ~4-5 s: start >= 2.5)",
+   "added": "2026-12-26"
   }
  ]
 }

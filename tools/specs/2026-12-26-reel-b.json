@@ -1,0 +1,107 @@
+{
+ "series": "World Juniors (topical)",
+ "shots": [
+  {
+   "id": "hockey-skater-wide-rink",
+   "dur": 3.0,
+   "start": 2.0,
+   "move": "in"
+  },
+  {
+   "id": "hands-phone-dark-table",
+   "dur": 3.8,
+   "start": 0.4
+  },
+  {
+   "id": "moon-dusk-snowy-forest",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.6,
+   "start": 2.0
+  },
+  {
+   "id": "puck-through-glass",
+   "dur": 3.4,
+   "move": "in"
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 5.0,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "WORLD JUNIORS",
+   "lines": [
+    "ON TV TONIGHT.",
+    "*HIS GAME: 8 AM.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.8,
+   "kind": "chat",
+   "title": "KITCHEN, 6:15 PM",
+   "msgs": [
+    [
+     "THE KID",
+     "World Juniors start tonight."
+    ],
+    [
+     "me",
+     "You play at 8 AM."
+    ],
+    [
+     "THE KID",
+     "So did they. Once."
+    ],
+    [
+     "me",
+     "...one period."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.3
+  },
+  {
+   "t0": 9.8,
+   "t1": 15.0,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND:"
+   ],
+   "left": "WATCH",
+   "right": "BED",
+   "at": 0.58,
+   "start": 0.5,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "First period. Highlights at breakfast."
+  },
+  {
+   "t0": 15.0,
+   "t1": 21.0,
+   "kind": "end",
+   "lines": [
+    "TOURNEY TOMORROW.",
+    "*STAY UP*",
+    "OR LIGHTS OUT?"
+   ],
+   "choices": [
+    "A  WATCH IT ALL",
+    "B  LIGHTS OUT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 3329
+ }
+}

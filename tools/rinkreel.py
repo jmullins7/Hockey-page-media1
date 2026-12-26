@@ -63,6 +63,11 @@ Snow (added Dec 24): top-level "snow": true or {"density", "wind"} lays a seeded
 Tear (added Dec 25): any beat with "tear": true (or {"paper": "red"|"green"|"kraft", "seed"}) opens with an original
 gift-wrap sheet dropping over the old beat (0.18 s) and ripping open down a jagged seeded line (0.52 s), halves flying
 apart with white torn cores and a shadow on the revealed picture; paper-slide + crumple + whoosh SFX.
+Door hanger (added Dec 26): {"kind": "hanger", "a": {"top": "PLEASE", "big": ["LET THEM", "PLAY"], "sub": "..."},
+"b": {...}, "flip_at": 3.0, "start": 0.3, "lines": [...]} - an original hotel door hanger (knob through the hole, no hotel
+name or logo) drops onto the knob and swings to rest on side A (accent red); a three-rap door knock lands and the card
+flips over edge-on to side B (blue), then settles. Pick-a-side for tournament-hotel dilemmas. Arena choir: "music":
+{"choir": true} (music.py choir) - debate/topical styles get it automatically ~70% of seeds.
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
@@ -576,6 +581,8 @@ def build_beat(beat, accent, follow, is_last):
         els += board_els(beat, accent, x, y)
     elif kind == "request":
         els += request_els(beat, accent, x, y)
+    elif kind == "hanger":
+        els += hanger_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "panel":
@@ -1204,6 +1211,132 @@ def tag_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ door hanger (Dec 26)
+def _hanger_face(side, accent, hw=600, hh=940):
+    """One face of an original hotel door hanger: tall card with rounded corners, a knob hole with
+    a slit at the top (a brass knob drawn through it), small kicker, huge Anton words, a sub line.
+    No hotel name, logo or brand colours - generic 'do not disturb' object, our own type."""
+    col = tuple(side.get("color", accent))
+    pad = 30
+    img = Image.new("RGBA", (hw + 2 * pad, hh + 2 * pad + 20), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([pad + 14, pad + 22, pad + hw + 14, pad + hh + 22], 44, fill=(0, 0, 0, 160))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    d = ImageDraw.Draw(img)
+    x0, y0 = pad, pad
+    d.rounded_rectangle([x0, y0, x0 + hw, y0 + hh], 44, fill=col + (255,))
+    # subtle card-stock sheen: lighter top band, darker foot
+    sheen = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sheen)
+    for k in range(60):
+        sd.line([(x0 + 10, y0 + 40 + k * 4), (x0 + hw - 10, y0 + 40 + k * 4)], fill=(255, 255, 255, max(0, 22 - k // 3)))
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([x0, y0, x0 + hw, y0 + hh], 44, fill=255)
+    img.paste(Image.alpha_composite(img, sheen), (0, 0), mask)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0 + 22, y0 + 22, x0 + hw - 22, y0 + hh - 22], 30, outline=(255, 255, 255, 120), width=4)
+    cx = x0 + hw // 2
+    hy, hr = y0 + 120, 66
+    # brass knob seen through the hole
+    for r_ in range(hr, 0, -2):
+        v = int(150 + 90 * (1 - r_ / hr))
+        d.ellipse([cx - r_, hy - r_, cx + r_, hy + r_], fill=(v, int(v * 0.78), int(v * 0.36), 255))
+    d.ellipse([cx - hr, hy - hr, cx + hr, hy + hr], outline=(40, 30, 20, 255), width=5)
+    d.ellipse([cx - 18, hy - 32, cx + 6, hy - 14], fill=(255, 246, 210, 200))
+    d.polygon([(cx - 10, hy + hr - 4), (cx + 10, hy + hr - 4), (cx + 4, hy + hr + 64), (cx - 4, hy + hr + 64)], fill=(28, 22, 18, 255))
+    yy = hy + hr + 92
+    if side.get("top"):
+        ft = F(INTER_XB, 46)
+        t_ = side["top"].upper()
+        d.text((cx - tw(ft, t_) // 2, yy), t_, font=ft, fill=(255, 255, 255, 235))
+        yy += 84
+    big = [w for w in side.get("big", [])]
+    maxw = hw - 90
+    size = 150
+    while size > 70 and any(tw(F(ANTON, size), w.upper()) > maxw for w in big):
+        size -= 4
+    fb = F(ANTON, size)
+    for w in big:
+        w = w.upper()
+        d.text((cx - tw(fb, w) // 2 + 4, yy + 5), w, font=fb, fill=(0, 0, 0, 90))
+        d.text((cx - tw(fb, w) // 2, yy), w, font=fb, fill=WHITE + (255,))
+        yy += int(size * 1.08)
+    if side.get("sub"):
+        fs = F(INTER_B, 38)
+        words, cur, out = side["sub"].split(), "", []
+        for w in words:
+            t_ = (cur + " " + w).strip()
+            if tw(fs, t_) > maxw and cur:
+                out.append(cur); cur = w
+            else:
+                cur = t_
+        out.append(cur)
+        yy = max(yy + 20, y0 + hh - 60 - 52 * len(out))
+        for ln in out:
+            d.text((cx - tw(fs, ln) // 2, yy), ln, font=fs, fill=(255, 255, 255, 225))
+            yy += 52
+    return img, (cx, hy)
+
+
+def hanger_els(beat, accent, x, y):
+    """(Dec 26) door-hanger beat: an original hotel 'do not disturb' style hanger drops onto the
+    knob and swings to rest showing side A; at "flip_at" a knock lands and the card flips over
+    (horizontal squash through edge-on, card darkening as it turns) to side B, then settles with a
+    small swing. Pick-a-side for hotel / tournament dilemmas.
+    {"kind": "hanger", "a": {"top", "big": [...], "sub"}, "b": {...}, "flip_at": 3.0, "start": 0.3, "lines": [...]}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=120, min_size=96)
+        els += rows
+        y += 30
+    room = SAFE_BOTTOM + 40 - y
+    hh = int(min(940, room - 80))
+    hw = int(hh * 0.64)
+    A = dict(beat["a"]); B = dict(beat["b"])
+    A.setdefault("color", list(accent)); B.setdefault("color", list(BLUE))
+    fa, (pvx, pvy) = _hanger_face(A, accent, hw, hh)
+    fb, _ = _hanger_face(B, accent, hw, hh)
+    cx_screen = x + TEXT_W // 2 + 20
+    s0 = beat.get("start", 0.3)
+    flip_at = beat.get("flip_at", 3.0)
+    dur = beat["t1"] - beat["t0"]
+    frames = []   # (t, image)
+    swing, n, amp = 1.6, 18, 9.0
+    for k in range(n + 1):     # drop + damped swing on side A
+        t = k * swing / n
+        ang = amp * math.exp(-t / 0.5) * math.cos(2 * math.pi * t / 0.9) if k < n else 0.0
+        drop = int(-360 * (1 - ease_out(min(1.0, t / 0.26))))
+        frames.append((s0 + t, fa.rotate(ang, center=(pvx, pvy), resample=Image.BICUBIC), drop))
+    fl, nf = 0.42, 12          # the flip
+    for k in range(nf + 1):
+        u = k / nf
+        sx = abs(math.cos(math.pi * u))
+        face = fa if u < 0.5 else fb
+        wq = max(6, int(face.width * sx))
+        sq = face.resize((wq, face.height), Image.BICUBIC)
+        shade = int(120 * (1 - sx))
+        if shade:
+            dark = Image.new("RGBA", sq.size, (0, 0, 0, shade))
+            sq = Image.composite(Image.alpha_composite(sq, dark), sq, sq.split()[3])
+        can = Image.new("RGBA", face.size, (0, 0, 0, 0))
+        can.alpha_composite(sq, ((face.width - wq) // 2, 0))
+        frames.append((flip_at + u * fl, can, int(-26 * math.sin(math.pi * u))))
+    n2 = 10                    # settle on side B
+    for k in range(1, n2 + 1):
+        t = k * 0.9 / n2
+        ang = 5.0 * math.exp(-t / 0.4) * math.sin(2 * math.pi * t / 0.8) if k < n2 else 0.0
+        frames.append((flip_at + fl + t, fb.rotate(ang, center=(pvx, pvy), resample=Image.BICUBIC), 0))
+    for j, (st, im, dy) in enumerate(frames):
+        nxt = frames[j + 1][0] if j + 1 < len(frames) else None
+        if st >= dur:
+            break
+        els.append(El(im, cx_screen - pvx, y + dy, st, "none", until=nxt))
+    beat["_hang_drop"] = beat["t0"] + s0 + 0.22
+    beat["_hang_knock"] = beat["t0"] + flip_at - 0.62
+    beat["_hang_flip"] = beat["t0"] + flip_at
+    return els
+
+
 # ------------------------------------------------------------------ payment request (Dec 23)
 def _request_card(beat, accent, paid, show_buttons):
     """Original payment-request card (no real app name, logo or colours): avatar initials, who is
@@ -1546,6 +1679,13 @@ def audio_plan(spec, total):
             sfx += [("chat_pop_dry", t, -17) for t in b["_req_ticks"]]
             sfx.append(("positive_notification", b["_req_btn"], -13))
             accents.append(b["_req_btn"])
+        if b.get("kind") == "hanger" and b.get("_hang_flip") is not None:   # (Dec 26) card on the knob, knock, flip
+            sfx.append(("paper_slide", max(0.0, b["_hang_drop"] - 0.12), -15))
+            sfx.append(("hit_wood_hard", b["_hang_drop"], -16))
+            sfx.append(("door_knock_hotel", b["_hang_knock"], -6))
+            sfx.append(("whoosh_small_sweep", b["_hang_flip"] - 0.05, -12))
+            sfx.append(("page_turn", b["_hang_flip"] + 0.2, -10))
+            accents.append(b["_hang_flip"] + 0.21)
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -1668,7 +1808,8 @@ def build(spec, out):
                       logo_at=[0.0, max(0.0, beats[-1]["t0"] + 0.1)], sfx=sfx, bed=bed,
                       climb_to=spec.get("_climb", []), stops=spec.get("_stops", []),
                       fireside=bool(spec.get("music", {}).get("fireside")),
-                      lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []))
+                      lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []),
+                      choir=spec.get("music", {}).get("choir"))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

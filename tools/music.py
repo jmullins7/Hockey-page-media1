@@ -43,6 +43,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                (every pitched note after t, incl. the logo + stop stab), led in by a V7 pivot of the
                new key on the accent voice in the beat before, crash on arrival. rinkreel spec
                "music": {"lift": true} lifts into the end card.
+  choir      - (Dec 26) arena choir swell: real sampled Choir Aahs / Voice Oohs / Synth Voice holding the
+               chord tones over the 2 bars into the end card, re-struck every beat with rising velocity
+               (crescendo), top voice doubled on the last bar, landing on the tonic with the end card.
+               Automatic for debate/topical on ~70% of seeds; music.make(..., choir=True/False) forces it.
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -203,7 +207,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=()):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -513,6 +517,38 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                 song.at(acc, n + 12, a, 0.8, 84)
             song.at(kit, 81 if style == "ledger" else 53, a, 0.5, 70)
 
+    # (Dec 26) arena choir swell: over the last two bars before the end card a real sampled choir
+    # (Choir Aahs, or Voice Oohs / Synth Voice by seed) holds the chord tones in close voicing, with a
+    # crescendo via per-note velocity steps and the top voice stepping up to the 3rd on the final bar -
+    # the "whole rink leaning in" feeling under the question. Own RNG so other seeded picks don't move.
+    crnd = random.Random(seed * 104729 + 11)
+    use_choir = choir if choir is not None else (style in ("debate", "topical") and crnd.random() < 0.7)
+    if use_choir and end_t > 6.0:
+        c_prog = crnd.choice([52, 52, 53, 54])
+        ct = song.track("choir", c_prog)
+        span_b = 8
+        b_start = max(0, int(round(end_t / song.beat)) - span_b)
+        for bb in range(2):
+            bar_i = (b_start // 4 + bb)
+            num = prog[bar_i % len(prog)]
+            chd = chord(tonic, mode, num)
+            voices = sorted({(n - 60) % 12 + 60 for n in chd[:3]})
+            if bb == 1:
+                voices = voices + [voices[0] + 12]
+            for q in range(4):          # re-strike each beat with rising velocity = crescendo
+                beat_i = b_start + bb * 4 + q
+                t0c, t1c = song.t(beat_i), song.t(beat_i + 1)
+                if t1c > end_t:
+                    t1c = end_t
+                if t0c >= end_t - 0.02:
+                    break
+                vel = int(46 + (bb * 4 + q) * 6)
+                for v in voices:
+                    ct.notes.append(pm.Note(min(110, vel), int(v), t0c, t1c))
+        for v in sorted({(n - 60) % 12 + 60 for n in tonal[:3]}):   # choir lands with the end card
+            ct.notes.append(pm.Note(96, int(v), end_t, end_t + 1.4))
+        info["choir"] = f"{pm.program_to_instrument_name(c_prog)} swell (crescendo) into {end_t:.1f}s, lands on the tonic"
+
     # (Dec 19) arena-organ climb: a chromatic run that accelerates up an octave and a half over
     # ~1.7 s, doubled an octave up, over a crescendo snare roll, resolving on the climb_to time
     # (scoreboard 0:00 or the end card). Generic rink build-up, not any real arena cue.
@@ -658,12 +694,12 @@ def _loudnorm(inp, out, seconds, extra_af=""):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=()):
+         lift_to=(), choir=None):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
-                              lift_to=lift_to)
+                              lift_to=lift_to, choir=choir)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

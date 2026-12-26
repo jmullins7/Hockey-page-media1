@@ -1223,5 +1223,75 @@
    "net-crease-lowangle"
   ],
   "look": "versus split screen + where-I-land meter"
+ },
+ {
+  "date": "2026-12-26",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Boxing Day: gloves a size too big, return or grow into them",
+  "post": "post-boxing-day-gloves-too-big",
+  "headline": "Return them, or let him grow into them?",
+  "time_et": "09:26",
+  "sound": "n/a",
+  "shots": [
+   "net-closeup-snow"
+  ]
+ },
+ {
+  "date": "2026-12-26",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 18: The Lobby Base Camp",
+  "reel": "reel-a-field-guide-lobby-base-camp",
+  "headline": "Lobby claimed. 4:06 PM.",
+  "time_et": "12:41",
+  "sound": "fieldguide, F major 94 bpm, IV-I-V-vi; lead Piccolo, answer Bassoon, bass Pizzicato Strings; lead doubled in diatonic sixths below for the last 2 bars before 14.7s (7 notes); band stops 2 beats before 14.6s, slams back on kick+crash+stab; woodblock tiptoe steps + timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "wooden-rink-bleachers",
+   "hotel-service-bell-desk",
+   "cooler-cans-ice",
+   "hotel-corridor-elegant",
+   "fireplace-hotel-lobby",
+   "stick-puck-ice"
+  ],
+  "look": "checklist + flash habitat card"
+ },
+ {
+  "date": "2026-12-26",
+  "series": "Topical one-off (World Juniors)",
+  "format": "reel",
+  "item": "World Juniors start tonight, his game is 8 AM: stay up or lights out",
+  "reel": "reel-b-world-juniors-bedtime",
+  "headline": "On TV tonight. His game: 8 AM.",
+  "time_et": "16:56",
+  "sound": "topical, D# major 130 bpm, I-iii-IV-V; lead Clavinet, answer Brass Section, bass Electric Bass (pick); lead doubled in diatonic sixths below for the last 2 bars before 15.1s (12 notes); band stops 2 beats before 15.0s, slams back on kick+crash+stab; SFX chat_pop, chat_pop_dry, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "hockey-skater-wide-rink",
+   "hands-phone-dark-table",
+   "moon-dusk-snowy-forest",
+   "empty-bleachers-night",
+   "puck-through-glass",
+   "net-closeup-snow"
+  ],
+  "look": "kitchen chat + where-I-land meter"
+ },
+ {
+  "date": "2026-12-26",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Hallway hockey at the tourney hotel: let them play or lights out",
+  "reel": "reel-c-debate-hallway-hockey",
+  "headline": "Hallway hockey at the hotel. Let them?",
+  "time_et": "19:51",
+  "sound": "debate, G# major 122 bpm, I-IV-vi-V; lead Percussive Organ, answer Synth Brass 1, bass Acoustic Bass; Choir Aahs swell (crescendo) into 15.5s, lands on the tonic; arena-organ chromatic climb + snare roll into 15.4s; SFX buzz_gameshow_in, crowd_ambient_sports, door_knock_hotel, glass_plate_slide, hit_wood_hard, impact_bass_short, page_turn, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "hotel-corridor-elegant",
+   "hotel-hallway-suitcase-dim",
+   "empty-bleachers-night",
+   "pucks-on-ice",
+   "wooden-rink-bleachers",
+   "puck-outdoor-night"
+  ],
+  "look": "NEW door-hanger flip beat + meter"
  }
 ]
