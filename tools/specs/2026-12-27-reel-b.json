@@ -1,0 +1,114 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "cars-rain-night-wheels",
+   "dur": 3.0,
+   "start": 1.0,
+   "move": "in"
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 3.0,
+   "start": 1.5
+  },
+  {
+   "id": "dashboard-night-drive",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "dark-road-predawn",
+   "dur": 3.2,
+   "start": 2.0
+  },
+  {
+   "id": "parking-lot-snow-night",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "empty-bleachers-night", "start": 2.0,
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "stick-puck-scratched-ice",
+   "dur": 4.4,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "7 AM PUCK DROP.",
+    "UP AT *4:52.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 11.4,
+   "kind": "timeline",
+   "rows": [
+    [
+     "4:52",
+     "Alarm. Already up."
+    ],
+    [
+     "4:58",
+     "Two coffees. Mine."
+    ],
+    [
+     "5:09",
+     "Bag. Sticks. Kid."
+    ],
+    [
+     "5:17",
+     "U-turn: water bottle."
+    ],
+    [
+     "6:01",
+     "Rink lot. First car."
+    ],
+    [
+     "6:40",
+     "Warmups. He waves."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.25
+  },
+  {
+   "t0": 11.4,
+   "t1": 15.6,
+   "kind": "lines",
+   "lines": [
+    "I WAVED BACK",
+    "*LIKE IT WAS NOON.*"
+   ],
+   "sub": "Nobody in that lobby slept. Everybody's smiling."
+  },
+  {
+   "t0": 15.6,
+   "t1": 21.4,
+   "kind": "end",
+   "lines": [
+    "YOUR EARLIEST",
+    "*ALARM THIS SEASON?*"
+   ],
+   "choices": [
+    "A  BEFORE 4:30",
+    "B  5-ISH, LIKE A HUMAN"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2741,
+  "lift": true
+ }
+}

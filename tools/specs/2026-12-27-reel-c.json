@@ -1,0 +1,92 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "car-interior-night",
+   "dur": 3.0,
+   "start": 1.0,
+   "move": "in"
+  },
+  {
+   "id": "highway-night-drive",
+   "dur": 7.2,
+   "start": 1.0
+  },
+  {
+   "id": "parking-structure-night-lit",
+   "dur": 3.0,
+   "start": 0.5
+  },
+  {
+   "id": "dashboard-night-drive",
+   "dur": 2.6,
+   "start": 4.0
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 6.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "LOST BY ONE.",
+    "CAR RIDE HOME:",
+    "*TALK OR QUIET?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.2,
+   "kind": "versus",
+   "b_delay": 2.2,
+   "a": {
+    "shot": "car-interior-night",
+    "label": "TALK IT OUT",
+    "line": "He wants to know I saw that backcheck."
+   },
+   "b": {
+    "shot": "highway-night-drive",
+    "label": "SAY NOTHING",
+    "line": "Let him bring it up. Or don't."
+   }
+  },
+  {
+   "t0": 10.2,
+   "t1": 15.4,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND:"
+   ],
+   "left": "TALK",
+   "right": "QUIET",
+   "at": 0.7,
+   "start": 0.5,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "One line: \"Loved watching you play.\" Then radio."
+  },
+  {
+   "t0": 15.4,
+   "t1": 21.4,
+   "kind": "end",
+   "lines": [
+    "CAR RIDE HOME:",
+    "*TALK OR QUIET?*"
+   ],
+   "choices": [
+    "A  TALK IT OUT",
+    "B  RADIO ON, SAY NOTHING"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2789
+ }
+}

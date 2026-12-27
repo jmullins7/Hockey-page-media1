@@ -47,6 +47,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                chord tones over the 2 bars into the end card, re-struck every beat with rising velocity
                (crescendo), top voice doubled on the last bar, landing on the tonic with the end card.
                Automatic for debate/topical on ~70% of seeds; music.make(..., choir=True/False) forces it.
+  fanfare    - (Dec 27) any style: music.make(..., fanfare_at=[t]) = original milestone brass call
+               (triplet pickup, 1-3-5 climb, held octave tonic on t; trumpet + brass section an octave
+               under, timpani roll and hits, crash), band ducked under it. rinkreel's odometer beat
+               fires it when the running total crosses its "milestone".
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
@@ -152,7 +156,8 @@ STYLES = {
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
-       "logo-kit": 64, "harm": 82, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100}
+       "logo-kit": 64, "harm": 82, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100,
+       "fanfare": 58, "fanfare-low": 72, "fanfare-timp": 66}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78, "pond": 56}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -207,7 +212,8 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
     song.at(kit, 36, at_sec + 0.34, 0.2, 110)
 
 
-def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None):
+def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None,
+            fanfare_at=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -625,6 +631,48 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         song.at(kit, 49, lt, 1.4, 104)                 # crash on the arrival
         info["lift"] = "key change up a whole step at " + ", ".join(f"{t:.1f}s" for t in lift_to) + \
                        f" (pivot {pm.note_number_to_name(60 + (tonic + 9) % 12)[:-1]}7 -> {pm.note_number_to_name(60 + (tonic + 2) % 12)[:-1]})"
+    # (Dec 27) milestone fanfare: an original brass call that lands ON the milestone time t - a
+    # triplet pickup (5-5-5 below), then 1-3-5 climbing to a held octave tonic, trumpet on top and a
+    # brass section an octave under, timpani roll into t and two timpani hits, crash on arrival. The
+    # band under it ducks by 30 velocity for 1.5 s so the call reads clearly. Seeded voicing: open
+    # (octave-doubled) or close (triad) final chord. Used by rinkreel's odometer beat when the season
+    # total crosses a round number ($10,000) - never an existing fanfare or arena tune.
+    for ft in fanfare_at:
+        if ft < 1.0:
+            continue
+        third = 3 if mode == "minor" else 4
+        r5 = 12 * 5 + tonic
+        if r5 > 70:
+            r5 -= 12
+        tpt = song.track("fanfare", 56)
+        sec = song.track("fanfare-low", 61)
+        timp = song.track("fanfare-timp", 47)
+        trip = song.beat / 3
+        pick = [(r5 - 5, ft - song.beat * 2 + k * trip, trip * 0.8) for k in range(3)]
+        climb = [(r5, ft - song.beat, trip * 0.9), (r5 + third, ft - song.beat + trip, trip * 0.9),
+                 (r5 + 7, ft - song.beat + 2 * trip, trip * 0.9)]
+        for p_, t_, d_ in pick + climb:
+            song.at(tpt, p_, t_, d_, 100)
+            song.at(sec, p_ - 12, t_, d_, 88)
+        hold = song.beat * 3
+        final = [r5 + 12, r5 + 7, r5 + third] if rnd.random() < 0.5 else [r5 + 12, r5 + 12 - 12]
+        for p_ in final:
+            song.at(tpt, p_, ft, hold, 112)
+            song.at(sec, p_ - 12, ft, hold, 100)
+        for k in range(8):                                    # timpani roll into the hit
+            song.at(timp, 12 * 3 + tonic + 7, ft - song.beat + k * song.beat / 8, song.beat / 8, 60 + k * 6)
+        song.at(timp, 12 * 3 + tonic, ft, 0.6, 118)
+        song.at(timp, 12 * 3 + tonic, ft + song.beat * 1.5, 0.6, 104)
+        song.at(kit, 49, ft, 1.6, 112)
+        song.at(kit, 57, ft + song.beat * 1.5, 1.2, 96)
+        for ins in song.m.instruments:                        # make room under the call
+            if ins.is_drum or ins.name.startswith("fanfare") or ins.name.startswith("logo"):
+                continue
+            for n in ins.notes:
+                if ft - song.beat * 2 <= n.start < ft + 1.5:
+                    n.velocity = max(20, n.velocity - 30)
+        info["fanfare"] = f"milestone brass fanfare (trumpet + brass section, timpani roll) landing at {ft:.1f}s, " + \
+                          ("open triad" if len(final) == 3 else "octave") + " finish"
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -694,12 +742,12 @@ def _loudnorm(inp, out, seconds, extra_af=""):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None):
+         lift_to=(), choir=None, fanfare_at=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
-                              lift_to=lift_to, choir=choir)
+                              lift_to=lift_to, choir=choir, fanfare_at=fanfare_at)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

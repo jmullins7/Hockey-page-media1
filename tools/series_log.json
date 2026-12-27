@@ -1293,5 +1293,75 @@
    "puck-outdoor-night"
   ],
   "look": "NEW door-hanger flip beat + meter"
+ },
+ {
+  "date": "2026-12-27",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Tourney day: long gap between games, back to the hotel or camp at the rink",
+  "post": "post-tourney-gap-hotel-or-rink",
+  "headline": "Back to the hotel, or camp out at the rink?",
+  "time_et": "09:13",
+  "sound": "n/a",
+  "shots": [
+   "net-crease-lowangle"
+  ]
+ },
+ {
+  "date": "2026-12-27",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 16: Tourney Day ($319.52, season crosses $10,000)",
+  "reel": "reel-a-ledger-tourney-day-10k",
+  "headline": "Tourney day. We hit $10,000.",
+  "time_et": "12:24",
+  "sound": "ledger, G major 110 bpm, I-IV-vi-V; lead Banjo, answer Vibraphone, bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 16.1s (8 notes); milestone brass fanfare (trumpet + brass section, timpani roll) landing at 11.8s, octave finish; band stops 2 beats before 16.0s, slams back on kick+crash+stab; SFX coins, coins_clink, hit_wood_hard, horn_hockey_buzzer, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, odometer_click, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "streetlight-snowfall",
+   "hotel-service-bell-desk",
+   "cooler-cans-ice",
+   "wooden-rink-bleachers",
+   "public-skate-arena",
+   "net-crease-lowangle"
+  ],
+  "look": "printing receipt + NEW odometer beat (rolling drums, FIVE DIGITS stamp)"
+ },
+ {
+  "date": "2026-12-27",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Tourney morning: 7 AM puck drop, up at 4:52",
+  "reel": "reel-b-4am-tourney-morning",
+  "headline": "7 AM puck drop. Up at 4:52.",
+  "time_et": "16:47",
+  "sound": "4am, A# major 77 bpm, I-IV-vi-V; lead Electric Piano 1, answer Vibraphone, bass Acoustic Bass; lead doubled in diatonic sixths below for the last 2 bars before 15.7s (6 notes); key change up a whole step at 15.6s (pivot G7 -> C); music box starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "cars-rain-night-wheels",
+   "coffee-pour-dark-cup",
+   "dashboard-night-drive",
+   "dark-road-predawn",
+   "parking-lot-snow-night",
+   "empty-bleachers-night",
+   "stick-puck-scratched-ice"
+  ],
+  "look": "timeline + lines, new rain-wheels lead clip"
+ },
+ {
+  "date": "2026-12-27",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Lost by one: car ride home, talk about it or stay quiet",
+  "reel": "reel-c-debate-car-ride-home",
+  "headline": "Lost by one. Car ride home: talk or quiet?",
+  "time_et": "19:39",
+  "sound": "debate, D# minor 120 bpm, i-III-VII-iv; lead Rock Organ, answer Brass Section, bass Electric Bass (pick); lead doubled in diatonic sixths below for the last 2 bars before 15.5s (10 notes); arena-organ chromatic climb + snare roll into 15.4s; SFX buzz_gameshow_in, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "car-interior-night",
+   "highway-night-drive",
+   "parking-structure-night-lit",
+   "dashboard-night-drive",
+   "net-closeup-snow"
+  ],
+  "look": "versus split + where-I-land meter"
  }
 ]

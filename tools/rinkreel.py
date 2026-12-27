@@ -54,7 +54,7 @@ Payment request (added Dec 23): {"kind": "request", "from": "TEAM PARENT", "amou
 "paid": [5, 11], "of": 14, "bar_note": "...", "buttons": ["PAY", "DECLINE"], "start", "step", "lines"} - an original
 payment-request card (role initials avatar, huge Anton amount, memo, notched PAID-so-far bar that ticks up family by
 family, then PAY / DECLINE buttons as the two sides); bell-notification SFX in, soft pop per family, ding on buttons.
-Beat kinds: hook | lines | request | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
+Beat kinds: hook | lines | odometer | request | chat | tag | board | scoreboard | timeline | meter | checklist | side | versus (true split screen: {"a": {"shot", "label", "line"}, "b": {...},
 "b_delay": 1.6}; A top half, B bottom half, diagonal seam + VS badge, added Dec 14) | clock ("time": "4:47 AM", plus lines) | panel (receipt / fieldcard,
 same "panel" dict as footage.py) | end (big question, optional "choices", follow line).
 Snow (added Dec 24): top-level "snow": true or {"density", "wind"} lays a seeded three-layer parallax snowfall
@@ -68,6 +68,11 @@ Door hanger (added Dec 26): {"kind": "hanger", "a": {"top": "PLEASE", "big": ["L
 name or logo) drops onto the knob and swings to rest on side A (accent red); a three-rap door knock lands and the card
 flips over edge-on to side B (blue), then settles. Pick-a-side for tournament-hotel dilemmas. Arena choir: "music":
 {"choir": true} (music.py choir) - debate/topical styles get it automatically ~70% of seeds.
+Odometer (added Dec 27): {"kind": "odometer", "label": "SEASON TO DATE", "from": 9855.10, "to": 10174.62, "start": 0.5,
+"roll": 2.4, "milestone": 10000, "stamp": "FIVE DIGITS.", "lines": [...], "sub": "..."} - mechanical rolling-digit drums
+(cents drum spins with motion blur, higher drums turn only on the carry, dim leading zeros light up when reached);
+synthesized odometer clicks on every ten-dollar turn; crossing "milestone" pops the stamp, sounds the horn and fires the
+music's brass fanfare (music.py fanfare_at). Total-milestone episodes of The Season Ledger.
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
@@ -585,6 +590,8 @@ def build_beat(beat, accent, follow, is_last):
         els += hanger_els(beat, accent, x, y)
     elif kind == "scoreboard":
         els += scoreboard_els(beat, accent, x, y)
+    elif kind == "odometer":
+        els += odometer_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -992,6 +999,164 @@ def printing_receipt(beat, accent):
         d.text((35, 75), txt, font=f, fill=WHITE, anchor="lm")
         img = img.rotate(-6, expand=True, resample=Image.BICUBIC)
         els.append(El(img, W - SIDE - img.width - 150, min(bottom + 10, SAFE_BOTTOM - img.height), t_count, "pop"))
+    return els
+
+
+# ------------------------------------------------------------------ odometer (Dec 27)
+def _odo_strip(cw, ch, f, col):
+    """Vertical drum strip 0..9,0 (11 cells) in Anton on a dark drum face with a curved shade."""
+    img = Image.new("RGBA", (cw, ch * 11), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for k in range(11):
+        d.text((cw // 2, k * ch + ch // 2 + 4), str(k % 10), font=f, fill=col, anchor="mm")
+    return img
+
+
+def _odo_drum_face(cw, ch):
+    """Cylinder shading for one drum window: darker at top/bottom, bright band in the middle."""
+    a = np.zeros((ch, cw, 4), np.uint8)
+    yy = np.linspace(-1, 1, ch)[:, None]
+    shade = (np.abs(yy) ** 1.6 * 230).astype(np.uint8)
+    a[:, :, 3] = np.repeat(shade, cw, axis=1)
+    return Image.fromarray(a, "RGBA")
+
+
+def odometer_els(beat, accent, x, y):
+    """(Dec 27) 'odometer' beat: a mechanical rolling-digit counter (car-odometer drums) for the
+    running season total. Each digit is its own drum; the cents drum spins continuously (with
+    vertical motion blur when fast) and every higher drum only turns while the drum below it
+    rolls 9 -> 0, like the real mechanism. Leading zeros stay dimmed until the value reaches them,
+    so crossing a milestone (e.g. $10,000) visibly lights a new drum; at that moment a red stamp
+    ("stamp") pops, the music fires its brass fanfare (music.py fanfare_at) and the rink horn
+    sounds. A synthesized odometer click ticks every time the tens-of-dollars drum turns.
+    Spec: {"kind": "odometer", "label": "SEASON TO DATE", "from": 9855.10, "to": 10174.62,
+           "start": 0.5, "roll": 2.4, "milestone": 10000, "stamp": "FIVE DIGITS.", "lines": [...], "sub": "..."}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=150, min_size=118)
+        els += rows
+    y += 40
+    a, b = float(beat["from"]), float(beat["to"])
+    nint = len(str(int(max(a, b))))
+    exps = list(range(nint + 1, -1, -1))           # exponents in cents: 10^(nint+1) .. 10^0
+    cw, ch, gap = 92, 170, 8
+    f = F(ANTON, 150)
+    groups = []                                    # (kind, exp) left to right incl. comma / dot
+    for k, e in enumerate(exps):
+        groups.append(("d", e))
+        dollars_exp = e - 2
+        if dollars_exp == 3:
+            groups.append(("sep", ","))
+        if e == 2:
+            groups.append(("sep", "."))
+    sep_w = 46
+    dw = sum(cw + gap if g[0] == "d" else sep_w for g in groups)
+    pw = dw + 120
+    ph = ch + 150
+    base = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(base)
+    d.rounded_rectangle([0, 0, pw - 1, ph - 1], 26, fill=(10, 12, 16, 228), outline=(70, 76, 86, 255), width=3)
+    lab = beat.get("label", "SEASON TO DATE").upper()
+    d.text((34, 40), lab, font=F(INTER_XB, 40), fill=(255, 214, 90), anchor="lm")
+    d.text((34, ph - 32), "$", font=F(INTER_XB, 34), fill=(170, 176, 186), anchor="lm")
+    gx = 60
+    cells = []
+    for g in groups:
+        if g[0] == "d":
+            d.rounded_rectangle([gx, 78, gx + cw, 78 + ch], 10, fill=(236, 232, 222, 255) if g[1] < 2 else (24, 26, 30, 255))
+            cells.append((gx, g[1]))
+            gx += cw + gap
+        else:
+            d.text((gx + sep_w // 2 - 4, 78 + ch - 20), g[1], font=F(ANTON, 90), fill=WHITE, anchor="ms")
+            gx += sep_w
+    if x - 10 + pw > W - SIDE:
+        raise ValueError(f"odometer too wide ({pw}px)")
+    els.append(El(base, x - 10, y, 0.1, "slide"))
+    strip_w = _odo_strip(cw, ch, f, (250, 250, 250, 255))
+    strip_dim = _odo_strip(cw, ch, f, (95, 98, 105, 255))
+    strip_cents = _odo_strip(cw, ch, f, (20, 20, 24, 255))
+    face = _odo_drum_face(cw, ch)
+    s0, roll = beat.get("start", 0.5), beat.get("roll", 2.4)
+    fps_s = 20
+
+    def ease(u):
+        u = min(1.0, max(0.0, u))
+        return 4 * u ** 3 if u < 0.5 else 1 - (-2 * u + 2) ** 3 / 2
+
+    def val(u):
+        return a + (b - a) * ease(u)
+
+    def drum_positions(vc):
+        """Real odometer cascade: the cents drum turns continuously; drum e turns only while drum
+        e-1 is rolling from 9 to 0, i.e. the carry fraction passes up through every drum showing 9."""
+        pos, carry = {}, 0.0
+        for e in range(0, max(exps) + 1):
+            if e == 0:
+                p = vc % 10
+                pos[0] = p
+                carry = max(0.0, p - 9)
+                continue
+            dgt = math.floor(vc / 10 ** e) % 10
+            pos[e] = dgt + carry
+            carry = carry if dgt == 9 else 0.0
+        return pos
+
+    n = int(roll * fps_s)
+    prev = None
+    mil = beat.get("milestone")
+    t_mil = None
+    for j in range(n + 1):
+        u = j / n
+        v = val(u)
+        vc = round(v * 100, 4)
+        speed_vc = abs(val(min(1, u + 1 / n)) - v) * 100
+        row = Image.new("RGBA", (dw, ch), (0, 0, 0, 0))
+        dp = drum_positions(vc)
+        for cx, e in cells:
+            p = dp[e]
+            lead_zero = 10 ** e > vc and e > 2
+            strip = strip_cents if e < 2 else (strip_dim if lead_zero else strip_w)
+            off = int(round(p * ch)) % (10 * ch)
+            cell = strip.crop((0, off, cw, off + ch))
+            sp = speed_vc / 10 ** e * ch       # px per state
+            if sp > 6 and j < n:
+                arr = np.array(cell)
+                k_ = int(min(61, sp * 0.5)) | 1
+                arr = cv2.blur(arr, (1, k_))
+                cell = Image.fromarray(arr, "RGBA")
+            cell = Image.alpha_composite(cell, face)
+            row.alpha_composite(cell, (cx - 60, 0))
+        st = 0.1 if j == 0 else s0 + (j - 1) * roll / n
+        nxt = s0 + j * roll / n if j < n else None
+        els.append(El(row, x - 10 + 60, y + 78, st, "slide" if j == 0 else "none", until=nxt))
+        if mil is not None and t_mil is None and prev is not None and prev < mil <= v:
+            t_mil = st
+        prev = v
+    # click every time the tens-of-dollars drum turns (thinned to >= 45 ms apart, max 26)
+    clicks, last = [], -1
+    for j in range(1, 401):
+        u0, u1 = (j - 1) / 400, j / 400
+        if math.floor(val(u1) / 10) != math.floor(val(u0) / 10):
+            tt = s0 + u1 * roll
+            if tt - last >= 0.045:
+                clicks.append(beat["t0"] + tt)
+                last = tt
+    beat["_odo_clicks"] = clicks[:26]
+    beat["_odo_end"] = beat["t0"] + s0 + roll
+    stamp_at = t_mil if t_mil is not None else s0 + roll
+    if t_mil is not None:
+        beat["_odo_mil"] = beat["t0"] + t_mil
+    if beat.get("stamp"):
+        fS = F(ANTON, 92)
+        txt = beat["stamp"].upper()
+        img = Image.new("RGBA", (tw(fS, txt) + 90, 160), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(img)
+        dd.rounded_rectangle([10, 10, tw(fS, txt) + 70, 150], 16, fill=tuple(accent) + (255,), outline=WHITE, width=5)
+        dd.text((40, 80), txt, font=fS, fill=WHITE, anchor="lm")
+        img = img.rotate(5, expand=True, resample=Image.BICUBIC)
+        els.append(El(img, x + 10, y + ph + 26, stamp_at + 0.05, "pop"))
+    if beat.get("sub"):
+        els.append(El(body_box([beat["sub"]], 48), x, y + ph + 220, s0 + roll + 0.35, "slide"))
     return els
 
 
@@ -1604,6 +1769,7 @@ def audio_plan(spec, total):
     beats = spec["beats"]
     accents = [b["t0"] for b in beats if b["t0"] > 0.2]
     sfx, bed = [("impact_bass_short", 0.3, -6)], None
+    fanfare = []  # (Dec 27) milestone fanfare times (music.make fanfare_at)
     climb = []   # (Dec 19) times the arena-organ climb resolves on (music.compose climb_to)
     for k, b in enumerate(beats[1:], 1):
         sfx.append(("whoosh_fast" if k % 2 else "whoosh_small_sweep", max(0, b["t0"] - 0.22), -9))
@@ -1686,6 +1852,13 @@ def audio_plan(spec, total):
             sfx.append(("whoosh_small_sweep", b["_hang_flip"] - 0.05, -12))
             sfx.append(("page_turn", b["_hang_flip"] + 0.2, -10))
             accents.append(b["_hang_flip"] + 0.21)
+        if b.get("kind") == "odometer" and b.get("_odo_clicks") is not None:   # (Dec 27) drum clicks, horn + fanfare on the milestone
+            sfx += [("odometer_click", t, -11 - (3 if j % 2 else 0)) for j, t in enumerate(b["_odo_clicks"])]
+            sfx.append(("hit_wood_hard", b["_odo_end"], -12))
+            if b.get("_odo_mil") is not None:
+                sfx.append(("horn_hockey_buzzer", b["_odo_mil"] + 0.02, -13))
+                fanfare.append(b["_odo_mil"])
+                accents.append(b["_odo_mil"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -1694,6 +1867,7 @@ def audio_plan(spec, total):
     if style == "debate" and not climb and len(beats) > 2:   # debate: climb into the end card
         climb.append(beats[-1]["t0"])
     spec["_climb"] = climb + list(m.get("climb", []))
+    spec["_fanfare"] = fanfare + list(m.get("fanfare", []))
     # (Dec 20) stop-time break into the end card for every style without a climb there
     stops = list(m.get("stops", []))
     if not m.get("no_stop") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
@@ -1809,7 +1983,7 @@ def build(spec, out):
                       climb_to=spec.get("_climb", []), stops=spec.get("_stops", []),
                       fireside=bool(spec.get("music", {}).get("fireside")),
                       lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []),
-                      choir=spec.get("music", {}).get("choir"))
+                      choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
@@ -1844,6 +2018,10 @@ def build(spec, out):
                 ck = b.get("checked", [True] * len(b["rows"]))
                 b["srt"] = (b.get("title", "") + ": " + "; ".join(("[x] " if c else "[ ] ") + r for r, c in zip(b["rows"], ck))
                             + ". " + " ".join(b.get("lines", []))).replace("*", "")
+            if b.get("kind") == "timeline" and not b.get("srt"):   # (Dec 27) timeline beats had empty captions
+                b["srt"] = " ".join(f"{tm} {tx}" for tm, tx in b["rows"]) + (" " + " ".join(b.get("lines", [])) if b.get("lines") else "")
+            if b.get("kind") == "odometer" and not b.get("srt"):   # (Dec 27)
+                b["srt"] = (" ".join(b.get("lines", [])) + f" ${b['from']:,.2f} rolls to ${b['to']:,.2f}. " + b.get("stamp", "") + " " + b.get("sub", "")).replace("*", "").strip()
             if b.get("kind") == "request" and not b.get("srt"):   # (Dec 23)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Payment request from {b.get('from', 'team parent').lower()}: "
                             f"{b.get('amount', '')}. {b.get('memo', '')} Paid {b.get('paid', [0, 0])[1]} of {b.get('of', 14)}. "

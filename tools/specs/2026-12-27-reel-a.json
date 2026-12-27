@@ -1,0 +1,135 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "streetlight-snowfall",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hotel-service-bell-desk",
+   "dur": 3.4,
+   "start": 2.8
+  },
+  {
+   "id": "cooler-cans-ice",
+   "dur": 3.8,
+   "start": 1.0
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "public-skate-arena",
+   "dur": 3.4,
+   "move": "out"
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 5.4,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 16",
+   "lines": [
+    "TOURNEY DAY.",
+    "WE HIT *$10,000.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.0,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 16",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 16 \u00b7 TOURNEY DAY",
+    "subtitle": "Sunday. First puck drop 7:00 AM.",
+    "rows": [
+     [
+      "Hotel, one night",
+      "$154.00"
+     ],
+     [
+      "Hotel waffle (free)",
+      "$0.00"
+     ],
+     [
+      "Rink parking",
+      "$10.00"
+     ],
+     [
+      "Gate fee, 2 adults",
+      "$16.00"
+     ],
+     [
+      "Tourney T-shirt",
+      "$28.00"
+     ],
+     [
+      "Coffee x3, snack bar",
+      "$11.85"
+     ],
+     [
+      "Lunch between games",
+      "$58.40"
+     ],
+     [
+      "Gas, there and back",
+      "$41.27"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$319.52"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.68
+    }
+   },
+   "srt": "Hotel, one night $154.00. Hotel waffle (free) $0.00. Rink parking $10.00. Gate fee, 2 adults $16.00. Tourney T-shirt $28.00. Coffee x3, snack bar $11.85. Lunch between games $58.40. Gas, there and back $41.27. Total $319.52."
+  },
+  {
+   "t0": 10.0,
+   "t1": 16.0,
+   "kind": "odometer",
+   "lines": [
+    "SEASON TO DATE:"
+   ],
+   "label": "SINCE SEPTEMBER 1",
+   "from": 9855.1,
+   "to": 10174.62,
+   "start": 0.5,
+   "roll": 2.6,
+   "milestone": 10000,
+   "stamp": "FIVE DIGITS.",
+   "sub": "Somewhere around the T-shirt.",
+   "srt": "Season to date: $9,855.10 rolls to $10,174.62. Five digits. Somewhere around the T-shirt."
+  },
+  {
+   "t0": 16.0,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "WHAT'S YOUR",
+    "*SEASON NUMBER?*"
+   ],
+   "choices": [
+    "A  I KNOW IT TO THE CENT",
+    "B  NOT COUNTING. ON PURPOSE."
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 2716
+ }
+}
