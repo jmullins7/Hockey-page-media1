@@ -53,6 +53,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                fires it when the running total crosses its "milestone".
   garage     - (Dec 14) surf/garage: tremolo-picked clean guitar, baritone/tenor sax answers,
                palm-muted chugs, floor-tom surf beat, spring-reverb slap. Pick with music.style.
+  tapestop   - (Dec 28) any style: music.make(..., tapestop=[(stop_at, resume_at)]) = a real tape stop on the
+               rendered band (rate ramps 1 -> 0 over 0.5 s, pitch and speed fall together, level sags), silence,
+               then the band drops back in on its own timeline. rinkreel's replay beat fires it on the pause.
+  fieldguide (Dec 28) palette: + harp (46) / celesta (8) answer and English horn (69) lead options.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
 and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
 
@@ -73,6 +77,7 @@ Needs: apt-get install fluidsynth; pip install pretty_midi.
 import json, math, os, random, shutil, subprocess, sys, tempfile
 
 import pretty_midi as pm
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -133,7 +138,7 @@ STYLES = {
     # pizzicato/col-legno steps creeping up chromatically, the nature-doc "sneaking up on the
     # specimen" figure, under bars 1..n-2; timpani roll into the end card.
     "fieldguide": dict(bpm=(84, 100), modes=["major", "minor"], swing=0.0,
-                       lead=[73, 71, 68, 72], answer=[12, 45, 70], bass=[45], kit=[48]),
+                       lead=[73, 71, 68, 72, 69], answer=[12, 45, 70, 46, 8], bass=[45], kit=[48]),  # Dec 28: + English horn lead, harp / celesta answers
     "4am": dict(bpm=(70, 82), modes=["major", "minor"], swing=0.6,
                 lead=[4, 5, 11, 0], answer=[11, 4, 24, 108, 10], bass=[33, 32], kit=[0, 32]),  # Dec 21: + music-box answer  # Dec 19: felt grand lead, kalimba answer
     # Dec 20: + clavinet lead (7) and distortion-guitar answer (30) options
@@ -741,8 +746,41 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                     "-ac", "2", "-ar", str(SR), out], check=True)
 
 
+def tape_stop(wav, pairs, ramp=0.5):
+    """(Dec 28) a REAL tape stop on the rendered band: for each (stop_at, resume_at) the playback rate
+    ramps from 1 to 0 over `ramp` seconds ending at stop_at (pitch and speed fall together, like a reel
+    losing power - read-head position integrates the rate, linear interpolation), the band is silent until
+    resume_at, then comes back in on its own timeline (sample-exact, 6 ms fade-in). In-place, float32."""
+    if not pairs:
+        return
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    n = len(x)
+    for stop_at, resume_at in pairs:
+        a = int(max(0.0, stop_at - ramp) * SR)
+        b = min(n, int(stop_at * SR))
+        c = min(n, int(resume_at * SR))
+        if b - a < 64:
+            continue
+        u = np.arange(b - a, dtype=np.float64) / (b - a)
+        rate = (1 - u) ** 1.7
+        pos = a + np.cumsum(rate)
+        i0 = np.clip(pos.astype(np.int64), 0, n - 2)
+        fr_ = (pos - i0)[:, None]
+        seg = x[i0] * (1 - fr_) + x[i0 + 1] * fr_
+        seg *= np.linspace(1.0, 0.0, len(seg))[:, None] ** 0.35   # level sags with the motor
+        x[a:b] = seg
+        x[b:c] = 0
+        f = min(int(0.006 * SR), n - c)
+        if f > 0:
+            x[c:c + f] *= np.linspace(0, 1, f)[:, None]
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", wav],
+                   input=x.astype(np.float32).tobytes(), check=True)
+
+
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None, fanfare_at=()):
+         lift_to=(), choir=None, fanfare_at=(), tapestop=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
@@ -751,6 +789,10 @@ def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)
+        if tapestop:
+            tape_stop(mus, tapestop)
+            info["tapestop"] = "tape stop (speed+pitch ramp to 0 over 0.5 s) at " + ", ".join(f"{a:.1f}s" for a, _ in tapestop) + \
+                               ", band back in at " + ", ".join(f"{b_:.1f}s" for _, b_ in tapestop)
         inputs, chains, labels = ["-i", mus], [], []
         k = 1
         if style == "garage":  # a touch of spring-reverb slap + warmth

@@ -85,3 +85,5 @@ Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore)
 - cars-rain-night-wheels: Mixkit video 28112 "Cars parking in the rain" (Mixkit Stock Video Free License; downloaded at build time, not redistributed). Added 2026-12-27.
 - parking-structure-night-lit: Mixkit video 40735 "Building parking lot in the city at night" (Mixkit Stock Video Free License; downloaded at build time, not redistributed). Added 2026-12-27.
 - sfx/odometer_click.ogg: original, synthesized in numpy for this repo on 2026-12-27 (no third-party audio).
+- 2026-12-28 clips (Mixkit Stock Video Free License, not redistributed; listed in library.json): tv-remote-changing-channels (Mixkit 14648, hand + remote only, TV defocused), washer-drum-laundry-spinning (Mixkit 45121, no people, no labels), tv-static-dark-room (Mixkit 46291, no people)
+- 2026-12-28 SFX (Mixkit Sound Effects Free License): tape_rewind (Mixkit 1093 "Rewind", first 1.1 s, faded)

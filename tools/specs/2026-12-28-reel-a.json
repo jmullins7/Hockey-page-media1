@@ -1,0 +1,116 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "tv-remote-changing-channels",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 4.0
+  },
+  {
+   "id": "tv-static-dark-room",
+   "dur": 4.0,
+   "start": 1.0
+  },
+  {
+   "id": "hands-phone-dark-table",
+   "dur": 4.0,
+   "start": 0.5
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 4.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE No. 19",
+   "lines": [
+    "ONE SHIFT.",
+    "*9 VIEWS.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.4,
+   "kind": "lines",
+   "flash": true,
+   "lines": [
+    "THE LIVESTREAM",
+    "*REWINDER*"
+   ],
+   "sub": "Habitat: the couch. Monday, 6:12 AM."
+  },
+  {
+   "t0": 6.4,
+   "t1": 14.4,
+   "kind": "replay",
+   "shot": "hockey-skater-dark-rink",
+   "opts": {
+    "start": 1.0
+   },
+   "title": "TOURNEY STREAM",
+   "period": "P2",
+   "clock": "08:41",
+   "count_from": 6,
+   "rewinds": 3,
+   "start": 0.6,
+   "play": 1.1,
+   "rw": 0.55,
+   "lines": [
+    "THE BACKCHECK.",
+    "*AGAIN.*"
+   ],
+   "sub": "Paused on the one frame where he's wide open."
+  },
+  {
+   "t0": 14.4,
+   "t1": 18.4,
+   "kind": "checklist",
+   "title": "FIELD MARKS",
+   "rows": [
+    "Knows the timestamp",
+    "Screenshots the score",
+    "Clips sent to Grandma",
+    "Narrates to a sleeper"
+   ],
+   "checked": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "start": 0.3,
+   "step": 0.8
+  },
+  {
+   "t0": 18.4,
+   "t1": 22.4,
+   "kind": "end",
+   "lines": [
+    "WHICH SPECIES",
+    "*ARE YOU?*"
+   ],
+   "choices": [
+    "A  REWATCH EVERY SHIFT",
+    "B  NEVER WATCH IT BACK"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 3120
+ }
+}

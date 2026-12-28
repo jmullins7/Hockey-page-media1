@@ -153,7 +153,8 @@
    "license": "CC BY-SA 4.0",
    "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_puck_in_broken_plexiglass.jpg",
-   "added": "2026-12-13"
+   "added": "2026-12-13",
+   "do_not_use": "puck shows a printed gold logo mark (flagged 2026-12-28)"
   },
   {
    "id": "rink-doorway-silhouettes",
@@ -1225,6 +1226,53 @@
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/parking/ (video 40735, Building parking lot in the city at night; lit multi-storey car park behind a fence, tiny distant figures only, no signage legible; 8.2 s)",
    "added": "2026-12-27"
+  },
+  {
+   "id": "tv-remote-changing-channels",
+   "url": "https://assets.mixkit.co/videos/14648/14648-720.mp4",
+   "tags": [
+    "tv",
+    "remote",
+    "living-room",
+    "night",
+    "couch",
+    "replay",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/television/ (video 14648, TV remote control changing channels; hand + remote close-up, TV fully defocused behind, no brand legible; 12.8 s)",
+   "added": "2026-12-28"
+  },
+  {
+   "id": "washer-drum-laundry-spinning",
+   "url": "https://assets.mixkit.co/videos/45121/45121-720.mp4",
+   "tags": [
+    "laundry",
+    "washer",
+    "gear",
+    "home",
+    "morning",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/washing-machine/ (video 45121, Washing machine spinning with dirty laundry; drum close-up, no people, no labels; 20.7 s)",
+   "added": "2026-12-28"
+  },
+  {
+   "id": "tv-static-dark-room",
+   "url": "https://assets.mixkit.co/videos/46291/46291-720.mp4",
+   "tags": [
+    "tv",
+    "static",
+    "dark",
+    "night",
+    "replay",
+    "screen",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/television/ (video 46291, TV static playing on a TV screen in a dark room; old CRT, no people, no brand; 13 s)",
+   "added": "2026-12-28"
   }
  ]
 }

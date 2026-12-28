@@ -1363,5 +1363,52 @@
    "net-closeup-snow"
   ],
   "look": "versus split + where-I-land meter"
+ },
+ {
+  "date": "2026-12-28",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Participation medal after a tourney loss: keep them or skip them",
+  "post": "post-participation-medal",
+  "headline": "Participation medals: keep them, or skip them?",
+  "time_et": "08:58",
+  "sound": "n/a",
+  "shots": "['stick-puck-ice']"
+ },
+ {
+  "date": "2026-12-28",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 19: The Livestream Rewinder",
+  "reel": "reel-a-field-guide-livestream-rewinder",
+  "headline": "One shift. 9 views.",
+  "time_et": "12:16",
+  "sound": "fieldguide, F# minor 100 bpm, i-VII-VI-VII; lead English Horn, answer Orchestral Harp, bass Pizzicato Strings; lead doubled in diatonic thirds above for the last 2 bars before 18.5s (8 notes); band stops 2 beats before 18.4s, slams back on kick+crash+stab; pizzicato tiptoe steps + timpani roll; tape stop (speed+pitch ramp to 0 over 0.5 s) at 13.1s, band back in at 14.4s; SFX camera_shutter_click, chat_pop_dry, crowd_ambient_sports, impact_bass_short, pencil_check, tape_rewind, whistle_ref_short, whoosh_fast, whoosh_light_pop, whoosh_small_sweep",
+  "shots": "['empty-bleachers-night', 'tv-remote-changing-channels', 'wooden-rink-bleachers', 'tv-static-dark-room', 'hands-phone-dark-table', 'net-crease-lowangle'] + replay window: hockey-skater-dark-rink",
+  "look": "NEW replay player beat (real footage in a stream-player window, rewinds x3 with VHS streaks, WATCHED counter, pause + tape stop) + field-marks checklist"
+ },
+ {
+  "date": "2026-12-28",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Monday after the tourney: the bag is still in the trunk, 5:02 AM before work",
+  "reel": "reel-b-4am-bag-in-the-trunk",
+  "headline": "Tourney bag. Still in the trunk.",
+  "time_et": "16:31",
+  "sound": "4am, D minor 82 bpm, i-iv-VII-III; lead Electric Piano 2, answer Kalimba, bass Acoustic Bass; nylon guitar arpeggio (up); music box starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep",
+  "shots": "['parking-lot-snow-night', 'frosted-windshield', 'washer-drum-laundry-spinning', 'coffee-pour-dark-cup', 'streetlight-snowfall', 'stick-puck-scratched-ice']",
+  "look": "clock + timeline, new washer-drum clip"
+ },
+ {
+  "date": "2026-12-28",
+  "series": "Topical one-off (post-tourney Monday)",
+  "format": "reel",
+  "item": "Optional skate the day after a 4-game tourney weekend: go or rest",
+  "reel": "reel-c-optional-skate-after-tourney",
+  "headline": "4 games. 2 days. Skate tomorrow?",
+  "time_et": "19:27",
+  "sound": "topical, E minor 137 bpm, i-III-VII-iv; lead Rock Organ, answer Distortion Guitar, bass Electric Bass (pick); lead doubled in diatonic thirds above for the last 2 bars before 14.3s (10 notes); band stops 2 beats before 14.2s, slams back on kick+crash+stab; Choir Aahs swell (crescendo) into 14.3s, lands on the tonic; SFX chalk_write_short, chat_pop, chat_pop_dry, crowd_ambient_sports, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": "['hockey-skater-wide-rink', 'phone-texting-night-bokeh', 'phone-texting-city-night', 'rink-resurfacing-night', 'pucks-on-ice', 'net-closeup-snow']",
+  "look": "team chat + house-vote whiteboard + A/B end card"
  }
 ]

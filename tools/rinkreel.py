@@ -73,6 +73,11 @@ Odometer (added Dec 27): {"kind": "odometer", "label": "SEASON TO DATE", "from":
 (cents drum spins with motion blur, higher drums turn only on the carry, dim leading zeros light up when reached);
 synthesized odometer clicks on every ten-dollar turn; crossing "milestone" pops the stamp, sounds the horn and fires the
 music's brass fanfare (music.py fanfare_at). Total-milestone episodes of The Season Ledger.
+Replay (added Dec 28): {"kind": "replay", "shot": "<id>", "opts": {"start": 2}, "title": "TOURNEY STREAM", "period": "P2",
+"clock": "08:41", "count_from": 7, "rewinds": 3, "start": 0.6, "play": 1.0, "rw": 0.5, "lines": [...], "sub": "..."} - an
+original stream-player card with REAL footage playing in its window: plays the moment, rewinds it at speed (rewind glyph,
+VHS tracking streaks, tape-rewind SFX, WATCHED xN counter +1), plays it again, then freezes on pause while the music does a
+real tape stop (pitch + speed ramp to zero, music.py tapestop) and comes back in on the next beat. Room behind is blurred.
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
@@ -592,6 +597,8 @@ def build_beat(beat, accent, follow, is_last):
         els += scoreboard_els(beat, accent, x, y)
     elif kind == "odometer":
         els += odometer_els(beat, accent, x, y)
+    elif kind == "replay":
+        els += replay_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -1721,6 +1728,234 @@ def board_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ replay player (Dec 28)
+RP_TOP, RP_BOT = 86, 170          # chrome strip heights above / below the video window
+
+
+def _tri(d, pts, fill):
+    d.polygon([tuple(p) for p in pts], fill=fill)
+
+
+def _rw_glyph(scale=1.0, fwd=False):
+    """Big double-triangle rewind (or fast-forward) glyph on a dark pill, drawn as polygons."""
+    s = int(150 * scale)
+    img = Image.new("RGBA", (s * 2 + 120, s + 80), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, img.width - 1, img.height - 1], (s + 80) // 2, fill=(8, 10, 14, 170))
+    cy = img.height // 2
+    for k in range(2):
+        x0 = 60 + k * s
+        if fwd:
+            _tri(d, [(x0, cy - s // 2), (x0, cy + s // 2), (x0 + s, cy)], (255, 255, 255, 245))
+        else:
+            _tri(d, [(x0 + s, cy - s // 2), (x0 + s, cy + s // 2), (x0, cy)], (255, 255, 255, 245))
+    return img
+
+
+def _pause_glyph():
+    img = Image.new("RGBA", (230, 230), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, 229, 229], fill=(8, 10, 14, 170))
+    d.rounded_rectangle([70, 58, 102, 172], 8, fill=WHITE + (245,))
+    d.rounded_rectangle([128, 58, 160, 172], 8, fill=WHITE + (245,))
+    return img
+
+
+def _hms(sec):
+    sec = int(max(0, sec))
+    return f"{sec // 3600}:{sec // 60 % 60:02d}:{sec % 60:02d}"
+
+
+def _replay_chrome(beat, accent, pw, ph, ww, wh):
+    """Original stream-player bezel (no real app's name, logo or colours) with a transparent hole
+    where the footage plays: REPLAY badge + stream title on top, scrub strip drawn per state below."""
+    img = Image.new("RGBA", (pw + 40, ph + 44), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([14, 22, pw + 14, ph + 22], 40, fill=(0, 0, 0, 190))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(16)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([4, 4, pw, ph], 40, fill=(14, 16, 22, 246), outline=(255, 255, 255, 40), width=2)
+    # badge + title
+    f = F(INTER_XB, 32)
+    lab = beat.get("badge", "REPLAY")
+    bw_ = tw(f, lab) + 74
+    d.rounded_rectangle([30, 22, 30 + bw_, 70], 10, fill=tuple(accent) + (255,))
+    d.ellipse([46, 38, 62, 54], fill=WHITE)
+    d.text((74, 46), lab, font=f, fill=WHITE, anchor="lm")
+    d.text((50 + bw_, 46), beat.get("title", "TOURNEY STREAM").upper(), font=F(INTER_XB, 30), fill=(150, 156, 168), anchor="lm")
+    # punch the video window (rounded) out of the bezel
+    hole = Image.new("L", img.size, 0)
+    ImageDraw.Draw(hole).rounded_rectangle([22, RP_TOP, 22 + ww, RP_TOP + wh], 18, fill=255)
+    a = np.array(img)
+    a[:, :, 3] = (a[:, :, 3].astype(np.float32) * (1 - np.array(hole, np.float32) / 255)).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+def _replay_strip(beat, accent, pw, p, src_t, count):
+    """Scrub bar + stream time + game clock + 'WATCHED xN' counter for one state."""
+    img = Image.new("RGBA", (pw - 20, RP_BOT - 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0, x1, yb = 20, pw - 44, 22
+    d.rounded_rectangle([x0, yb, x1, yb + 12], 6, fill=(70, 74, 86, 255))
+    d.rounded_rectangle([x0, yb, x0 + int((x1 - x0) * min(1, p + 0.12)), yb + 12], 6, fill=(120, 124, 136, 255))
+    px = x0 + int((x1 - x0) * p)
+    d.rounded_rectangle([x0, yb, px, yb + 12], 6, fill=tuple(accent) + (255,))
+    d.ellipse([px - 17, yb - 11, px + 17, yb + 23], fill=WHITE)
+    fm = F(MONO_B, 36)
+    tot = beat.get("length", 7440)
+    tt_ = _hms(p * tot)
+    d.text((x0, yb + 50), tt_, font=fm, fill=(214, 218, 226))
+    clk = beat.get("clock")
+    if clk:   # game clock after the stream time; sized so it never runs under the counter chip
+        mm, ss = (int(v) for v in clk.split(":"))
+        left = max(0, mm * 60 + ss - int(src_t))
+        d.text((x0 + tw(fm, tt_) + 34, yb + 50), f"{beat.get('period', 'P2')} {left // 60:02d}:{left % 60:02d}", font=fm, fill=(150, 156, 168))
+    cl = f"{beat.get('counter', 'WATCHED')} x{count}"
+    fc = F(INTER_XB, 34)
+    cw_ = tw(fc, cl) + 40
+    d.rounded_rectangle([x1 - cw_ + 18, yb + 44, x1 + 18, yb + 98], 12, fill=(255, 255, 255, 236))
+    d.text((x1 - cw_ // 2 + 18, yb + 71), cl, font=fc, fill=(20, 22, 28), anchor="mm")
+    return img
+
+
+def replay_schedule(beat):
+    """Piecewise map: beat time r -> (footage time, mode). The clip plays in to the moment, plays it,
+    rewinds it at speed (tape-rewind SFX), and plays it again - "rewinds" times - then freezes on pause."""
+    s0, play, rw, n = beat.get("start", 0.6), beat.get("play", 1.0), beat.get("rw", 0.5), beat.get("rewinds", 3)
+    segs = [(0.0, s0, "play", 0.0, s0)]
+    c = s0
+    for k in range(n):
+        segs.append((c, c + play, "play", s0, s0 + play))
+        segs.append((c + play, c + play + rw, "rw", s0 + play, s0))
+        c += play + rw
+    segs.append((c, c + play, "play", s0, s0 + play))
+    c += play
+    segs.append((c, 1e9, "pause", s0 + play, s0 + play))
+    return segs
+
+
+def replay_at(segs, r):
+    for a, b, mode, sa, sb in segs:
+        if a <= r < b:
+            u = 0.0 if mode == "pause" else (r - a) / (b - a)
+            if mode == "rw":
+                u = u * u * (3 - 2 * u)
+            return sa + (sb - sa) * u, mode
+    return segs[-1][3], "pause"
+
+
+def replay_els(beat, accent, x, y):
+    """(Dec 28) replay beat: an original stream-player card (REPLAY badge, title, scrub bar, stream time,
+    game clock, WATCHED xN counter) with REAL footage playing inside its window (rinkreel.build pastes it
+    per frame). The clip plays the moment, rewinds it at speed (big rewind glyph, VHS tracking streaks,
+    tape-rewind SFX, counter +1), plays it again, and finally freezes on a pause glyph while the music
+    does a real tape stop (music.make tapestop). Field Guide "rewatches the livestream" / any "we've
+    all seen this one 9 times" moment.
+    Spec: {"kind": "replay", "shot": "<library id>", "opts": {"start": 2.0}, "title": "TOURNEY STREAM",
+           "period": "P2", "clock": "08:41", "count_from": 7, "rewinds": 3, "start": 0.6, "play": 1.0,
+           "rw": 0.5, "at": 0.58, "lines": [...], "sub": "..."}"""
+    els = []
+    if beat.get("lines"):
+        rows, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=124, min_size=100)
+        els += rows
+        y += 30
+    pw = TEXT_W + 40
+    ww = pw - 44
+    wh = int(ww * 9 / 16)
+    ph = RP_TOP + wh + RP_BOT
+    px, py = x - 20, y
+    els.append(El(_replay_chrome(beat, accent, pw, ph, ww, wh), px, py, 0.0, "none"))
+    beat["_win"] = (px + 22, py + RP_TOP, ww, wh)
+    segs = replay_schedule(beat)
+    beat["_rp_segs"] = segs
+    end = beat["t1"] - beat["t0"]
+    p0, span = beat.get("at", 0.58), segs[-1][3] or 1.0
+    count = beat.get("count_from", 7)
+    states, step = [], 0.1
+    r = 0.0
+    rws = [a for a, b, m, sa, sb in segs if m == "rw"]
+    while r < end:
+        st, mode = replay_at(segs, r)
+        cnt = count + sum(1 for a in rws if a + 0.25 <= r)
+        states.append((r, st, cnt))
+        r += step
+    for k, (r, st, cnt) in enumerate(states):
+        nxt = states[k + 1][0] if k + 1 < len(states) else None
+        els.append(El(_replay_strip(beat, accent, pw, p0 + 0.04 * st / span, st, cnt), px + 10, py + RP_TOP + wh + 10, r, "none", until=nxt))
+    g = _rw_glyph(0.6)
+    gp = _pause_glyph()
+    wx, wy, _, _ = beat["_win"]
+    for a, b, m, sa, sb in segs:
+        if m == "rw":
+            els.append(El(g, wx + ww // 2 - g.width // 2, wy + wh // 2 - g.height // 2, a, "pop", until=b))
+        elif m == "pause" and a < end:
+            els.append(El(gp, wx + ww // 2 - gp.width // 2, wy + wh // 2 - gp.height // 2, a, "pop"))
+            beat["_rp_pause"] = beat["t0"] + a
+    beat["_rp_rws"] = [beat["t0"] + a for a in rws]
+    if beat.get("sub"):
+        els.append(El(body_box([beat["sub"]], 46), x, py + ph + 36, beat.get("sub_at", (segs[-1][0] if segs[-1][0] < end else 0.4)), "slide"))
+    return els
+
+
+class ReplayFeed:
+    """Frames for the replay window: a clip read once into a buffer (window-sized, cover-cropped)
+    so it can be played backwards; a photo gets a slow push-in keyed to the footage time."""
+
+    def __init__(self, beat, lib):
+        shot = {"id": beat["shot"], **beat.get("opts", {})}
+        self.kind, self.path = resolve(shot, lib)
+        self.ww, self.wh = beat["_win"][2], beat["_win"][3]
+        self.fx = shot.get("focus_x", 0.5)
+        need = max(s[4] for s in beat["_rp_segs"]) + 0.3
+        if self.kind == "photo":
+            self.still = cv2.imread(self.path)
+            return
+        cap = cv2.VideoCapture(self.path)
+        cap.set(cv2.CAP_PROP_POS_MSEC, float(shot.get("start", 0)) * 1000)
+        self.fps = cap.get(cv2.CAP_PROP_FPS) or 30
+        self.buf = []
+        while len(self.buf) < int(need * self.fps) + 2:
+            ok, fr = cap.read()
+            if not ok:
+                break
+            self.buf.append(self._fit(fr))
+        cap.release()
+
+    def _fit(self, fr, z=1.0):
+        sh, sw = fr.shape[:2]
+        sc = max(self.ww / sw, self.wh / sh) * z
+        vw, vh = self.ww / sc, self.wh / sc
+        cx = min(max(self.fx * sw, vw / 2), sw - vw / 2)
+        M = np.float32([[sc, 0, self.ww / 2 - sc * cx], [0, sc, self.wh / 2 - sc * sh / 2]])
+        return cv2.warpAffine(fr, M, (self.ww, self.wh), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT)
+
+    def get(self, t):
+        if self.kind == "photo":
+            return self._fit(self.still, 1.0 + 0.04 * t)
+        return self.buf[min(len(self.buf) - 1, max(0, int(t * self.fps)))]
+
+
+def replay_paste(fr, win, img, mode, r, lut):
+    """Paste the window footage into the graded frame (LUT only, so it reads as a screen). Rewind:
+    desaturated, brightened, with rolling VHS tracking bands that shear rows sideways + white noise lines."""
+    wx, wy, ww, wh = win
+    v = cv2.LUT(img, lut)
+    if mode == "rw":
+        g = cv2.cvtColor(cv2.cvtColor(v, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        v = cv2.addWeighted(v, 0.55, g, 0.45, 12)
+        rr = random.Random(int(r * 1000))
+        for k in range(3):
+            yc = int((r * (900 + 260 * k) + k * wh / 3) % wh)
+            hb = rr.randint(14, 40)
+            ys, ye = max(0, yc - hb), min(wh, yc + hb)
+            v[ys:ye] = np.roll(v[ys:ye], rr.randint(18, 60) * (1 if k % 2 else -1), axis=1)
+            v[max(0, yc - 2):min(wh, yc + 2)] = np.clip(v[max(0, yc - 2):min(wh, yc + 2)].astype(np.int16) + 120, 0, 255).astype(np.uint8)
+    elif mode == "pause":
+        v = cv2.addWeighted(v, 0.78, np.zeros_like(v), 0.22, 0)
+    fr[wy:wy + wh, wx:wx + ww] = v
+    return fr
+
+
 def ease_out(u):
     u = min(1.0, max(0.0, u))
     return 1 - (1 - u) ** 3
@@ -1769,6 +2004,7 @@ def audio_plan(spec, total):
     beats = spec["beats"]
     accents = [b["t0"] for b in beats if b["t0"] > 0.2]
     sfx, bed = [("impact_bass_short", 0.3, -6)], None
+    tapestop = []  # (Dec 28) (stop_at, resume_at) pairs for music.make tapestop
     fanfare = []  # (Dec 27) milestone fanfare times (music.make fanfare_at)
     climb = []   # (Dec 19) times the arena-organ climb resolves on (music.compose climb_to)
     for k, b in enumerate(beats[1:], 1):
@@ -1859,6 +2095,15 @@ def audio_plan(spec, total):
                 sfx.append(("horn_hockey_buzzer", b["_odo_mil"] + 0.02, -13))
                 fanfare.append(b["_odo_mil"])
                 accents.append(b["_odo_mil"])
+        if b.get("kind") == "replay" and b.get("_rp_rws") is not None:   # (Dec 28) tape rewind per rewind, tape stop on pause
+            sfx.append(("whoosh_light_pop", b["t0"] + 0.02, -13))
+            sfx += [("tape_rewind", t, -11) for t in b["_rp_rws"]]
+            sfx += [("chat_pop_dry", t + b.get("rw", 0.5), -18) for t in b["_rp_rws"]]   # counter ticks +1
+            if b.get("_rp_pause") is not None:
+                sfx.append(("pencil_check", b["_rp_pause"], -16))
+                if b.get("tapestop", True):
+                    tapestop.append((b["_rp_pause"], b["t1"]))
+                accents.append(b["_rp_pause"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -1873,7 +2118,10 @@ def audio_plan(spec, total):
     if not m.get("no_stop") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
         if not any(abs(c - beats[-1]["t0"]) < 0.5 for c in spec["_climb"]):
             stops.append(beats[-1]["t0"])
+    # (Dec 28) a tape stop into the next beat replaces the stop-time break at that same spot
+    stops = [t for t in stops if not any(abs(t - r) < 0.3 for _, r in tapestop)]
     spec["_stops"] = stops
+    spec["_tapestop"] = tapestop
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
         bed = tuple(m["bed"])
@@ -1921,6 +2169,7 @@ def build(spec, out):
     n = int(round(total * FPS))
     cur, src = None, None
     vs_src = {}
+    rp_feed = {}
     sw_ = spec.get("snow")
     snow = None
     if sw_:
@@ -1952,7 +2201,17 @@ def build(spec, out):
             z = 1.0 + 0.05 * (1 - local * FPS / 4)
             M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
             fr = cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+        rpb = next((b for b in beats if b.get("kind") == "replay" and b["t0"] <= tt < b["t1"]), None)
+        if rpb is not None:   # (Dec 28) replay player: soften + dim the room behind the screen
+            sm = cv2.resize(fr, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+            fr = cv2.addWeighted(cv2.resize(cv2.GaussianBlur(sm, (0, 0), 2.0), (W, H)), 0.72, np.zeros_like(fr), 0.28, 0)
         fr = grade(fr, G, i)
+        if rpb is not None:
+            if rp_feed.get("beat") is not rpb:
+                rp_feed.update(beat=rpb, feed=ReplayFeed(rpb, lib))
+            r_ = tt - rpb["t0"]
+            st_, mode_ = replay_at(rpb["_rp_segs"], r_)
+            fr = replay_paste(fr, rpb["_win"], rp_feed["feed"].get(st_), mode_, r_, G[0])
         if snow is not None:   # (Dec 24) parallax snowfall under the type
             bnow = next((b for b in beats if b["t0"] <= tt < b["t1"]), beats[-1])
             if bnow.get("snow", True):
@@ -1983,7 +2242,8 @@ def build(spec, out):
                       climb_to=spec.get("_climb", []), stops=spec.get("_stops", []),
                       fireside=bool(spec.get("music", {}).get("fireside")),
                       lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []),
-                      choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []))
+                      choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []),
+                      tapestop=spec.get("_tapestop", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
@@ -2022,6 +2282,9 @@ def build(spec, out):
                 b["srt"] = " ".join(f"{tm} {tx}" for tm, tx in b["rows"]) + (" " + " ".join(b.get("lines", [])) if b.get("lines") else "")
             if b.get("kind") == "odometer" and not b.get("srt"):   # (Dec 27)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" ${b['from']:,.2f} rolls to ${b['to']:,.2f}. " + b.get("stamp", "") + " " + b.get("sub", "")).replace("*", "").strip()
+            if b.get("kind") == "replay" and not b.get("srt"):   # (Dec 28)
+                b["srt"] = (" ".join(b.get("lines", [])) + f" Replay. Watched {b.get('count_from', 7) + b.get('rewinds', 3)} times. "
+                            + b.get("sub", "")).replace("*", "").strip()
             if b.get("kind") == "request" and not b.get("srt"):   # (Dec 23)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Payment request from {b.get('from', 'team parent').lower()}: "
                             f"{b.get('amount', '')}. {b.get('memo', '')} Paid {b.get('paid', [0, 0])[1]} of {b.get('of', 14)}. "
