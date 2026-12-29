@@ -56,6 +56,9 @@ progression, groove and instrument palette from the seed, inside a per-series so
   tapestop   - (Dec 28) any style: music.make(..., tapestop=[(stop_at, resume_at)]) = a real tape stop on the
                rendered band (rate ramps 1 -> 0 over 0.5 s, pitch and speed fall together, level sags), silence,
                then the band drops back in on its own timeline. rinkreel's replay beat fires it on the pause.
+  countdown  - (Dec 29) any style: music.make(..., countdown_to=[t]) = midnight countdown into t: band thins for 4 beats,
+               tubular bell + glockenspiel strike a falling 5-4-3-2 line with claves 8ths and a rising floor tom, then
+               bells hit the tonic in octaves with a crash. rinkreel spec "music": {"countdown": true} (adds clock_gong SFX).
   fieldguide (Dec 28) palette: + harp (46) / celesta (8) answer and English horn (69) lead options.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
 and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
@@ -160,7 +163,7 @@ STYLES = {
 }
 # stereo placement (CC10 pan, 0..127) and reverb send (CC91) per track, added 2026-12-14 so the
 # mix has width and depth instead of every instrument stacked in the centre.
-PAN = {"lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
+PAN = {"countdown": 92, "countdown-glock": 36, "lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
        "logo-kit": 64, "harm": 82, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100,
        "fanfare": 58, "fanfare-low": 72, "fanfare-timp": 66}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
@@ -218,7 +221,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
 
 
 def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None,
-            fanfare_at=()):
+            fanfare_at=(), countdown_to=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -678,6 +681,46 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                     n.velocity = max(20, n.velocity - 30)
         info["fanfare"] = f"milestone brass fanfare (trumpet + brass section, timpani roll) landing at {ft:.1f}s, " + \
                           ("open triad" if len(final) == 3 else "octave") + " finish"
+    # (Dec 29) midnight countdown: over the four beats before t the band thins out (velocity -35, pads and
+    # chugs muted) while a tubular bell + glockenspiel count down four strikes on a falling scale line
+    # (5-4-3-2 of the key), a claves tick on every 8th, and a floor tom that gets louder each beat; on t
+    # the bells strike the tonic in octaves with a crash and a full-band hit. Pairs with the clock_gong
+    # SFX (rinkreel adds it). Own RNG: picks bell register and tom pattern without moving other choices.
+    for ct in countdown_to:
+        if ct < 3.0:
+            continue
+        crnd2 = random.Random(seed * 31337 + 29)
+        sc = scale_notes(tonic, mode, 60, 96)
+        base = 72 + tonic if crnd2.random() < 0.6 else 60 + tonic
+        if base > 84:
+            base -= 12
+        idx0 = min(range(len(sc)), key=lambda i: abs(sc[i] - base))
+        line = [sc[min(len(sc) - 1, idx0 + d)] for d in (4, 3, 2, 1)]
+        bell = song.track("countdown", 14)
+        glock = song.track("countdown-glock", 9)
+        for q, pch in enumerate(line):
+            tt = ct - (4 - q) * song.beat
+            if tt < 0.5:
+                continue
+            song.at(bell, pch, tt, song.beat * 0.95, 82 + q * 8)
+            song.at(glock, pch + 12, tt, 0.35, 58 + q * 6)
+            song.at(kit, 41 if q < 2 else 43, tt, 0.2, 70 + q * 12)
+            for h in (0.5,):
+                song.at(kit, 75, tt + h * song.beat, 0.05, 64 + q * 6)
+        for o in (0, 12):
+            song.at(bell, sc[idx0] + o, ct, 1.8, 112)
+        song.at(glock, sc[idx0] + 24, ct, 0.8, 90)
+        song.at(kit, 49, ct, 1.6, 116)
+        song.at(kit, 57, ct + 0.02, 1.4, 100)
+        song.at(kit, 36, ct, 0.25, 118)
+        a0 = ct - 4 * song.beat
+        for ins in song.m.instruments:
+            if ins.is_drum or ins.name.startswith(("countdown", "logo", "choir")):
+                continue
+            for n in ins.notes:
+                if a0 <= n.start < ct - 0.02:
+                    n.velocity = max(1, n.velocity - 35) if ins.name in ("lead", "answer", "bass") else 1
+        info["countdown"] = f"midnight countdown: tubular bell + glockenspiel 4-strike falling line, claves 8ths, rising floor tom, band thinned, tonic bell octave + crash at {ct:.1f}s"
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -739,6 +782,15 @@ def _loudnorm(inp, out, seconds, extra_af=""):
                         pre + "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
     js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
+    # (Dec 29) crest guard: when the mix's peak-to-loudness ratio is too high for linear loudnorm to reach
+    # -14 LUFS under -1.5 dBTP (SFX transients - coins, clicks, stamps), a fast peak-taming compressor
+    # catches only the spikes and we re-measure, so the reel lands on target instead of ~1 dB quiet.
+    if float(js["input_tp"]) - float(js["input_i"]) > 12.0:
+        pre = pre + "acompressor=threshold=-9dB:ratio=8:attack=0.5:release=60:knee=4,"
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", inp, "-t", f"{seconds:.3f}", "-af",
+                            pre + "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"],
+                           capture_output=True, text=True)
+        js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", inp, "-t", f"{seconds:.3f}",
@@ -780,12 +832,13 @@ def tape_stop(wav, pairs, ramp=0.5):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None, fanfare_at=(), tapestop=()):
+         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
-                              lift_to=lift_to, choir=choir, fanfare_at=fanfare_at)
+                              lift_to=lift_to, choir=choir, fanfare_at=fanfare_at,
+                              countdown_to=countdown_to)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

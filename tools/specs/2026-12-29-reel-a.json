@@ -1,0 +1,133 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "public-skate-night-blur",
+   "dur": 3.0,
+   "start": 0.5,
+   "move": "in"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "pucks-on-ice",
+   "dur": 3.4,
+   "move": "out"
+  },
+  {
+   "id": "stick-puck-scratched-ice",
+   "dur": 3.4,
+   "move": "in"
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 5.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 17",
+   "lines": [
+    "NO PRACTICE ALL WEEK.",
+    "STILL *$175.57.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.2,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 17",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 17 \u00b7 BREAK WEEK",
+    "subtitle": "Tuesday. Officially \"a week off.\"",
+    "rows": [
+     [
+      "Holiday skills clinic",
+      "$90.00"
+     ],
+     [
+      "Public skate, 4 passes",
+      "$24.00"
+     ],
+     [
+      "Skate sharpening",
+      "$8.00"
+     ],
+     [
+      "Laces (one snapped)",
+      "$7.99"
+     ],
+     [
+      "Tape, 3 rolls",
+      "$11.97"
+     ],
+     [
+      "Bag odor spray",
+      "$9.49"
+     ],
+     [
+      "Hot chocolate x2",
+      "$5.50"
+     ],
+     [
+      "Gas, 3 rink trips",
+      "$18.62"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$175.57"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.68
+    }
+   },
+   "srt": "Holiday skills clinic $90.00. Public skate, 4 passes $24.00. Skate sharpening $8.00. Laces (one snapped) $7.99. Tape, 3 rolls $11.97. Bag odor spray $9.49. Hot chocolate x2 $5.50. Gas, 3 rink trips $18.62. Total $175.57."
+  },
+  {
+   "t0": 10.2,
+   "t1": 15.6,
+   "kind": "odometer",
+   "lines": [
+    "SEASON TO DATE:"
+   ],
+   "label": "SINCE SEPTEMBER 1",
+   "from": 10174.62,
+   "to": 10350.19,
+   "start": 0.5,
+   "roll": 2.4,
+   "sub": "The week off costs extra."
+  },
+  {
+   "t0": 15.6,
+   "t1": 21.4,
+   "kind": "end",
+   "lines": [
+    "BREAK WEEK:",
+    "*REST OR RINK?*"
+   ],
+   "choices": [
+    "A  WE'RE AT THE RINK",
+    "B  SKATES ARE IN THE BAG"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 53117
+ }
+}

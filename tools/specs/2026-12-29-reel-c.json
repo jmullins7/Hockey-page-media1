@@ -1,0 +1,103 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "fireworks-night-sky-full",
+   "dur": 3.0,
+   "start": 6.0,
+   "move": "in"
+  },
+  {
+   "id": "sparkler-burning-dark",
+   "dur": 2.2,
+   "start": 3.0
+  },
+  {
+   "id": "snow-falling-dark",
+   "dur": 4.8,
+   "start": 1.0
+  },
+  {
+   "id": "clock-hands-closeup-near-midnight",
+   "dur": 4.4,
+   "start": 1.0
+  },
+  {
+   "id": "fireworks-night-sky-full",
+   "dur": 7.0,
+   "start": 18.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "8 AM GAME.",
+    "NEW YEAR'S.",
+    "*MIDNIGHT*",
+    "*OR BED?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.0,
+   "kind": "versus",
+   "b_delay": 2.2,
+   "a": {
+    "shot": "sparkler-burning-dark",
+    "label": "STAY UP",
+    "line": "It's one night. He'll remember the ball drop."
+   },
+   "b": {
+    "shot": "snow-falling-dark",
+    "label": "BED BY 9",
+    "line": "Puck drop is 8. His line needs him awake."
+   }
+  },
+  {
+   "t0": 10.0,
+   "t1": 14.4,
+   "kind": "clock",
+   "time": "7:00 PM",
+   "lines": [
+    "MIDNIGHT IN *LONDON.*",
+    "THE LOOPHOLE?"
+   ]
+  },
+  {
+   "t0": 14.4,
+   "t1": 21.0,
+   "kind": "end",
+   "lines": [
+    "WHICH SIDE",
+    "ARE YOU ON?"
+   ],
+   "choices": [
+    "A  STAY UP TILL 12",
+    "B  BED BY 9",
+    "C  LONDON MIDNIGHT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 64129,
+  "countdown": true,
+  "sfx": [
+   [
+    "fireworks_whoosh_bang",
+    15.0,
+    -17
+   ],
+   [
+    "party_horn",
+    15.6,
+    -15
+   ]
+  ]
+ }
+}

@@ -78,6 +78,11 @@ Replay (added Dec 28): {"kind": "replay", "shot": "<id>", "opts": {"start": 2}, 
 original stream-player card with REAL footage playing in its window: plays the moment, rewinds it at speed (rewind glyph,
 VHS tracking streaks, tape-rewind SFX, WATCHED xN counter +1), plays it again, then freezes on pause while the music does a
 real tape stop (pitch + speed ramp to zero, music.py tapestop) and comes back in on the next beat. Room behind is blurred.
+Report card (added Dec 29): {"kind": "report", "title": "MID-SEASON REPORT", "sub": "STUDENT: DAD", "rows": [["Being on time", "A-"], ...],
+"ring": 2, "comment": "Talks too much in class.", "start": 0.35, "step": 0.8, "lines": [...]} - an original paper report card drops in,
+subjects land a row at a time and each grade is stamped in red marker (pop + pencil scribble + soft thump), the "ring" row gets a
+hand-drawn red ring, a handwritten blue-pen teacher comment lands last. Up to 5 rows; raises if it would cross the safe zone.
+Countdown (added Dec 29): "music": {"countdown": true} = music.py countdown_to into the end card (see music.py).
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
 Clips resolve from $STOCK_DIR (default ~/stock); missing clips are downloaded from the library URL.
@@ -599,6 +604,8 @@ def build_beat(beat, accent, follow, is_last):
         els += odometer_els(beat, accent, x, y)
     elif kind == "replay":
         els += replay_els(beat, accent, x, y)
+    elif kind == "report":
+        els += report_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -1998,6 +2005,117 @@ def composite(fr, el, t_rel, t_left):
 
 
 # ------------------------------------------------------------------ audio plan
+# ------------------------------------------------------------------ report card (Dec 29)
+def _report_card(beat, accent, n_rows, cw):
+    """(Dec 29) Original paper report card: dark header band (Anton title + Inter sub line), faint
+    blue rules and a red margin on cream stock, SUBJECT / GRADE column heads, the first n_rows
+    subjects typeset in Inter. Grades are separate elements so they can be stamped in."""
+    rows = beat["rows"]
+    rh, hh, chh = 118, 172, 56
+    ch = hh + chh + len(rows) * rh + (132 if beat.get("comment") else 34)
+    img = Image.new("RGBA", (cw + 40, ch + 44), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([16, 24, cw + 10, ch + 18], 16, fill=(0, 0, 0, 175))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, cw, ch], 16, fill=(248, 244, 232, 255))
+    for yy in range(hh + chh + rh - 8, ch - 20, rh):          # ruled lines under each row
+        d.line([(28, yy), (cw - 28, yy)], fill=(120, 150, 205, 90), width=2)
+    d.line([(cw - 210, hh + 8), (cw - 210, ch - 14)], fill=(226, 54, 66, 120), width=3)   # grade column rule
+    d.rounded_rectangle([0, 0, cw, hh], 16, fill=INK + (255,))
+    d.rectangle([0, hh - 20, cw, hh], fill=INK + (255,))
+    d.rectangle([0, hh - 8, cw, hh], fill=tuple(accent) + (255,))
+    ft = F(ANTON, 72)
+    d.text((40, 10), beat.get("title", "REPORT CARD"), font=ft, fill=WHITE)
+    if beat.get("sub"):
+        d.text((42, 136), beat["sub"], font=F(INTER_B, 32), fill=(196, 202, 214), anchor="lm")
+    fc = F(INTER_XB, 28)
+    d.text((40, hh + 30), "SUBJECT", font=fc, fill=(110, 116, 128), anchor="lm")
+    d.text((cw - 105, hh + 30), "GRADE", font=fc, fill=(110, 116, 128), anchor="mm")
+    fs = F(INTER_XB, 54)
+    for k in range(n_rows):
+        txt = rows[k][0]
+        if tw(fs, txt) > cw - 290:
+            raise ValueError(f"report row too wide: shorten '{txt}'")
+        d.text((40, hh + chh + k * rh + rh // 2 - 6), txt, font=fs, fill=INK, anchor="lm")
+    return img, (hh, chh, rh, ch)
+
+
+def _grade_img(g, accent, size=116):
+    f = F(MARKER, size)
+    img = Image.new("RGBA", (tw(f, g) + 60, size + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((30, 22), g, font=f, fill=tuple(accent) + (255,))
+    return img.rotate(-6, resample=Image.BICUBIC, expand=False)
+
+
+def _ring_img(w, h, accent, seed=3):
+    """A hand-drawn red-pen ring (slightly open, overlapping ends) around the worst grade."""
+    r = random.Random(seed)
+    img = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy, rx, ry = (w + 40) / 2, (h + 40) / 2, w / 2, h / 2
+    pts = []
+    for k in range(64):
+        a = -0.6 + k / 63 * (2 * math.pi + 0.9)
+        wob = 1 + 0.04 * math.sin(3 * a + r.random())
+        pts.append((cx + rx * wob * math.cos(a), cy + ry * wob * math.sin(a)))
+    d.line(pts, fill=tuple(accent) + (235,), width=9, joint="curve")
+    return img
+
+
+def report_els(beat, accent, x, y):
+    """(Dec 29) 'report' beat: a report card drops in, subjects land one row at a time and each grade
+    is stamped in red marker (pop + pencil-scribble SFX); the worst grade ("ring": row index) gets a
+    hand-drawn red ring, then a teacher's handwritten comment lands at the bottom (marker squeak).
+    Pick-a-side / confession energy for self-graded parent reels (Topical, You Told Us)."""
+    els = []
+    if beat.get("lines"):
+        rws, y = big_rows(beat["lines"], accent, x, y, 0.0, hi=124, min_size=100)
+        els += rws
+        y += 34
+    cw = TEXT_W + 40
+    rows = beat["rows"]
+    s0, step = beat.get("start", 0.35), beat.get("step", 0.8)
+    n = len(rows)
+    _, (hh, chh, rh, ch) = _report_card(beat, accent, 0, cw)
+    if y + ch > SAFE_BOTTOM + 10:
+        raise ValueError(f"report card too tall ({y + ch} > {SAFE_BOTTOM}): fewer rows or no lines")
+    stamps = []
+    for k in range(n + 1):
+        st = s0 if k == 0 else s0 + 0.35 + (k - 1) * step
+        nxt = s0 + 0.35 + k * step if k < n else None
+        card, _ = _report_card(beat, accent, k, cw)
+        els.append(El(card, x - 4, y, st, "slide" if k == 0 else "none", until=nxt))
+    for k, (_, g) in enumerate(rows):
+        gt = s0 + 0.35 + k * step + 0.38
+        gi = _grade_img(g, accent)
+        gx = x - 4 + cw - 105 - gi.width // 2
+        gy = y + hh + chh + k * rh + rh // 2 - gi.height // 2 - 8
+        els.append(El(gi, gx, gy, gt, "pop"))
+        stamps.append(beat["t0"] + gt)
+        if beat.get("ring") == k:
+            ring_at = s0 + 0.35 + n * step + 0.15
+            ri = _ring_img(180, 132, accent, seed=k + 5)
+            els.append(El(ri, x - 4 + cw - 105 - ri.width // 2, y + hh + chh + k * rh + rh // 2 - ri.height // 2 - 6, ring_at, "pop"))
+            beat["_rc_ring"] = beat["t0"] + ring_at
+    cm_at = s0 + 0.35 + n * step + 0.55
+    if beat.get("comment"):
+        txt = beat["comment"]
+        fs_ = 50
+        while fs_ > 38 and tw(F(MARKER, fs_), txt) > cw - 80:   # shrink the handwriting before giving up
+            fs_ -= 2
+        f = F(MARKER, fs_)
+        if tw(f, txt) > cw - 80:
+            raise ValueError(f"report comment too wide: shorten '{txt}'")
+        ci = Image.new("RGBA", (tw(f, txt) + 40, 90), (0, 0, 0, 0))
+        ImageDraw.Draw(ci).text((20, 12), txt, font=f, fill=(38, 82, 190, 255))
+        els.append(El(ci, x + 24, y + ch - 118, cm_at, "slide"))
+        beat["_rc_comment"] = beat["t0"] + cm_at
+    beat["_rc_stamps"] = stamps
+    beat["_rc_drop"] = beat["t0"] + s0
+    return els
+
+
 def audio_plan(spec, total):
     series = spec.get("series", "").lower()
     style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
@@ -2104,6 +2222,15 @@ def audio_plan(spec, total):
                 if b.get("tapestop", True):
                     tapestop.append((b["_rp_pause"], b["t1"]))
                 accents.append(b["_rp_pause"])
+        if b.get("kind") == "report" and b.get("_rc_stamps"):   # (Dec 29) card drop, a stamp + scribble per grade, squeak on the ring
+            sfx.append(("paper_slide", max(0.0, b["_rc_drop"] - 0.05), -13))
+            sfx += [("pencil_scribble", t - 0.06, -12) for t in b["_rc_stamps"]]
+            sfx += [("hit_wood_hard", t, -19) for t in b["_rc_stamps"]]
+            if b.get("_rc_ring") is not None:
+                sfx.append(("chalk_write_short", b["_rc_ring"] - 0.05, -12))
+                accents.append(b["_rc_ring"])
+            if b.get("_rc_comment") is not None:
+                sfx.append(("pencil_scribble", b["_rc_comment"], -15))
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -2111,11 +2238,14 @@ def audio_plan(spec, total):
     m = spec.get("music", {})
     if style == "debate" and not climb and len(beats) > 2:   # debate: climb into the end card
         climb.append(beats[-1]["t0"])
+    if m.get("countdown"):   # (Dec 29) the bell countdown owns the end-card arrival: no organ climb or stop-time there
+        climb = [c for c in climb if abs(c - beats[-1]["t0"]) > 0.5]
+        sfx.append(("clock_gong", beats[-1]["t0"] + 0.02, -9))
     spec["_climb"] = climb + list(m.get("climb", []))
     spec["_fanfare"] = fanfare + list(m.get("fanfare", []))
     # (Dec 20) stop-time break into the end card for every style without a climb there
     stops = list(m.get("stops", []))
-    if not m.get("no_stop") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
+    if not m.get("no_stop") and not m.get("countdown") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
         if not any(abs(c - beats[-1]["t0"]) < 0.5 for c in spec["_climb"]):
             stops.append(beats[-1]["t0"])
     # (Dec 28) a tape stop into the next beat replaces the stop-time break at that same spot
@@ -2243,7 +2373,8 @@ def build(spec, out):
                       fireside=bool(spec.get("music", {}).get("fireside")),
                       lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []),
                       choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []),
-                      tapestop=spec.get("_tapestop", []))
+                      tapestop=spec.get("_tapestop", []),
+                      countdown_to=([beats[-1]["t0"]] if spec.get("music", {}).get("countdown") else []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
@@ -2282,6 +2413,9 @@ def build(spec, out):
                 b["srt"] = " ".join(f"{tm} {tx}" for tm, tx in b["rows"]) + (" " + " ".join(b.get("lines", [])) if b.get("lines") else "")
             if b.get("kind") == "odometer" and not b.get("srt"):   # (Dec 27)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" ${b['from']:,.2f} rolls to ${b['to']:,.2f}. " + b.get("stamp", "") + " " + b.get("sub", "")).replace("*", "").strip()
+            if b.get("kind") == "report" and not b.get("srt"):   # (Dec 29)
+                b["srt"] = (" ".join(b.get("lines", [])) + " " + b.get("title", "Report card") + ": " +
+                            "; ".join(f"{r} {g}" for r, g in b["rows"]) + (". " + b["comment"] if b.get("comment") else "")).replace("*", "").strip()
             if b.get("kind") == "replay" and not b.get("srt"):   # (Dec 28)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Replay. Watched {b.get('count_from', 7) + b.get('rewinds', 3)} times. "
                             + b.get("sub", "")).replace("*", "").strip()

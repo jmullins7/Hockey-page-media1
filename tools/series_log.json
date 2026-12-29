@@ -1410,5 +1410,53 @@
   "sound": "topical, E minor 137 bpm, i-III-VII-iv; lead Rock Organ, answer Distortion Guitar, bass Electric Bass (pick); lead doubled in diatonic thirds above for the last 2 bars before 14.3s (10 notes); band stops 2 beats before 14.2s, slams back on kick+crash+stab; Choir Aahs swell (crescendo) into 14.3s, lands on the tonic; SFX chalk_write_short, chat_pop, chat_pop_dry, crowd_ambient_sports, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
   "shots": "['hockey-skater-wide-rink', 'phone-texting-night-bokeh', 'phone-texting-city-night', 'rink-resurfacing-night', 'pucks-on-ice', 'net-closeup-snow']",
   "look": "team chat + house-vote whiteboard + A/B end card"
+ },
+ {
+  "date": "2026-12-29",
+  "series": "Normal post",
+  "format": "post",
+  "item": "Hockey bag smell two days after the tourney: what actually works",
+  "post": "post-hockey-bag-smell",
+  "headline": "What actually works on hockey bag smell?",
+  "time_et": "09:04",
+  "sound": "n/a (image post)",
+  "shots": "wooden-rink-bleachers (blurred, cool grade)",
+  "look": "post.py card style over wooden-rink-bleachers photo; tips question (crowd-sourced answers)"
+ },
+ {
+  "date": "2026-12-29",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 17: Break Week ($175.57, season to date $10,350.19)",
+  "reel": "reel-a-ledger-break-week",
+  "headline": "No practice all week. Still $175.57.",
+  "time_et": "12:38",
+  "sound": "ledger, C# minor 106 bpm, i-VII-VI-VII; lead Pizzicato Strings, answer Vibraphone, bass Acoustic Bass; lead doubled in diatonic sixths below for the last 2 bars before 15.7s (8 notes); band stops 2 beats before 15.6s, slams back on kick+crash+stab; SFX coins, coins_clink, hit_wood_hard, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, odometer_click, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": "['public-skate-night-blur', 'wooden-rink-bleachers', 'rink-resurfacing-night', 'pucks-on-ice', 'stick-puck-scratched-ice', 'net-closeup-snow']",
+  "look": "printing receipt + odometer (no milestone) + A/B end card"
+ },
+ {
+  "date": "2026-12-29",
+  "series": "Topical one-off (mid-season report card)",
+  "format": "reel",
+  "item": "Mid-season report card, dad grades himself (F in budget)",
+  "reel": "reel-b-midseason-report-card",
+  "headline": "I graded myself. One F.",
+  "time_et": "16:47",
+  "sound": "topical, G minor 121 bpm, i-iv-v-i; lead Clavinet, answer Overdriven Guitar, bass Electric Bass (pick); lead doubled in diatonic thirds above for the last 2 bars before 14.9s (9 notes); band stops 2 beats before 14.8s, slams back on kick+crash+stab; Choir Aahs swell (crescendo) into 14.9s, lands on the tonic; SFX chalk_write_short, crowd_ambient_sports, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, paper_slide, pencil_scribble, whoosh_fast, whoosh_small_sweep",
+  "shots": "['rink-resurfacing-night', 'empty-bleachers-night', 'net-crease-lowangle', 'hockey-skater-dark-rink', 'pucks-on-ice', 'wooden-rink-bleachers']",
+  "look": "NEW report-card beat (grades stamped in red marker, ring on the F, blue-pen teacher comment)"
+ },
+ {
+  "date": "2026-12-29",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "New Year's Eve with an 8 AM game Jan 1: stay up for midnight, bed by 9, or London midnight at 7 PM",
+  "reel": "reel-c-nye-midnight-or-bed",
+  "headline": "8 AM game. New Year's. Midnight or bed?",
+  "time_et": "19:44",
+  "sound": "debate, A# minor 126 bpm, i-iv-VII-III; lead Drawbar Organ, answer Brass Section, bass Electric Bass (pick); lead doubled in diatonic sixths below for the last 2 bars before 14.5s (10 notes); Voice Oohs swell (crescendo) into 14.5s, lands on the tonic; midnight countdown: tubular bell + glockenspiel 4-strike falling line, claves 8ths, rising floor tom, band thinned, tonic bell octave + crash at 14.4s; SFX buzz_gameshow_in, clock_gong, crowd_ambient_sports, fireworks_whoosh_bang, hit_wood_hard, impact_bass_short, party_horn, whoosh_fast, whoosh_small_sweep",
+  "shots": "['fireworks-night-sky-full', 'sparkler-burning-dark', 'snow-falling-dark', 'clock-hands-closeup-near-midnight', 'fireworks-night-sky-full'] + versus: sparkler-burning-dark / snow-falling-dark",
+  "look": "versus split screen + glowing clock beat + 3-choice end card over fireworks"
  }
 ]

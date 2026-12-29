@@ -87,3 +87,5 @@ Soundfont: MuseScore_General.sf3 (MIT License, S. Christian Collins / MuseScore)
 - sfx/odometer_click.ogg: original, synthesized in numpy for this repo on 2026-12-27 (no third-party audio).
 - 2026-12-28 clips (Mixkit Stock Video Free License, not redistributed; listed in library.json): tv-remote-changing-channels (Mixkit 14648, hand + remote only, TV defocused), washer-drum-laundry-spinning (Mixkit 45121, no people, no labels), tv-static-dark-room (Mixkit 46291, no people)
 - 2026-12-28 SFX (Mixkit Sound Effects Free License): tape_rewind (Mixkit 1093 "Rewind", first 1.1 s, faded)
+- 2026-12-29 clips (Mixkit Stock Video Free License, not redistributed; listed in library.json): wall-clock-black-near-one (Mixkit 28886), clock-hands-closeup-near-midnight (Mixkit 28893), fireworks-night-sky-full (Mixkit 28375, no people), sparkler-burning-dark (Mixkit 20743, no hands or faces)
+- 2026-12-29 SFX (Mixkit Sound Effects Free License): party_horn (Mixkit 524 "Happy party horn sound"), fireworks_whoosh_bang (Mixkit 975 "Fireworks whooshes and bangs"), clock_gong (Mixkit 1053 "Classic clock gong")

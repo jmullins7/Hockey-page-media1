@@ -16,3 +16,6 @@ Mixkit sound effect IDs (https://assets.mixkit.co/active_storage/sfx/<id>/<id>.w
 derived door_knock_hotel (three-rap door knock built from Mixkit hit_wood_hard: pitched down ~18%, low-passed, small-room echo; original edit)  (added 2026-12-26)
 original odometer_click (synthesized in numpy on 2026-12-27: 1.5 ms band-limited plastic tick + 2.35/3.9 kHz detent-spring resonances + 180 Hz drum thunk; no third-party audio)  (added 2026-12-27)
 1093 tape_rewind (Rewind, first 1.1 s, faded; used on the replay beat's rewinds)  (added 2026-12-28)
+524 party_horn (Happy party horn sound, first 1.8 s, faded, loudness-matched; New Year's Eve reels)  (added 2026-12-29)
+975 fireworks_whoosh_bang (Fireworks whooshes and bangs, 0.27-3.8 s, faded)  (added 2026-12-29)
+1053 clock_gong (Classic clock gong, first 4.5 s, long fade; the midnight strike on the countdown beat)  (added 2026-12-29)
