@@ -1,0 +1,117 @@
+{
+ "series": "Rink Field Guide",
+ "shots": [
+  {
+   "id": "calendar-crossing-out-december",
+   "dur": 3.0,
+   "start": 0.4,
+   "move": "in"
+  },
+  {
+   "id": "notebook-writing-pen",
+   "dur": 3.2,
+   "start": 2.0
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 4.0,
+   "move": "pan"
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 3.6,
+   "start": 2.0
+  },
+  {
+   "id": "calendar-crossing-out-december",
+   "dur": 3.2,
+   "start": 5.5,
+   "move": "out"
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 4.4,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "RINK FIELD GUIDE No. 20",
+   "lines": [
+    "SAME 4 RESOLUTIONS.",
+    "*4TH YEAR RUNNING.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.2,
+   "kind": "lines",
+   "flash": true,
+   "lines": [
+    "THE RESOLUTION",
+    "*MAKER*"
+   ],
+   "sub": "Habitat: the rink lobby. Spotted every Dec 30."
+  },
+  {
+   "t0": 6.2,
+   "t1": 13.0,
+   "kind": "strike",
+   "title": "2026 RESOLUTIONS",
+   "rows": [
+    "No yelling SHOOT",
+    "No car coaching",
+    "Coffee from home",
+    "$200/month max"
+   ],
+   "struck": [
+    0,
+    1,
+    3
+   ],
+   "notes": [
+    "JAN 4",
+    "JAN 2",
+    "",
+    "JAN 9"
+   ],
+   "kept": 2,
+   "start": 0.35,
+   "step": 0.8,
+   "lines": [
+    "ONE OUT OF FOUR.",
+    "*NEW RECORD.*"
+   ]
+  },
+  {
+   "t0": 13.0,
+   "t1": 16.4,
+   "kind": "lines",
+   "lines": [
+    "2027'S LIST:",
+    "*THE SAME LIST.*"
+   ],
+   "sub": "Field note: renews annually. Never learns."
+  },
+  {
+   "t0": 16.4,
+   "t1": 21.0,
+   "kind": "end",
+   "lines": [
+    "WHICH SPECIES",
+    "ARE YOU?"
+   ],
+   "choices": [
+    "A  RESOLUTION MAKER",
+    "B  NO LIST, NO REGRETS"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 21768
+ }
+}

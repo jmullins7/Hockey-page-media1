@@ -1,0 +1,135 @@
+{
+ "series": "4 AM Club",
+ "snow": {
+  "density": 0.8,
+  "wind": 10
+ },
+ "shots": [
+  {
+   "id": "puck-outdoor-night",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "frosted-windshield",
+   "dur": 2.4,
+   "move": "in"
+  },
+  {
+   "id": "dark-road-predawn",
+   "dur": 2.4,
+   "start": 1.0
+  },
+  {
+   "id": "empty-outdoor-rink-boards",
+   "dur": 3.6,
+   "move": "in"
+  },
+  {
+   "id": "hot-drink-steam-snow",
+   "dur": 3.8,
+   "start": 1.0
+  },
+  {
+   "id": "winter-dawn-horizon-pines",
+   "dur": 5.4,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "-9\u00b0. 5:41 AM.",
+    "*FIRST ON THE ICE.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 11.2,
+   "kind": "timeline",
+   "start": 0.3,
+   "step": 1.45,
+   "rows": [
+    [
+     "5:12",
+     "He's up. I'm not."
+    ],
+    [
+     "5:26",
+     "Shovel's in the car."
+    ],
+    [
+     "5:41",
+     "Car says -9\u00b0."
+    ],
+    [
+     "5:58",
+     "Fresh ice. Nobody."
+    ],
+    [
+     "6:40",
+     "Still just us."
+    ]
+   ]
+  },
+  {
+   "t0": 11.2,
+   "t1": 15.2,
+   "kind": "clock",
+   "time": "6:52 AM",
+   "lines": [
+    "MY FEET: GONE.",
+    "*WORTH IT.*"
+   ]
+  },
+  {
+   "t0": 15.2,
+   "t1": 20.6,
+   "kind": "end",
+   "lines": [
+    "COLDEST RINK",
+    "*YOU'VE STOOD AT?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 50768,
+  "sfx": [
+   [
+    "wind_winter_loop",
+    0.2,
+    -26
+   ],
+   [
+    "footsteps_snow",
+    7.3,
+    -15
+   ],
+   [
+    "skate_stride",
+    9.15,
+    -12
+   ],
+   [
+    "skate_stride",
+    9.5,
+    -13
+   ],
+   [
+    "skate_stride",
+    9.85,
+    -12
+   ],
+   [
+    "skate_stop_spray",
+    11.15,
+    -7
+   ]
+  ]
+ }
+}

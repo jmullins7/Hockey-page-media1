@@ -82,6 +82,10 @@ Report card (added Dec 29): {"kind": "report", "title": "MID-SEASON REPORT", "su
 "ring": 2, "comment": "Talks too much in class.", "start": 0.35, "step": 0.8, "lines": [...]} - an original paper report card drops in,
 subjects land a row at a time and each grade is stamped in red marker (pop + pencil scribble + soft thump), the "ring" row gets a
 hand-drawn red ring, a handwritten blue-pen teacher comment lands last. Up to 5 rows; raises if it would cross the safe zone.
+Strike (added Dec 30): {"kind": "strike", "title": "2026 RESOLUTIONS", "rows": [...], "struck": [0, 2], "notes": ["JAN 4", "", "JAN 2"],
+"kept": 1, "start": 0.4, "step": 0.75, "lines": [...]} - an original yellow legal pad (binding strip, blue rules, red margin) with
+rows handwritten in marker; each struck row gets a red marker strike-through that draws itself in (scribble SFX) and a red
+handwritten margin note; the "kept" row gets a red check. Resolutions, house rules, promises made in October.
 Countdown (added Dec 29): "music": {"countdown": true} = music.py countdown_to into the end card (see music.py).
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -606,6 +610,8 @@ def build_beat(beat, accent, follow, is_last):
         els += replay_els(beat, accent, x, y)
     elif kind == "report":
         els += report_els(beat, accent, x, y)
+    elif kind == "strike":
+        els += strike_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -2116,6 +2122,131 @@ def report_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ legal-pad strike-through (Dec 30)
+PAD_YELLOW = (250, 236, 150)
+
+
+def _strike_pts(x0, x1, y, seed):
+    """A hand-drawn marker strike: slight upward slant, low-frequency wobble, small overshoot."""
+    r = random.Random(seed)
+    n = 24
+    slant = r.uniform(-14, -4)
+    ph = r.uniform(0, 6.28)
+    pts = []
+    for k in range(n + 1):
+        u = k / n
+        xx = x0 - 10 + (x1 - x0 + 34) * u
+        yy = y + slant * u + 5 * math.sin(ph + u * 5.5) + r.uniform(-1.5, 1.5)
+        pts.append((xx, yy))
+    return pts
+
+
+def _partial(pts, frac):
+    lens = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+    left = frac * sum(lens)
+    out = [pts[0]]
+    for (a, b), ln in zip(zip(pts, pts[1:]), lens):
+        if left <= 0:
+            break
+        u = min(1.0, left / ln)
+        out.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
+        left -= ln
+    return out
+
+
+def _legal_pad(beat, accent, cw, strikes):
+    """(Dec 30) Original yellow legal pad: dark binding strip with staples, blue rules, double red
+    margin, resolutions handwritten in dark-blue marker. strikes = {row: 0..1 strike-draw fraction}."""
+    rows = beat["rows"]
+    rh, top = 116, 132
+    ch = top + len(rows) * rh + 40
+    img = Image.new("RGBA", (cw + 40, ch + 44), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([16, 24, cw + 10, ch + 18], 10, fill=(0, 0, 0, 180))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, cw, ch], fill=PAD_YELLOW + (255,))
+    for yy in range(top + rh - 18, ch - 10, rh):
+        d.line([(0, yy), (cw, yy)], fill=(96, 140, 210, 150), width=2)
+    for mx in (96, 106):
+        d.line([(mx, top - 20), (mx, ch)], fill=(226, 54, 66, 170), width=2)
+    d.rectangle([0, 0, cw, 70], fill=(54, 40, 32, 255))            # binding strip
+    for sx in (cw // 4, 3 * cw // 4):
+        d.rounded_rectangle([sx - 40, 26, sx + 40, 40], 4, fill=(190, 194, 200, 255))
+    if beat.get("title"):
+        d.text((126, 100), beat["title"], font=F(INTER_XB, 34), fill=(70, 66, 54, 255), anchor="lm")
+    fm = F(MARKER, 58)
+    ink = (28, 44, 96, 255)
+    for k, txt in enumerate(rows):
+        if tw(fm, txt) > cw - 126 - 210:
+            raise ValueError(f"strike row too wide: shorten '{txt}'")
+        yy = top + k * rh + rh // 2 - 14
+        d.text((126, yy), txt, font=fm, fill=ink, anchor="lm")
+        fr_ = strikes.get(k, 0.0)
+        if fr_ > 0:
+            pts = _partial(_strike_pts(126, 126 + tw(fm, txt), yy + 2, seed=k * 7 + 3), fr_)
+            if len(pts) > 1:
+                d.line(pts, fill=tuple(accent) + (245,), width=13, joint="curve")
+                for c in (pts[0], pts[-1]):
+                    d.ellipse([c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6], fill=tuple(accent) + (245,))
+    return img, (top, rh, ch)
+
+
+def strike_els(beat, accent, x, y):
+    """(Dec 30) 'strike' beat: a legal pad of resolutions (or promises, rules, plans) slides in, then each
+    row in "struck" gets a red marker strike-through that draws itself left to right (~0.3 s, marker
+    scribble SFX), and its handwritten red note ("notes": e.g. "JAN 4") pops in the right margin.
+    Rows not struck stay clean; "kept" = row index that gets a red check instead (the one that survived).
+    {"kind": "strike", "title": "2027 RESOLUTIONS", "rows": [...], "struck": [0, 2], "notes": ["JAN 4", "", "JAN 2"],
+     "kept": 1, "start": 0.4, "step": 0.75, "lines": [...]}"""
+    els = []
+    if beat.get("lines_top"):
+        rws, y = big_rows(beat["lines_top"], accent, x, y, 0.0, hi=124, min_size=100)
+        els += rws
+        y += 30
+    cw = TEXT_W + 40
+    struck = beat.get("struck", list(range(len(beat["rows"]))))
+    notes = beat.get("notes", [])
+    s0, step = beat.get("start", 0.4), beat.get("step", 0.75)
+    _, (top, rh, ch) = _legal_pad(beat, accent, cw, {})
+    if y + ch > SAFE_BOTTOM + 10:
+        raise ValueError(f"legal pad too tall ({y + ch} > {SAFE_BOTTOM}): fewer rows")
+    done, times, tops = {}, [], []
+    img, _ = _legal_pad(beat, accent, cw, done)
+    first_strike = s0 + 0.55
+    els.append(El(img, x - 4, y, s0, "slide", until=first_strike))
+    fm = F(MARKER, 58)
+    for j, k in enumerate(struck):
+        st = first_strike + j * step
+        times.append(beat["t0"] + st)
+        for q, fr_ in enumerate((0.3, 0.6, 1.0)):
+            a = st + q * 0.09
+            b = (st + (q + 1) * 0.09) if q < 2 else (first_strike + (j + 1) * step if j + 1 < len(struck) else None)
+            im, _ = _legal_pad(beat, accent, cw, {**done, k: fr_})
+            els.append(El(im, x - 4, y, a, "none", until=b))
+        done[k] = 1.0
+        if k < len(notes) and notes[k]:
+            fn = F(MARKER, 52)
+            ni = Image.new("RGBA", (tw(fn, notes[k]) + 40, 90), (0, 0, 0, 0))
+            ImageDraw.Draw(ni).text((20, 14), notes[k], font=fn, fill=tuple(accent) + (255,))
+            ni = ni.rotate(5, resample=Image.BICUBIC, expand=True)
+            tops.append(El(ni, x - 4 + cw - ni.width - 18, y + top + k * rh + rh // 2 - ni.height // 2 - 16, st + 0.3, "pop"))
+    els += tops   # margin notes sit above every later pad state (they were hidden by the next strike's pad)
+    end_t = first_strike + len(struck) * step
+    if beat.get("kept") is not None:
+        k = beat["kept"]
+        cm = _check_mark(96, accent, 1.0, seed=k + 11)
+        els.append(El(cm, x - 4 + 126 + tw(fm, beat["rows"][k]) + 24, y + top + k * rh + rh // 2 - 66, end_t, "pop"))
+        beat["_st_kept"] = beat["t0"] + end_t
+        end_t += 0.4
+    beat["_st_marks"] = times
+    beat["_st_drop"] = beat["t0"] + s0
+    if beat.get("lines"):
+        rws, _ = big_rows(beat["lines"], accent, x, y + ch + 34, end_t + 0.1, hi=124, min_size=96)
+        els += rws
+    return els
+
+
 def audio_plan(spec, total):
     series = spec.get("series", "").lower()
     style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
@@ -2231,6 +2362,13 @@ def audio_plan(spec, total):
                 accents.append(b["_rc_ring"])
             if b.get("_rc_comment") is not None:
                 sfx.append(("pencil_scribble", b["_rc_comment"], -15))
+        if b.get("kind") == "strike" and b.get("_st_marks"):   # (Dec 30) pad slides in, marker scribble per strike
+            sfx.append(("paper_slide", max(0.0, b["_st_drop"] - 0.05), -13))
+            sfx += [("pencil_scribble", t - 0.02, -10) for t in b["_st_marks"]]
+            sfx += [("chalk_write_short", t + 0.28, -18) for t in b["_st_marks"]]
+            accents += b["_st_marks"][-1:]
+            if b.get("_st_kept") is not None:
+                sfx.append(("pencil_check", b["_st_kept"], -11))
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -2416,6 +2554,12 @@ def build(spec, out):
             if b.get("kind") == "report" and not b.get("srt"):   # (Dec 29)
                 b["srt"] = (" ".join(b.get("lines", [])) + " " + b.get("title", "Report card") + ": " +
                             "; ".join(f"{r} {g}" for r, g in b["rows"]) + (". " + b["comment"] if b.get("comment") else "")).replace("*", "").strip()
+            if b.get("kind") == "strike" and not b.get("srt"):   # (Dec 30)
+                nt = b.get("notes", [])
+                st_ = set(b.get("struck", range(len(b["rows"]))))
+                b["srt"] = (" ".join(b.get("lines_top", [])) + " " + b.get("title", "") + ": " + "; ".join(
+                    r + (f" (crossed out{', ' + nt[k] if k < len(nt) and nt[k] else ''})" if k in st_ else (" (kept)" if b.get("kept") == k else ""))
+                    for k, r in enumerate(b["rows"])) + ". " + " ".join(b.get("lines", []))).replace("*", "").strip()
             if b.get("kind") == "replay" and not b.get("srt"):   # (Dec 28)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Replay. Watched {b.get('count_from', 7) + b.get('rewinds', 3)} times. "
                             + b.get("sub", "")).replace("*", "").strip()

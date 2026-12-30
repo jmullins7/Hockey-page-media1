@@ -1,0 +1,26 @@
+{
+ "style": "thisorthat",
+ "photo": "assets/photos/stick-puck-scratched-ice.jpg",
+ "crop": [
+  0,
+  0,
+  1,
+  1
+ ],
+ "focus": [
+  0.5,
+  0.5
+ ],
+ "kicker": "STICK TAPE",
+ "lines": [
+  "SETTLE IT.",
+  "*BLACK OR WHITE?*"
+ ],
+ "options": [
+  "BLACK\nTAPE",
+  "WHITE\nTAPE"
+ ],
+ "box_h": 360,
+ "footer": "BROKE HOCKEY DAD",
+ "grade": "cool"
+}

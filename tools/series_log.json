@@ -1458,5 +1458,75 @@
   "sound": "debate, A# minor 126 bpm, i-iv-VII-III; lead Drawbar Organ, answer Brass Section, bass Electric Bass (pick); lead doubled in diatonic sixths below for the last 2 bars before 14.5s (10 notes); Voice Oohs swell (crescendo) into 14.5s, lands on the tonic; midnight countdown: tubular bell + glockenspiel 4-strike falling line, claves 8ths, rising floor tom, band thinned, tonic bell octave + crash at 14.4s; SFX buzz_gameshow_in, clock_gong, crowd_ambient_sports, fireworks_whoosh_bang, hit_wood_hard, impact_bass_short, party_horn, whoosh_fast, whoosh_small_sweep",
   "shots": "['fireworks-night-sky-full', 'sparkler-burning-dark', 'snow-falling-dark', 'clock-hands-closeup-near-midnight', 'fireworks-night-sky-full'] + versus: sparkler-burning-dark / snow-falling-dark",
   "look": "versus split screen + glowing clock beat + 3-choice end card over fireworks"
+ },
+ {
+  "date": "2026-12-30",
+  "series": "Normal post (this-or-that)",
+  "format": "post",
+  "item": "Stick tape: black or white",
+  "post": "post-stick-tape-black-or-white",
+  "headline": "Settle it. Black or white?",
+  "time_et": "09:17",
+  "sound": "n/a",
+  "shots": [
+   "stick-puck-scratched-ice"
+  ],
+  "look": "post.py thisorthat over stick-puck-scratched-ice (cool grade), A/B panels; first this-or-that since Dec 18 (11 straight text cards before, reach 0-429)"
+ },
+ {
+  "date": "2026-12-30",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 20: The Resolution Maker",
+  "reel": "reel-a-field-guide-resolution-maker",
+  "headline": "Same 4 resolutions. 4th year running.",
+  "time_et": "12:21",
+  "sound": "fieldguide, D# minor 97 bpm, i-VI-III-VII; lead Piccolo, answer Pizzicato Strings, bass Pizzicato Strings; lead doubled in diatonic thirds above for the last 2 bars before 16.5s (8 notes); band stops 2 beats before 16.4s, slams back on kick+crash+stab; pizzicato tiptoe steps + timpani roll; SFX camera_shutter_click, chalk_write_short, crowd_ambient_sports, impact_bass_short, paper_slide, pencil_check, pencil_scribble, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "calendar-crossing-out-december",
+   "notebook-writing-pen",
+   "wooden-rink-bleachers",
+   "empty-bleachers-night",
+   "calendar-crossing-out-december",
+   "net-crease-lowangle"
+  ],
+  "look": "NEW legal-pad strike beat (resolutions crossed out in red marker, margin dates, one kept check)"
+ },
+ {
+  "date": "2026-12-30",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "Holiday break: first on the outdoor rink at -9\u00b0, 5:41 AM",
+  "reel": "reel-b-4am-first-on-the-ice",
+  "headline": "-9\u00b0. 5:41 AM. First on the ice.",
+  "time_et": "16:43",
+  "sound": "4am, C# minor 73 bpm, i-iv-VII-III; lead Acoustic Grand Piano, answer Acoustic Guitar (nylon), bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 15.3s (6 notes); nylon guitar arpeggio (down); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, footsteps_snow, impact_bass_short, keys_moving, skate_stop_spray, skate_stride, whoosh_fast, whoosh_small_sweep, wind_winter_loop",
+  "shots": [
+   "puck-outdoor-night",
+   "frosted-windshield",
+   "dark-road-predawn",
+   "empty-outdoor-rink-boards",
+   "hot-drink-steam-snow",
+   "winter-dawn-horizon-pines"
+  ],
+  "look": "timeline + clock over outdoor-rink shots, snow overlay; NEW synthesized skate strides + hockey-stop ice spray SFX"
+ },
+ {
+  "date": "2026-12-30",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Better team offers a spot: move up or stay with his friends",
+  "reel": "reel-c-debate-better-team-or-friends",
+  "headline": "Better team wants him. Leave his friends?",
+  "time_et": "19:48",
+  "sound": "debate, G# minor 134 bpm, VI-VII-i-i; lead Percussive Organ, answer Synth Brass 1, bass Acoustic Bass; lead doubled in diatonic sixths below for the last 2 bars before 16.7s (10 notes); Synth Choir swell (crescendo) into 16.7s, lands on the tonic; arena-organ chromatic climb + snare roll into 16.6s; SFX buzz_gameshow_in, chat_pop, chat_pop_dry, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "hockey-skater-dark-rink",
+   "hands-phone-dark-table",
+   "empty-bleachers-night",
+   "net-closeup-snow",
+   "public-skate-arena"
+  ],
+  "look": "chat + versus split + where-I-land meter"
  }
 ]
