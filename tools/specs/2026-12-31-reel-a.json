@@ -1,0 +1,124 @@
+{
+ "series": "The Season Ledger",
+ "shots": [
+  {
+   "id": "pucks-on-ice",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "public-skate-arena",
+   "dur": 3.6,
+   "move": "pan"
+  },
+  {
+   "id": "hot-drink-steam-snow",
+   "dur": 3.4,
+   "start": 1.0
+  },
+  {
+   "id": "stick-puck-ice",
+   "dur": 3.4,
+   "move": "out"
+  },
+  {
+   "id": "clock-hands-closeup-near-midnight",
+   "dur": 3.4,
+   "start": 0.5
+  },
+  {
+   "id": "net-crease-lowangle",
+   "dur": 4.6,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 18",
+   "lines": [
+    "DEC 31.",
+    "*STILL SPENDING.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.6,
+   "kind": "panel",
+   "tag": "THE SEASON LEDGER \u00b7 EP. 18",
+   "panel": {
+    "style": "receipt",
+    "title": "EP. 18 \u00b7 NEW YEAR'S EVE",
+    "subtitle": "8 AM game tomorrow. Of course.",
+    "rows": [
+     [
+      "Skate sharpening",
+      "$8.00"
+     ],
+     [
+      "Tape, 1 black 1 white",
+      "$11.98"
+     ],
+     [
+      "NYE family skate x3",
+      "$27.00"
+     ],
+     [
+      "Hot chocolate x2",
+      "$6.50"
+     ],
+     [
+      "Sparkling cider",
+      "$4.29"
+     ],
+     [
+      "Gas, rink and back",
+      "$6.00"
+     ]
+    ],
+    "total": [
+     "TOTAL",
+     "$63.77"
+    ],
+    "reveal": {
+     "start": 0.5,
+     "step": 0.7
+    }
+   },
+   "srt": "Skate sharpening $8.00. Tape, 1 black 1 white $11.98. NYE family skate x3 $27.00. Hot chocolate x2 $6.50. Sparkling cider $4.29. Gas, rink and back $6.00. Total $63.77."
+  },
+  {
+   "t0": 9.6,
+   "t1": 14.6,
+   "kind": "odometer",
+   "lines": [
+    "SEASON TO DATE:"
+   ],
+   "label": "SINCE SEPTEMBER 1",
+   "from": 10350.19,
+   "to": 10413.96,
+   "start": 0.5,
+   "roll": 2.4,
+   "sub": "2027 starts at $10,413.96."
+  },
+  {
+   "t0": 14.6,
+   "t1": 20.6,
+   "kind": "end",
+   "lines": [
+    "YOUR 2026 NUMBER:",
+    "*KNOW IT OR NOT?*"
+   ],
+   "choices": [
+    "A  TO THE CENT",
+    "B  NOT LOOKING"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 60412
+ }
+}

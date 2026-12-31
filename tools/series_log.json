@@ -1496,9 +1496,9 @@
   "date": "2026-12-30",
   "series": "4 AM Club",
   "format": "reel",
-  "item": "Holiday break: first on the outdoor rink at -9\u00b0, 5:41 AM",
+  "item": "Holiday break: first on the outdoor rink at -9°, 5:41 AM",
   "reel": "reel-b-4am-first-on-the-ice",
-  "headline": "-9\u00b0. 5:41 AM. First on the ice.",
+  "headline": "-9°. 5:41 AM. First on the ice.",
   "time_et": "16:43",
   "sound": "4am, C# minor 73 bpm, i-iv-VII-III; lead Acoustic Grand Piano, answer Acoustic Guitar (nylon), bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 15.3s (6 notes); nylon guitar arpeggio (down); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, footsteps_snow, impact_bass_short, keys_moving, skate_stop_spray, skate_stride, whoosh_fast, whoosh_small_sweep, wind_winter_loop",
   "shots": [
@@ -1528,5 +1528,75 @@
    "public-skate-arena"
   ],
   "look": "chat + versus split + where-I-land meter"
+ },
+ {
+  "date": "2026-12-31",
+  "series": "Normal post (text card)",
+  "format": "post",
+  "item": "Kid's best hockey moment of 2026, three words",
+  "post": "post-best-moment-of-2026",
+  "headline": "Your kid's best hockey moment of 2026? Three words is plenty.",
+  "time_et": "09:23",
+  "sound": "n/a",
+  "shots": [
+   "net-crease-lowangle"
+  ],
+  "look": "post.py card style over net-crease-lowangle (cool grade, blurred); year-end memory prompt, answerable in 3 words"
+ },
+ {
+  "date": "2026-12-31",
+  "series": "The Season Ledger",
+  "format": "reel",
+  "item": "Ep. 18: New Year's Eve ($63.77, season to date $10,413.96)",
+  "reel": "reel-a-ledger-last-receipt-of-2026",
+  "headline": "Dec 31. Still spending.",
+  "time_et": "12:19",
+  "sound": "ledger, G# minor 106 bpm, i-VI-III-VII; lead Harpsichord, answer Xylophone, bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 14.7s (10 notes); band stops 2 beats before 14.6s, slams back on kick+crash+stab; SFX coins, coins_clink, hit_wood_hard, hum_machine, impact_bass_short, key_press_atm, money_bag_drop, odometer_click, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "pucks-on-ice",
+   "public-skate-arena",
+   "hot-drink-steam-snow",
+   "stick-puck-ice",
+   "clock-hands-closeup-near-midnight",
+   "net-crease-lowangle"
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 21: The Stats Keeper",
+  "reel": "reel-b-field-guide-stats-keeper",
+  "headline": "His 2026 stats? I have them.",
+  "time_et": "16:37",
+  "sound": "fieldguide, A# major 86 bpm, I-iii-IV-V; lead Oboe, answer Orchestral Harp, bass Pizzicato Strings; lead doubled in diatonic thirds above for the last 2 bars before 16.3s (10 notes); band stops 2 beats before 16.2s, slams back on kick+crash+stab; pizzicato tiptoe steps + timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "wooden-rink-bleachers",
+   "man-writing-notebook-dark",
+   "hockey-skater-wide-rink",
+   "notebook-writing-pen",
+   "empty-bleachers-night",
+   "net-closeup-snow"
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "series": "Topical one-off (New Year's Eve)",
+  "format": "reel",
+  "item": "2027 resolution: film every shift or put the phone away and watch",
+  "reel": "reel-c-nye-film-it-or-watch-it",
+  "headline": "2027: film it or watch it?",
+  "time_et": "19:41",
+  "sound": "topical, B major 130 bpm, I-IV-vi-V; lead Rock Organ, answer Overdriven Guitar, bass Electric Bass (pick); lead doubled in diatonic thirds above for the last 2 bars before 16.5s (10 notes); Choir Aahs swell (crescendo) into 16.5s, lands on the tonic; rink-organ 'Auld Lang Syne' quote (trad., public domain; drawbar organ in octaves + percussive-organ V-I-V stabs) 12.2-16.4s, band out under it; SFX crowd_ambient_sports, glass_plate_slide, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, paper_slide, paper_tear_page, party_horn, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "fireworks-black-sky-bursts",
+   "clock-hands-closeup-near-midnight",
+   "hockey-skater-wide-rink",
+   "public-skate-night-blur",
+   "cider-pour-flute-bokeh",
+   "phone-texting-night-bokeh (versus A)",
+   "hockey-skater-dark-rink (versus B)"
+  ],
+  "look": "new flipcal beat (Dec 31 page torn off to Jan 1 2027) + versus split + meter; organ Auld Lang Syne quote into the end card"
  }
 ]

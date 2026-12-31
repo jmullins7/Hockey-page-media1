@@ -9,7 +9,7 @@
     "empty"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=71052938",
    "do_not_use": "net pad shows a manufacturer wordmark (flagged 2026-12-19)"
   },
@@ -22,7 +22,7 @@
     "closeup"
    ],
    "license": "by 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=37566259"
   },
   {
@@ -35,7 +35,7 @@
     "empty"
    ],
    "license": "by 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=37566315"
   },
   {
@@ -85,7 +85,7 @@
     "outdoor"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=65488808"
   },
   {
@@ -97,7 +97,7 @@
     "closeup"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=76602376"
   },
   {
@@ -110,7 +110,7 @@
     "closeup"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=75230123"
   },
   {
@@ -122,7 +122,7 @@
     "closeup"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_skates_on_ice.jpg",
    "added": "2026-12-13",
    "do_not_use": "skate tongue shows a maker logo and model badge (flagged 2026-12-19)"
@@ -137,7 +137,7 @@
     "closeup"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_stick_and_puck_20170120.jpg",
    "added": "2026-12-13"
   },
@@ -151,7 +151,7 @@
     "impact"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinam\u00e4ki",
+   "author": "Santeri Viinamäki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_puck_in_broken_plexiglass.jpg",
    "added": "2026-12-13",
    "do_not_use": "puck shows a printed gold logo mark (flagged 2026-12-28)"
@@ -1384,6 +1384,57 @@
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/snow/ (Mixkit 27377, Snowstorm against the night sky)"
+  },
+  {
+   "id": "fireworks-black-sky-bursts",
+   "url": "https://assets.mixkit.co/videos/45739/45739-720.mp4",
+   "tags": [
+    "fireworks",
+    "new year",
+    "celebration",
+    "night",
+    "black sky",
+    "no-people",
+    "text-friendly",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/fireworks/ (Mixkit 45739, Beautiful fireworks display against a black sky)"
+  },
+  {
+   "id": "cider-pour-flute-bokeh",
+   "url": "https://assets.mixkit.co/videos/51569/51569-720.mp4",
+   "tags": [
+    "new year",
+    "celebration",
+    "glass",
+    "pour",
+    "sparkling",
+    "bokeh",
+    "vertical",
+    "no-people",
+    "no-labels"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/new-year/ (Mixkit 51569, sparkling wine slowly fills a glass; no bottle label in frame)"
+  },
+  {
+   "id": "man-writing-notebook-dark",
+   "url": "https://assets.mixkit.co/videos/46768/46768-720.mp4",
+   "tags": [
+    "notebook",
+    "writing",
+    "stats",
+    "notes",
+    "adult",
+    "hands",
+    "dark",
+    "lower-face-top-left",
+    "focus-right",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/notebook/ (Mixkit 46768, Close-up of a man writing in a notebook; adult, lower face only at top-left, crop right on the hand)"
   }
  ]
 }

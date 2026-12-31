@@ -59,6 +59,11 @@ progression, groove and instrument palette from the seed, inside a per-series so
   countdown  - (Dec 29) any style: music.make(..., countdown_to=[t]) = midnight countdown into t: band thins for 4 beats,
                tubular bell + glockenspiel strike a falling 5-4-3-2 line with claves 8ths and a rising floor tom, then
                bells hit the tonic in octaves with a crash. rinkreel spec "music": {"countdown": true} (adds clock_gong SFX).
+  auld       - (Dec 31) any style: music.make(..., auld_to=[t]) = the rink organist quotes the opening phrase of
+               "Auld Lang Syne" (traditional Scottish air, public domain; our own arrangement) on drawbar organ in
+               octaves with block-chord stabs (V pickup, I bar, V bar) on a percussive organ, ending so the band
+               and the sonic logo land on the tonic at t. Band drops out under it (bass + kit soft). Minor keys
+               get the minor-mode version. rinkreel spec "music": {"auld": true} for New Year's Eve reels.
   fieldguide (Dec 28) palette: + harp (46) / celesta (8) answer and English horn (69) lead options.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
 and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
@@ -165,7 +170,7 @@ STYLES = {
 # mix has width and depth instead of every instrument stacked in the centre.
 PAN = {"countdown": 92, "countdown-glock": 36, "lead": 46, "answer": 84, "pad": 74, "bass": 64, "kit": 64, "accent": 54, "logo": 64,
        "logo-kit": 64, "harm": 82, "bassoon": 88, "chug": 34, "arp": 30, "swell": 64, "tiptoe": 28, "timp": 70, "stars": 100,
-       "fanfare": 58, "fanfare-low": 72, "fanfare-timp": 66}
+       "auld": 60, "auld-chords": 76, "fanfare": 58, "fanfare-low": 72, "fanfare-timp": 66}
 VERB = {"debate": 38, "ledger": 34, "fieldguide": 84, "4am": 72, "topical": 30, "garage": 62,
         "holiday": 78, "pond": 56}
 SERIES_TO_STYLE = {"debate night": "debate", "the season ledger": "ledger", "season ledger": "ledger",
@@ -221,7 +226,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
 
 
 def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None,
-            fanfare_at=(), countdown_to=()):
+            fanfare_at=(), countdown_to=(), auld_to=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -721,6 +726,46 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                 if a0 <= n.start < ct - 0.02:
                     n.velocity = max(1, n.velocity - 35) if ins.name in ("lead", "answer", "bass") else 1
         info["countdown"] = f"midnight countdown: tubular bell + glockenspiel 4-strike falling line, claves 8ths, rising floor tom, band thinned, tonic bell octave + crash at {ct:.1f}s"
+    # (Dec 31) "Auld Lang Syne" quote into t: pickup + two bars ("Should auld acquaintance be forgot"),
+    # 9 beats total, its last note ending on t. Melody on drawbar organ (16) doubled an octave up at lower
+    # velocity, block-chord stabs on percussive organ (17) on every beat (V for the pickup, I bar 1, V bar 2),
+    # pedal root on the bass track. Everything else melodic drops out; kit and bass play on, softer.
+    for at in auld_to:
+        b = song.beat
+        a0 = at - 9 * b
+        if a0 < 2.0:
+            continue
+        third = 3 if mode == "minor" else 4
+        r = 12 * 5 + tonic + 12
+        if r > 79:
+            r -= 12
+        mel = [(-5, 1.0), (0, 1.5), (0, 0.5), (0, 1.0), (third, 1.0), (2, 1.5), (0, 0.5), (2, 1.0), (third, 1.0)]
+        org = song.track("auld", 16)
+        stab = song.track("auld-chords", 17)
+        pos = a0
+        for iv, dur in mel:
+            song.at(org, r + iv, pos, dur * b * 0.94, 104)
+            song.at(org, r + iv + 12, pos, dur * b * 0.94, 70)
+            pos += dur * b
+        cI = [r - 12, r - 12 + third, r - 12 + 7]
+        cV = [r - 12 + 7 - 12, r - 12 + 11 - 12, r - 12 + 14 - 12]
+        for q in range(9):
+            ch_ = cV if (q == 0 or q >= 5) else cI
+            for p_ in ch_:
+                song.at(stab, p_, a0 + q * b, b * 0.42, 62 if q % 2 else 74)
+        for ins in song.m.instruments:
+            if ins.name.startswith(("auld", "logo", "countdown", "choir", "fanfare")):
+                continue
+            for n in ins.notes:
+                if a0 - 0.02 <= n.start < at - 0.02:
+                    if ins.is_drum:
+                        n.velocity = max(1, n.velocity - 28)
+                    elif ins.name == "bass":
+                        n.velocity = max(1, n.velocity - 18)
+                    else:
+                        n.velocity = 1
+        song.at(kit, 49, at, 1.4, 110)
+        info["auld"] = f"rink-organ 'Auld Lang Syne' quote (trad., public domain; drawbar organ in octaves + percussive-organ V-I-V stabs) {a0:.1f}-{at:.1f}s, band out under it"
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -832,13 +877,13 @@ def tape_stop(wav, pairs, ramp=0.5):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=()):
+         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=(), auld_to=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
                               lift_to=lift_to, choir=choir, fanfare_at=fanfare_at,
-                              countdown_to=countdown_to)
+                              countdown_to=countdown_to, auld_to=auld_to)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

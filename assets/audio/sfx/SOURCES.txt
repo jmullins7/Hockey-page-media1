@@ -20,3 +20,4 @@ original odometer_click (synthesized in numpy on 2026-12-27: 1.5 ms band-limited
 975 fireworks_whoosh_bang (Fireworks whooshes and bangs, 0.27-3.8 s, faded)  (added 2026-12-29)
 1053 clock_gong (Classic clock gong, first 4.5 s, long fade; the midnight strike on the countdown beat)  (added 2026-12-29)
 original skate_stop_spray + skate_stride (synthesized in numpy by tools/sfx_synth.py on 2026-12-30: hockey-stop ice spray = blade-bite scrape + crackle-grain band-swept noise hiss + falling blade ring; stride = 3.4->1.6 kHz swept noise swish + faint blade ring; no third-party audio)  (added 2026-12-30)
+original paper_tear_page (synthesized in numpy by tools/sfx_synth.py on 2026-12-31: accelerating stick-slip fibre-crackle rip + snap + low paper flap; the page-a-day calendar tear on the flipcal beat; no third-party audio)  (added 2026-12-31)

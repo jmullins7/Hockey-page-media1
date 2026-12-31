@@ -3,6 +3,10 @@
   skate_stop_spray - a hockey stop: blade bites (short low scrape transient), then a grainy
                      broadband ice-spray hiss (band-passed noise with crackle grains, band sweeping
                      down as the skater slows) over ~0.55 s, tail of settling ice crystals.
+  paper_tear_page  - (Dec 31) a page torn off a page-a-day desk calendar: stick-slip "rrrip" (paper-fibre
+                     crackle grains whose rate accelerates 70 -> 190 Hz along the perforation, band-passed
+                     1.2-7.5 kHz, slightly brighter as the tear speeds up), ending in a clean snap as the page
+                     comes free plus a soft low paper "flap" thump, ~0.45 s.
   skate_stride     - one glide stride: a soft "shhk" swish (noise band sweeping 3.4 -> 1.6 kHz) with a
                      faint blade-ring partial, ~0.3 s. Use 2-3 in a row for skating past.
 
@@ -78,6 +82,34 @@ def skate_stride(seed=3):
     return y / np.max(np.abs(y)) * 0.8
 
 
+def paper_tear_page(seed=11):
+    r = np.random.default_rng(seed)
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    tear_end = 0.36
+    # stick-slip: a grain train whose rate accelerates along the perforation
+    rate = np.interp(t, [0, tear_end], [70, 190])
+    phase = np.cumsum(rate) / SR
+    ticks = np.zeros(n)
+    idx = np.where(np.diff(np.floor(phase)) > 0)[0]
+    idx = idx[t[idx] < tear_end]
+    ticks[idx] = r.uniform(0.5, 1.0, len(idx)) * r.choice([-1, 1], len(idx))
+    # each slip = a short burst of fibre crackle
+    burst = np.convolve(ticks, r.standard_normal(220) * np.exp(-np.arange(220) / 45.0), mode="same")
+    fibre = r.standard_normal(n) * 0.25 * (t < tear_end) * np.interp(t, [0, 0.04, tear_end], [0, 1, 0.8])
+    rip = sweep_band(burst * 1.6 + fibre, 1200, 1700, 6200, 7500, win=512)
+    rip *= np.interp(t, [0, 0.03, 0.3, tear_end, tear_end + 0.02], [0, 0.8, 1.0, 0.9, 0])
+    # snap as the page comes free
+    snap_env = np.exp(-np.clip(t - tear_end, 0, None) / 0.008) * (t >= tear_end)
+    snap = bandpass(r.standard_normal(n), 1500, 9000) * snap_env * 1.4
+    # soft flap: low paper thump a moment later
+    fl0 = tear_end + 0.05
+    flap_env = np.exp(-np.clip(t - fl0, 0, None) / 0.035) * (t >= fl0)
+    flap = bandpass(r.standard_normal(n), 120, 900) * flap_env * 0.6
+    y = rip + snap + flap
+    return y / np.max(np.abs(y)) * 0.89
+
+
 def write(name, y):
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mktemp(suffix=".wav")
@@ -95,3 +127,4 @@ def write(name, y):
 if __name__ == "__main__":
     print(write("skate_stop_spray", skate_stop_spray()))
     print(write("skate_stride", skate_stride()))
+    print(write("paper_tear_page", paper_tear_page()))

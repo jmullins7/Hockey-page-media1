@@ -86,6 +86,11 @@ Strike (added Dec 30): {"kind": "strike", "title": "2026 RESOLUTIONS", "rows": [
 "kept": 1, "start": 0.4, "step": 0.75, "lines": [...]} - an original yellow legal pad (binding strip, blue rules, red margin) with
 rows handwritten in marker; each struck row gets a red marker strike-through that draws itself in (scribble SFX) and a red
 handwritten margin note; the "kept" row gets a red check. Resolutions, house rules, promises made in October.
+Flip calendar (added Dec 31): {"kind": "flipcal", "from": {"month", "day", "weekday", "year"}, "to": {...}, "start": 0.2,
+"flip_at": 1.4, "lines": [...]} - an original page-a-day desk calendar (accent header band, huge Anton day, stacked page
+edges, binding bar) slides in; the top page tugs at the corner while a synthesized paper tear rips along the perforation
+(sfx_synth paper_tear_page), then tears free and spins away down-left, revealing the next day. Dec 31 -> Jan 1.
+Auld (added Dec 31): "music": {"auld": true} = rink-organ "Auld Lang Syne" quote (trad., public domain) into the end card.
 Countdown (added Dec 29): "music": {"countdown": true} = music.py countdown_to into the end card (see music.py).
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
 *asterisks* = word on a red highlight bar. Text stays inside Facebook's safe zone.
@@ -612,6 +617,8 @@ def build_beat(beat, accent, follow, is_last):
         els += report_els(beat, accent, x, y)
     elif kind == "strike":
         els += strike_els(beat, accent, x, y)
+    elif kind == "flipcal":
+        els += flipcal_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -2247,6 +2254,107 @@ def strike_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ flip calendar (Dec 31)
+def _cal_page(face, accent, cw, ch):
+    """One page of an original page-a-day desk calendar: white paper, accent header band with the
+    month in Inter, the day huge in Anton, the weekday under it, optional small year in the band.
+    face = {"month": "DEC", "day": "31", "weekday": "THURSDAY", "year": "2026"}."""
+    pg = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pg)
+    d.rounded_rectangle([0, 0, cw - 1, ch - 1], 14, fill=(246, 244, 238, 255))
+    band = int(ch * 0.2)
+    d.rounded_rectangle([0, 0, cw - 1, band], 14, fill=tuple(accent) + (255,))
+    d.rectangle([0, band - 16, cw - 1, band], fill=tuple(accent) + (255,))
+    for px in range(24, cw - 20, 22):                      # perforation along the top edge
+        d.ellipse([px - 3, 10, px + 3, 16], fill=(120, 24, 32, 255))
+    d.text((cw // 2, band // 2 + 10), face.get("month", ""), font=F(INTER_XB, int(band * 0.5)), fill=WHITE, anchor="mm")
+    if face.get("year"):
+        d.text((cw - 26, band // 2 + 12), face["year"], font=F(INTER_B, int(band * 0.22)), fill=(255, 225, 225), anchor="rm")
+    fd = F(ANTON, int(ch * 0.5))
+    d.text((cw // 2, band + int(ch * 0.36)), face.get("day", ""), font=fd, fill=(24, 26, 32), anchor="mm")
+    d.text((cw // 2, ch - int(ch * 0.1)), face.get("weekday", ""), font=F(INTER_B, int(ch * 0.065)),
+           fill=(110, 112, 120), anchor="mm")
+    return pg
+
+
+def _cal_block(beat, accent, cw, ch, face):
+    """Desk-calendar block: dark base with stacked page edges below, metal binding bar on top,
+    the given page face. Returns (image, page_offset)."""
+    bw, bh = cw + 60, ch + 120
+    img = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([30, 60, bw - 10, bh - 6], 18, fill=(0, 0, 0, 190))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([18, 40, bw - 18, bh - 20], 16, fill=(36, 38, 44, 255))        # base
+    for k in range(5, 0, -1):                                                          # stacked page edges
+        yy = 40 + ch + k * 9
+        d.rounded_rectangle([30, 52, bw - 30, yy], 12, fill=(222 - k * 10, 220 - k * 10, 212 - k * 10, 255))
+    if face is not None:
+        img.alpha_composite(_cal_page(face, accent, cw, ch), (30, 52))
+    d.rounded_rectangle([40, 26, bw - 40, 62], 10, fill=(168, 172, 180, 255))         # binding bar
+    d.rectangle([40, 44, bw - 40, 48], fill=(120, 124, 132, 255))
+    return img, (30, 52)
+
+
+def flipcal_els(beat, accent, x, y):
+    """(Dec 31) 'flipcal' beat: an original page-a-day desk calendar slides in showing "from"; at flip_at the
+    top page is torn off - it tugs at the corner (tilts ~4 deg while the paper-tear SFX rips along the
+    perforation), comes free and falls away down-left with a spin and fade, revealing "to" (the new year).
+    Big "lines" land under the block after the flip.
+    {"kind": "flipcal", "from": {"month": "DEC", "day": "31", "weekday": "THURSDAY", "year": "2026"},
+     "to": {"month": "JAN", "day": "1", "weekday": "FRIDAY", "year": "2027"}, "start": 0.2, "flip_at": 1.4,
+     "lines_top": [...], "lines": [...]}"""
+    els = []
+    if beat.get("lines_top"):
+        rws, y = big_rows(beat["lines_top"], accent, x, y, 0.0, hi=124, min_size=100)
+        els += rws
+        y += 20
+    cw, ch = beat.get("w", 560), beat.get("h", 600)
+    s0, fa = beat.get("start", 0.2), beat.get("flip_at", 1.4)
+    blk_from, (ox, oy) = _cal_block(beat, accent, cw, ch, beat["from"])
+    blk_to, _ = _cal_block(beat, accent, cw, ch, beat["to"])
+    bx = (W - blk_from.width) // 2 - 20
+    if y + blk_from.height > SAFE_BOTTOM - 200:
+        raise ValueError("flip calendar too tall: lower h")
+    lift = 0.3
+    els.append(El(blk_from, bx, y, s0, "slide", until=fa - lift))
+    els.append(El(blk_to, bx, y, fa - lift, "none"))
+    page = _cal_page(beat["from"], accent, cw, ch)
+    px, py = bx + ox, y + oy
+    n_l, n_f = 5, 14
+    for k in range(n_l + n_f):          # pre-rotated frames: corner tug, then the fall
+        if k < n_l:
+            u = (k + 1) / n_l
+            ang, dx, dy, a = -4.0 * u, 0, 0, 1.0
+            t_a = fa - lift + k * lift / n_l
+            t_b = fa - lift + (k + 1) * lift / n_l
+        else:
+            u = (k - n_l + 1) / n_f
+            ang, dx, dy = -4.0 - 38.0 * u, -160 * u, 900 * u * u + 30 * u
+            a = 1.0 if u < 0.6 else max(0.0, 1 - (u - 0.6) / 0.4)
+            t_a = fa + (k - n_l) * 0.6 / n_f
+            t_b = fa + (k - n_l + 1) * 0.6 / n_f
+        im = page.copy()
+        if a < 1.0:
+            im.putalpha(im.getchannel("A").point(lambda v, a=a: int(v * a)))
+        rot = im.rotate(ang, resample=Image.BICUBIC, expand=True)
+        # rotate about the top-left corner (the binding end that stays): re-anchor the expanded patch
+        cx, cy = cw / 2, ch / 2
+        th = math.radians(ang)
+        ncx = cx * math.cos(th) + cy * math.sin(th)
+        ncy = -cx * math.sin(th) + cy * math.cos(th)
+        ox2 = int(px + ncx - rot.width / 2 + dx)
+        oy2 = int(py + ncy - rot.height / 2 + dy)
+        els.append(El(rot, ox2, oy2, t_a, "none", until=t_b))
+    beat["_fc_drop"] = beat["t0"] + s0
+    beat["_fc_flip"] = beat["t0"] + fa
+    if beat.get("lines"):
+        rws, _ = big_rows(beat["lines"], accent, x, y + blk_from.height + 20, fa + 0.35, hi=124, min_size=96)
+        els += rws
+    return els
+
+
 def audio_plan(spec, total):
     series = spec.get("series", "").lower()
     style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
@@ -2369,6 +2477,11 @@ def audio_plan(spec, total):
             accents += b["_st_marks"][-1:]
             if b.get("_st_kept") is not None:
                 sfx.append(("pencil_check", b["_st_kept"], -11))
+        if b.get("kind") == "flipcal" and b.get("_fc_flip") is not None:   # (Dec 31) block slides in, page rips off
+            sfx.append(("paper_slide", max(0.0, b["_fc_drop"] - 0.05), -14))
+            sfx.append(("paper_tear_page", max(0.0, b["_fc_flip"] - 0.32), -7))
+            sfx.append(("whoosh_small_sweep", b["_fc_flip"] + 0.05, -15))
+            accents.append(b["_fc_flip"])
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -2376,6 +2489,9 @@ def audio_plan(spec, total):
     m = spec.get("music", {})
     if style == "debate" and not climb and len(beats) > 2:   # debate: climb into the end card
         climb.append(beats[-1]["t0"])
+    if m.get("auld"):   # (Dec 31) the organ's Auld Lang Syne quote owns the end-card arrival
+        climb = [c for c in climb if abs(c - beats[-1]["t0"]) > 0.5]
+        sfx.append(("party_horn", beats[-1]["t0"] + 0.45, -15))
     if m.get("countdown"):   # (Dec 29) the bell countdown owns the end-card arrival: no organ climb or stop-time there
         climb = [c for c in climb if abs(c - beats[-1]["t0"]) > 0.5]
         sfx.append(("clock_gong", beats[-1]["t0"] + 0.02, -9))
@@ -2383,7 +2499,7 @@ def audio_plan(spec, total):
     spec["_fanfare"] = fanfare + list(m.get("fanfare", []))
     # (Dec 20) stop-time break into the end card for every style without a climb there
     stops = list(m.get("stops", []))
-    if not m.get("no_stop") and not m.get("countdown") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
+    if not m.get("no_stop") and not m.get("countdown") and not m.get("auld") and style not in ("debate", "4am") and len(beats) > 2 and beats[-1]["t0"] > 6:
         if not any(abs(c - beats[-1]["t0"]) < 0.5 for c in spec["_climb"]):
             stops.append(beats[-1]["t0"])
     # (Dec 28) a tape stop into the next beat replaces the stop-time break at that same spot
@@ -2512,7 +2628,8 @@ def build(spec, out):
                       lift_to=([beats[-1]["t0"]] if spec.get("music", {}).get("lift") else []),
                       choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []),
                       tapestop=spec.get("_tapestop", []),
-                      countdown_to=([beats[-1]["t0"]] if spec.get("music", {}).get("countdown") else []))
+                      countdown_to=([beats[-1]["t0"]] if spec.get("music", {}).get("countdown") else []),
+                      auld_to=([beats[-1]["t0"]] if spec.get("music", {}).get("auld") else []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

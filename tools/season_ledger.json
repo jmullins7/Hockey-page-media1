@@ -1,5 +1,5 @@
 {
- "season_to_date": 10350.19,
+ "season_to_date": 10413.96,
  "how_set": "Started 2026-11-25 at $6,214.37 as a believable Aug-Nov travel hockey season-to-date (club dues installments, ~4 tournaments with hotels/gas, extra ice and skills sessions, gear). Each Season Ledger episode adds its receipt total exactly.",
  "episodes": [
   {
@@ -120,6 +120,13 @@
    "total": 175.57,
    "prev": 10174.62,
    "new": 10350.19
+  },
+  {
+   "date": "2026-12-31",
+   "title": "Ep. 18: New Year's Eve",
+   "total": 63.77,
+   "prev": 10350.19,
+   "new": 10413.96
   }
  ]
 }

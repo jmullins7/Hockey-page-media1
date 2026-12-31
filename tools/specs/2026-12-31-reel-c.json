@@ -1,0 +1,115 @@
+{
+ "series": "Topical one-off (New Year's Eve)",
+ "shots": [
+  {
+   "id": "fireworks-black-sky-bursts",
+   "dur": 3.0,
+   "start": 0.6,
+   "move": "in"
+  },
+  {
+   "id": "clock-hands-closeup-near-midnight",
+   "dur": 3.6,
+   "start": 2.0
+  },
+  {
+   "id": "hockey-skater-wide-rink",
+   "dur": 5.8,
+   "start": 2.0
+  },
+  {
+   "id": "public-skate-night-blur",
+   "dur": 4.0,
+   "move": "in"
+  },
+  {
+   "id": "cider-pour-flute-bokeh",
+   "dur": 5.4,
+   "start": 1.0,
+   "move": "in"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "NEW YEAR'S EVE",
+   "lines": [
+    "2027: FILM EVERY SHIFT,",
+    "OR *PHONE AWAY?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 6.6,
+   "kind": "flipcal",
+   "from": {
+    "month": "DEC",
+    "day": "31",
+    "weekday": "THURSDAY",
+    "year": "2026"
+   },
+   "to": {
+    "month": "JAN",
+    "day": "1",
+    "weekday": "FRIDAY",
+    "year": "2027"
+   },
+   "start": 0.15,
+   "flip_at": 1.35,
+   "h": 560,
+   "lines": [
+    "ONE RESOLUTION.",
+    "*STARTS TOMORROW.*"
+   ]
+  },
+  {
+   "t0": 6.6,
+   "t1": 12.4,
+   "kind": "versus",
+   "a": {
+    "shot": "phone-texting-night-bokeh",
+    "label": "FILM IT",
+    "line": "Grandma watches every game. Someday he'll want them."
+   },
+   "b": {
+    "shot": "hockey-skater-dark-rink",
+    "label": "WATCH IT",
+    "line": "I filmed 40 games. Saw his goal on a 6-inch screen."
+   },
+   "b_delay": 2.4
+  },
+  {
+   "t0": 12.4,
+   "t1": 16.4,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND:"
+   ],
+   "left": "FILM IT",
+   "right": "WATCH IT",
+   "at": 0.7,
+   "start": 0.4,
+   "sub": "Trying B. Probably fail by the 2nd period."
+  },
+  {
+   "t0": 16.4,
+   "t1": 21.6,
+   "kind": "end",
+   "lines": [
+    "2027:",
+    "*FILM IT OR WATCH IT?*"
+   ],
+   "choices": [
+    "A  FILM EVERY SHIFT",
+    "B  PHONE IN MY POCKET"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 31207,
+  "auld": true
+ }
+}
