@@ -9,7 +9,7 @@
     "empty"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=71052938",
    "do_not_use": "net pad shows a manufacturer wordmark (flagged 2026-12-19)"
   },
@@ -22,7 +22,7 @@
     "closeup"
    ],
    "license": "by 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=37566259"
   },
   {
@@ -35,7 +35,7 @@
     "empty"
    ],
    "license": "by 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=37566315"
   },
   {
@@ -85,7 +85,7 @@
     "outdoor"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=65488808"
   },
   {
@@ -97,7 +97,7 @@
     "closeup"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=76602376"
   },
   {
@@ -110,7 +110,7 @@
     "closeup"
    ],
    "license": "by-sa 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/w/index.php?curid=75230123"
   },
   {
@@ -122,7 +122,7 @@
     "closeup"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_skates_on_ice.jpg",
    "added": "2026-12-13",
    "do_not_use": "skate tongue shows a maker logo and model badge (flagged 2026-12-19)"
@@ -137,7 +137,7 @@
     "closeup"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_stick_and_puck_20170120.jpg",
    "added": "2026-12-13"
   },
@@ -151,7 +151,7 @@
     "impact"
    ],
    "license": "CC BY-SA 4.0",
-   "author": "Santeri Viinamäki",
+   "author": "Santeri Viinam\u00e4ki",
    "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_puck_in_broken_plexiglass.jpg",
    "added": "2026-12-13",
    "do_not_use": "puck shows a printed gold logo mark (flagged 2026-12-28)"
@@ -1435,6 +1435,77 @@
    ],
    "license": "Mixkit Stock Video Free License",
    "source": "https://mixkit.co/free-stock-video/notebook/ (Mixkit 46768, Close-up of a man writing in a notebook; adult, lower face only at top-left, crop right on the hand)"
+  },
+  {
+   "id": "man-separating-money-budgets",
+   "url": "https://assets.mixkit.co/videos/23524/23524-720.mp4",
+   "tags": [
+    "money",
+    "budget",
+    "cash",
+    "envelopes",
+    "table",
+    "adult",
+    "hands",
+    "ledger",
+    "torso-only",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/cash/ (Mixkit 23524, Man separating money for different budgets; adult torso + hands at a table, no face (chin edge at top on some frames: crop low))",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "empty-wallet-one-dollar",
+   "url": "https://assets.mixkit.co/videos/18299/18299-1080.mp4",
+   "tags": [
+    "wallet",
+    "empty",
+    "broke",
+    "money",
+    "dollar",
+    "hands",
+    "dark",
+    "ledger",
+    "1080p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/cash/ (Mixkit 18299, Person realizes they no longer have money in his wallet; adult hands + wallet only)",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "money-counting-machine",
+   "url": "https://assets.mixkit.co/videos/45703/45703-720.mp4",
+   "tags": [
+    "money",
+    "cash",
+    "counting",
+    "machine",
+    "bills",
+    "ledger",
+    "no-people",
+    "720p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/cash/ (Mixkit 45703, Money counting machine counting up money; no people)",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "hands-counting-bills-calculator",
+   "url": "https://assets.mixkit.co/videos/18302/18302-1080.mp4",
+   "tags": [
+    "money",
+    "cash",
+    "counting",
+    "calculator",
+    "coins",
+    "hands",
+    "ledger",
+    "1080p"
+   ],
+   "license": "Mixkit Stock Video Free License",
+   "source": "https://mixkit.co/free-stock-video/cash/ (Mixkit 18302, Person counting money; adult hands, bills, coins, calculator; no face)",
+   "added": "2027-01-01"
   }
  ]
 }

@@ -90,6 +90,10 @@ Flip calendar (added Dec 31): {"kind": "flipcal", "from": {"month", "day", "week
 "flip_at": 1.4, "lines": [...]} - an original page-a-day desk calendar (accent header band, huge Anton day, stacked page
 edges, binding bar) slides in; the top page tugs at the corner while a synthesized paper tear rips along the perforation
 (sfx_synth paper_tear_page), then tears free and spins away down-left, revealing the next day. Dec 31 -> Jan 1.
+Envelope (added Jan 1, 2027): {"kind": "envelope", "label": "HOCKEY", "card_label": "Season to date", "amount": "$10,413.96",
+"card_sub": "...", "start": 0.2, "open_at": 1.5, "lines_top": [...], "lines": [...]} - an original kraft cash envelope slides in
+sealed, the flap folds up, and a card rises out of the pocket with the amount in huge Anton (envelope_flap SFX, thud on the land).
+The music holds a heartbeat (music.py heartbeat) from the slide-in until the card lands; "music": {"heartbeat": false} opts out.
 Auld (added Dec 31): "music": {"auld": true} = rink-organ "Auld Lang Syne" quote (trad., public domain) into the end card.
 Countdown (added Dec 29): "music": {"countdown": true} = music.py countdown_to into the end card (see music.py).
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
@@ -619,6 +623,8 @@ def build_beat(beat, accent, follow, is_last):
         els += strike_els(beat, accent, x, y)
     elif kind == "flipcal":
         els += flipcal_els(beat, accent, x, y)
+    elif kind == "envelope":
+        els += envelope_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -2185,7 +2191,8 @@ def _legal_pad(beat, accent, cw, strikes):
     fm = F(MARKER, 58)
     ink = (28, 44, 96, 255)
     for k, txt in enumerate(rows):
-        if tw(fm, txt) > cw - 126 - 210:
+        nt_ = beat.get("notes", [])
+        if tw(fm, txt) > cw - 126 - (210 if (k < len(nt_) and nt_[k]) else 40):   # (Jan 1) margin room only where a note sits
             raise ValueError(f"strike row too wide: shorten '{txt}'")
         yy = top + k * rh + rh // 2 - 14
         d.text((126, yy), txt, font=fm, fill=ink, anchor="lm")
@@ -2221,7 +2228,7 @@ def strike_els(beat, accent, x, y):
     done, times, tops = {}, [], []
     img, _ = _legal_pad(beat, accent, cw, done)
     first_strike = s0 + 0.55
-    els.append(El(img, x - 4, y, s0, "slide", until=first_strike))
+    els.append(El(img, x - 4, y, s0, "slide", until=first_strike if struck else None))   # (Jan 1) an unstruck list stays up
     fm = F(MARKER, 58)
     for j, k in enumerate(struck):
         st = first_strike + j * step
@@ -2355,6 +2362,129 @@ def flipcal_els(beat, accent, x, y):
     return els
 
 
+KRAFT = (190, 152, 104)
+
+
+def _env_parts(beat, accent, ew, eh):
+    """(Jan 1) pieces of an original kraft cash envelope seen from the back: inside (dark), flap (closed / open),
+    front pocket with the V folds and a marker label, and the card inside."""
+    fh = int(eh * 0.62)                                           # flap depth (overlaps the pocket's V when sealed)
+    inside = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
+    ImageDraw.Draw(inside).rounded_rectangle([0, 0, ew - 1, eh - 1], 14, fill=(122, 92, 58, 255))
+    front = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(front)
+    d.polygon([(0, 18), (ew // 2, int(eh * 0.58)), (ew, 18), (ew, eh - 14), (ew - 14, eh), (14, eh), (0, eh - 14)], fill=KRAFT + (255,))
+    rnd = random.Random(beat.get("seed", 7))
+    for _ in range(900):                                          # paper fibre speckle
+        x_, y_ = rnd.randrange(ew), rnd.randrange(eh)
+        if front.getpixel((x_, y_))[3]:
+            c = rnd.choice([-18, -10, 12, 16])
+            d.point((x_, y_), fill=(KRAFT[0] + c, KRAFT[1] + c, KRAFT[2] + c, 255))
+    d.line([(0, eh - 6), (ew // 2, int(eh * 0.58))], fill=(160, 124, 80, 255), width=3)   # side folds
+    d.line([(ew, eh - 6), (ew // 2, int(eh * 0.58))], fill=(160, 124, 80, 255), width=3)
+    if beat.get("label"):
+        mf = F(MARKER, beat.get("label_size", 62))
+        lb = beat["label"]
+        lw = tw(mf, lb)
+        ImageDraw.Draw(front).text(((ew - lw) // 2, int(eh * 0.66)), lb, font=mf, fill=(34, 30, 38, 255))
+    def flap(u):   # u = 0 closed (pointing down over the pocket) .. 1 open (pointing up), drawn from the top edge
+        k = 1 - 2 * u
+        hh = int(abs(k) * fh)
+        im = Image.new("RGBA", (ew, fh + 2), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(im)
+        col = KRAFT if k >= 0 else (172, 136, 90)                  # inside of the flap is a shade darker
+        if hh > 2:
+            if k >= 0:
+                dd.polygon([(0, 0), (ew, 0), (ew // 2 + 40, hh - 6), (ew // 2, hh), (ew // 2 - 40, hh - 6)], fill=col + (255,))
+                dd.line([(0, 0), (ew // 2, hh)], fill=(150, 116, 74, 255), width=2)
+                dd.line([(ew, 0), (ew // 2, hh)], fill=(150, 116, 74, 255), width=2)
+            else:
+                dd.polygon([(0, fh + 1), (ew, fh + 1), (ew // 2 + 40, fh + 1 - hh + 6), (ew // 2, fh + 1 - hh), (ew // 2 - 40, fh + 1 - hh + 6)], fill=col + (255,))
+        return im, (k >= 0)
+    cw_, ch_ = ew - 90, int(eh * 0.86)
+    card = Image.new("RGBA", (cw_, ch_), (0, 0, 0, 0))
+    dc = ImageDraw.Draw(card)
+    dc.rounded_rectangle([0, 0, cw_ - 1, ch_ - 1], 10, fill=(247, 244, 236, 255))
+    dc.rectangle([0, 0, cw_, 14], fill=tuple(accent) + (255,))
+    lf = F(INTER_XB, 34)
+    if beat.get("card_label"):
+        t_ = beat["card_label"].upper()
+        dc.text(((cw_ - tw(lf, t_)) // 2, 34), t_, font=lf, fill=(92, 96, 104, 255))
+    amt = beat.get("amount", "")
+    sz = 150
+    af = F(ANTON, sz)
+    while tw(af, amt) > cw_ - 60 and sz > 70:
+        sz -= 6
+        af = F(ANTON, sz)
+    dc.text(((cw_ - tw(af, amt)) // 2, 74), amt, font=af, fill=(20, 22, 28, 255))
+    if beat.get("card_sub"):
+        sf = F(MARKER, 40)
+        t_ = beat["card_sub"]
+        dc.text(((cw_ - tw(sf, t_)) // 2, 74 + int(sz * 1.25)), t_, font=sf, fill=tuple(accent) + (255,))
+    return inside, front, flap, card, fh
+
+
+def envelope_els(beat, accent, x, y):
+    """(Jan 1, 2027) 'envelope' beat: an original kraft cash envelope (marker label on the pocket, V folds, fibre speckle)
+    slides in sealed; at open_at the flap folds up over 0.28 s (paper flap + crinkle SFX) and a card rises out of the
+    pocket over 0.6 s showing a big Anton amount ("card_label" above it, handwritten red "card_sub" under it), landing
+    with a thud. The room behind stays live. Music: "heartbeat" (music.py) holds a lub-dub tension from the slide-in
+    until the card lands, then the band returns. For money reveals and "what if we took the money back" debates.
+    {"kind": "envelope", "label": "HOCKEY", "card_label": "Season to date", "amount": "$10,413.96", "card_sub": "and it's January",
+     "start": 0.2, "open_at": 1.5, "lines_top": [...], "lines": [...]}"""
+    els = []
+    if beat.get("lines_top"):
+        rws, y = big_rows(beat["lines_top"], accent, x, y, 0.0, hi=124, min_size=100)
+        els += rws
+        y += 10
+    ew, eh = beat.get("w", 780), beat.get("h", 470)
+    inside, front, flap, card, fh = _env_parts(beat, accent, ew, eh)
+    rise = int(card.height * 0.80)
+    top = max(fh, rise) + 10                 # canvas headroom above the envelope for the open flap / risen card
+    cwid, chei = ew + 40, top + eh + 30
+    bx = (W - cwid) // 2 - 10
+    if y + chei > SAFE_BOTTOM - (130 if beat.get("lines") else 0):
+        raise ValueError("envelope too tall: lower h or drop lines")
+    s0, oa = beat.get("start", 0.2), beat.get("open_at", 1.5)
+    t_flap, t_rise = 0.28, 0.6
+
+    def frame(u_flap, u_card):
+        cv = Image.new("RGBA", (cwid, chei), (0, 0, 0, 0))
+        sh = Image.new("RGBA", (cwid, chei), (0, 0, 0, 0))   # soft drop shadow
+        ImageDraw.Draw(sh).rounded_rectangle([26, top + 26, 20 + ew + 10, top + eh + 18], 18, fill=(0, 0, 0, 150))
+        cv.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+        cv.alpha_composite(inside, (20, top))
+        fl, down = flap(u_flap)
+        if not down:                                              # open flap sits behind the card
+            cv.alpha_composite(fl, (20, top - fl.height + 1))
+        e = 1 - (1 - u_card) ** 3                                 # ease-out rise
+        if not down:                                              # sealed: the card stays hidden (no peeking at the folds)
+            cv.alpha_composite(card, (20 + (ew - card.width) // 2, top + 30 - int(rise * e)))
+        cv.alpha_composite(front, (20, top))
+        if down:
+            cv.alpha_composite(fl, (20, top))
+        return cv
+
+    els.append(El(frame(0, 0), bx, y, s0, "slide", until=oa))
+    nf = 5
+    for k in range(nf):
+        u = (k + 1) / nf
+        els.append(El(frame(u, 0), bx, y, oa + k * t_flap / nf, "none", until=oa + (k + 1) * t_flap / nf))
+    nr = 12
+    r0 = oa + t_flap
+    for k in range(nr):
+        u = (k + 1) / nr
+        last = k == nr - 1
+        els.append(El(frame(1, u), bx, y, r0 + k * t_rise / nr, "none", until=None if last else r0 + (k + 1) * t_rise / nr))
+    beat["_env_drop"] = beat["t0"] + s0
+    beat["_env_open"] = beat["t0"] + oa
+    beat["_env_land"] = beat["t0"] + r0 + t_rise
+    if beat.get("lines"):
+        rws, _ = big_rows(beat["lines"], accent, x, y + chei + 10, r0 + t_rise + 0.2, hi=118, min_size=92)
+        els += rws
+    return els
+
+
 def audio_plan(spec, total):
     series = spec.get("series", "").lower()
     style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
@@ -2364,6 +2494,7 @@ def audio_plan(spec, total):
     tapestop = []  # (Dec 28) (stop_at, resume_at) pairs for music.make tapestop
     fanfare = []  # (Dec 27) milestone fanfare times (music.make fanfare_at)
     climb = []   # (Dec 19) times the arena-organ climb resolves on (music.compose climb_to)
+    heart = []   # (Jan 1) (t0, t1) heartbeat tension windows (music.make heartbeat)
     for k, b in enumerate(beats[1:], 1):
         sfx.append(("whoosh_fast" if k % 2 else "whoosh_small_sweep", max(0, b["t0"] - 0.22), -9))
     last = beats[-1]["t0"]
@@ -2482,6 +2613,14 @@ def audio_plan(spec, total):
             sfx.append(("paper_tear_page", max(0.0, b["_fc_flip"] - 0.32), -7))
             sfx.append(("whoosh_small_sweep", b["_fc_flip"] + 0.05, -15))
             accents.append(b["_fc_flip"])
+        if b.get("kind") == "envelope" and b.get("_env_open") is not None:   # (Jan 1) slide in, flap, card rises, thud
+            sfx.append(("paper_slide", max(0.0, b["_env_drop"] - 0.05), -13))
+            sfx.append(("envelope_flap", b["_env_open"] - 0.02, -8))
+            sfx.append(("paper_slide", b["_env_open"] + 0.3, -15))
+            sfx.append(("hit_wood_hard", b["_env_land"], -10))
+            accents.append(b["_env_land"])
+            if spec.get("music", {}).get("heartbeat", True):
+                heart.append((b["_env_drop"], b["_env_land"]))
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -2506,6 +2645,7 @@ def audio_plan(spec, total):
     stops = [t for t in stops if not any(abs(t - r) < 0.3 for _, r in tapestop)]
     spec["_stops"] = stops
     spec["_tapestop"] = tapestop
+    spec["_heart"] = heart + [tuple(h) for h in m.get("heart", [])]
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
         bed = tuple(m["bed"])
@@ -2629,7 +2769,8 @@ def build(spec, out):
                       choir=spec.get("music", {}).get("choir"), fanfare_at=spec.get("_fanfare", []),
                       tapestop=spec.get("_tapestop", []),
                       countdown_to=([beats[-1]["t0"]] if spec.get("music", {}).get("countdown") else []),
-                      auld_to=([beats[-1]["t0"]] if spec.get("music", {}).get("auld") else []))
+                      auld_to=([beats[-1]["t0"]] if spec.get("music", {}).get("auld") else []),
+                      heartbeat=spec.get("_heart", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only
@@ -2680,6 +2821,9 @@ def build(spec, out):
             if b.get("kind") == "replay" and not b.get("srt"):   # (Dec 28)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Replay. Watched {b.get('count_from', 7) + b.get('rewinds', 3)} times. "
                             + b.get("sub", "")).replace("*", "").strip()
+            if b.get("kind") == "envelope" and not b.get("srt"):   # (Jan 1)
+                b["srt"] = (" ".join(b.get("lines_top", [])) + f" {b.get('card_label', '')}: {b.get('amount', '')}. {b.get('card_sub', '')} "
+                            + " ".join(b.get("lines", []))).replace("*", "").strip()
             if b.get("kind") == "request" and not b.get("srt"):   # (Dec 23)
                 b["srt"] = (" ".join(b.get("lines", [])) + f" Payment request from {b.get('from', 'team parent').lower()}: "
                             f"{b.get('amount', '')}. {b.get('memo', '')} Paid {b.get('paid', [0, 0])[1]} of {b.get('of', 14)}. "

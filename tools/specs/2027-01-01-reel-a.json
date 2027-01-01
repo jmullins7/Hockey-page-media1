@@ -1,0 +1,111 @@
+{
+ "series": "4 AM Club",
+ "shots": [
+  {
+   "id": "clock-hands-closeup-near-midnight",
+   "dur": 3.0,
+   "start": 0.5
+  },
+  {
+   "id": "dark-road-predawn",
+   "dur": 2.6,
+   "start": 0.8
+  },
+  {
+   "id": "dashboard-night-drive",
+   "dur": 2.6,
+   "start": 1.5
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 2.8,
+   "start": 0.5
+  },
+  {
+   "id": "parking-lot-snow-night",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "hockey-skater-dark-rink",
+   "dur": 3.4,
+   "start": 2.0
+  },
+  {
+   "id": "empty-bleachers-night",
+   "dur": 5.4,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "4 AM CLUB",
+   "lines": [
+    "MIDNIGHT.",
+    "THEN *5:40 AM.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 11.4,
+   "kind": "timeline",
+   "start": 0.3,
+   "step": 1.45,
+   "rows": [
+    [
+     "12:00",
+     "Happy 2027. Bed."
+    ],
+    [
+     "12:41",
+     "Still awake."
+    ],
+    [
+     "5:40",
+     "Alarm. Brutal."
+    ],
+    [
+     "6:04",
+     "He's dressed."
+    ],
+    [
+     "6:22",
+     "Coffee. Open."
+    ]
+   ]
+  },
+  {
+   "t0": 11.4,
+   "t1": 15.4,
+   "kind": "clock",
+   "time": "7:58 AM",
+   "lines": [
+    "FIRST GAME OF 2027.",
+    "HE'S FINE. *I'M NOT.*"
+   ]
+  },
+  {
+   "t0": 15.4,
+   "t1": 20.8,
+   "kind": "end",
+   "lines": [
+    "MIDNIGHT",
+    "*OR BED BY 10?*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 25276,
+  "sfx": [
+   [
+    "clock_tick_single",
+    0.9,
+    -16
+   ]
+  ]
+ }
+}

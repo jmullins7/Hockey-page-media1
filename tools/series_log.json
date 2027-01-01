@@ -1496,9 +1496,9 @@
   "date": "2026-12-30",
   "series": "4 AM Club",
   "format": "reel",
-  "item": "Holiday break: first on the outdoor rink at -9°, 5:41 AM",
+  "item": "Holiday break: first on the outdoor rink at -9\u00b0, 5:41 AM",
   "reel": "reel-b-4am-first-on-the-ice",
-  "headline": "-9°. 5:41 AM. First on the ice.",
+  "headline": "-9\u00b0. 5:41 AM. First on the ice.",
   "time_et": "16:43",
   "sound": "4am, C# minor 73 bpm, i-iv-VII-III; lead Acoustic Grand Piano, answer Acoustic Guitar (nylon), bass Acoustic Bass; lead doubled in diatonic thirds above for the last 2 bars before 15.3s (6 notes); nylon guitar arpeggio (down); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; SFX car_door_slam, clock_tick_close, clock_tick_single, footsteps_snow, impact_bass_short, keys_moving, skate_stop_spray, skate_stride, whoosh_fast, whoosh_small_sweep, wind_winter_loop",
   "shots": [
@@ -1598,5 +1598,77 @@
    "hockey-skater-dark-rink (versus B)"
   ],
   "look": "new flipcal beat (Dec 31 page torn off to Jan 1 2027) + versus split + meter; organ Auld Lang Syne quote into the end card"
+ },
+ {
+  "date": "2027-01-01",
+  "series": "Normal post (text card, pick-a-side)",
+  "format": "post",
+  "item": "Hockey siblings: every game or stay home",
+  "reel": "post-hockey-sibling-every-game",
+  "headline": "Hockey siblings: come to every game, or stay home when you can swing it?",
+  "time_et": "09:07",
+  "sound": "n/a",
+  "shots": [
+   "wooden-rink-bleachers"
+  ],
+  "look": "post.py card style over wooden-rink-bleachers (cool grade, blur); card format matches the two best normal posts of the last 10 days (Dec 22 429 reach/2 comments, Dec 27 424 reach)"
+ },
+ {
+  "date": "2027-01-01",
+  "series": "4 AM Club",
+  "format": "reel",
+  "item": "New Year's Day: made it to midnight, up at 5:40 for the 8 AM game (pays off the Dec 29 Debate Night)",
+  "reel": "reel-a-4am-midnight-then-540",
+  "headline": "Midnight. Then 5:40 AM.",
+  "time_et": "12:29",
+  "sound": "4am, D major 74 bpm, I-vi-IV-V; lead Vibraphone, answer Acoustic Guitar (nylon), bass Acoustic Bass; nylon guitar arpeggio (up); celesta starlight droplets, 2 octaves up; first-light string swell, last 2 bars; lead doubled in diatonic thirds above for the last 2 bars before 15.5s (6 notes); SFX car_door_slam, clock_tick_close, clock_tick_single, impact_bass_short, keys_moving, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "clock-hands-closeup-near-midnight",
+   "dark-road-predawn",
+   "dashboard-night-drive",
+   "coffee-pour-dark-cup",
+   "parking-lot-snow-night",
+   "hockey-skater-dark-rink",
+   "empty-bleachers-night"
+  ],
+  "look": "timeline + glowing clock beat over night-drive / coffee / parking / rink"
+ },
+ {
+  "date": "2027-01-01",
+  "series": "Topical one-off (New Year's Day goals)",
+  "format": "reel",
+  "item": "His 2027 goals (4) vs mine (3, one already crossed out Jan 1)",
+  "reel": "reel-b-2027-goals-his-and-mine",
+  "headline": "His list: 4. Mine: 3.",
+  "time_et": "16:34",
+  "sound": "topical, D# major 120 bpm, vi-IV-I-V; lead Rock Organ, answer Distortion Guitar, bass Electric Bass (pick); lead doubled in diatonic thirds above for the last 2 bars before 13.7s (12 notes); band stops 2 beats before 13.6s, slams back on kick+crash+stab; SFX chalk_write_short, crowd_ambient_sports, horn_hockey_buzzer, impact_bass_short, paper_slide, pencil_scribble, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "notebook-writing-pen",
+   "public-skate-arena",
+   "net-closeup-snow",
+   "wooden-rink-bleachers",
+   "outdoor-rink-skating-closeup"
+  ],
+  "look": "two legal-pad beats (his list unstruck + BIG DREAMS line, mine with 'Spend less' struck, JAN 1 margin note)"
+ },
+ {
+  "date": "2027-01-01",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Offer the kid the hockey money to quit: let him pick or never offer",
+  "reel": "reel-c-debate-cash-or-hockey",
+  "headline": "Cash or hockey? He picks?",
+  "time_et": "19:36",
+  "sound": "debate, G# major 127 bpm, ii-V-I-vi; lead Drawbar Organ, answer Trombone, bass Acoustic Bass; Choir Aahs swell (crescendo) into 18.1s, lands on the tonic; arena-organ chromatic climb + snare roll into 18.0s; 3.2-5.2s lub-dub kick + timpani, tremolo-strings drone swell, band back on a crash; SFX buzz_gameshow_in, crowd_ambient_sports, envelope_flap, glass_plate_slide, hit_wood_hard, impact_bass_short, paper_slide, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "stick-puck-scratched-ice",
+   "rink-resurfacing-night",
+   "hockey-skater-wide-rink",
+   "net-crease-lowangle",
+   "public-skate-night-blur",
+   "hockey-skater-dark-rink (versus A)",
+   "empty-bleachers-night (versus B)"
+  ],
+  "look": "NEW envelope beat (kraft cash envelope, flap folds up, SEASON TO DATE $10,413.96 card rises out) with heartbeat music under it; versus split + where-I-land meter"
  }
 ]

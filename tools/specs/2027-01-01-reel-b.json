@@ -1,0 +1,97 @@
+{
+ "series": "Topical one-off (New Year's Day goals)",
+ "music": {
+  "style": "topical",
+  "seed": 57303
+ },
+ "shots": [
+  {
+   "id": "notebook-writing-pen",
+   "dur": 3.0,
+   "start": 0.5,
+   "move": "in"
+  },
+  {
+   "id": "public-skate-arena",
+   "dur": 5.4,
+   "move": "pan"
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 5.0,
+   "move": "in"
+  },
+  {
+   "id": "wooden-rink-bleachers",
+   "dur": 3.0,
+   "move": "in"
+  },
+  {
+   "id": "outdoor-rink-skating-closeup",
+   "dur": 5.4,
+   "start": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "2027 GOALS",
+   "lines": [
+    "HIS LIST: 4.",
+    "*MINE: 3.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 8.2,
+   "kind": "strike",
+   "title": "HIS 2027 GOALS",
+   "rows": [
+    "Score 20 goals",
+    "Skate backwards",
+    "Beat Dad, shootout",
+    "Make the A team"
+   ],
+   "struck": [],
+   "start": 0.35,
+   "step": 0.75,
+   "lines": [
+    "BIG DREAMS.",
+    "*LOVE IT.*"
+   ]
+  },
+  {
+   "t0": 8.2,
+   "t1": 13.6,
+   "kind": "strike",
+   "title": "MY 2027 GOALS",
+   "rows": [
+    "Quiet in the stands",
+    "Find the other glove",
+    "Spend less"
+   ],
+   "struck": [
+    2
+   ],
+   "notes": [
+    "",
+    "",
+    "JAN 1"
+   ],
+   "start": 0.35,
+   "step": 0.9
+  },
+  {
+   "t0": 13.6,
+   "t1": 19.2,
+   "kind": "end",
+   "lines": [
+    "ONE HOCKEY GOAL.",
+    "*YOURS, NOT HIS.*"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink."
+}

@@ -64,6 +64,10 @@ progression, groove and instrument palette from the seed, inside a per-series so
                octaves with block-chord stabs (V pickup, I bar, V bar) on a percussive organ, ending so the band
                and the sonic logo land on the tonic at t. Band drops out under it (bass + kit soft). Minor keys
                get the minor-mode version. rinkreel spec "music": {"auld": true} for New Year's Eve reels.
+  heartbeat  - (Jan 1, 2027) any style: music.make(..., heartbeat=[(t0, t1)]) = the band drops to a tempo-locked
+               lub-dub (kick + low timpani, lighter kick on the dub) under a swelling tremolo-strings drone on
+               tonic + fifth, high harmonic on the last beat, then crash + full band back on t1. rinkreel's
+               envelope beat holds it from the slide-in until the card lands (the money reveal).
   fieldguide (Dec 28) palette: + harp (46) / celesta (8) answer and English horn (69) lead options.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
 and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
@@ -226,7 +230,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
 
 
 def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None,
-            fanfare_at=(), countdown_to=(), auld_to=()):
+            fanfare_at=(), countdown_to=(), auld_to=(), heartbeat=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -766,6 +770,49 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
                         n.velocity = 1
         song.at(kit, 49, at, 1.4, 110)
         info["auld"] = f"rink-organ 'Auld Lang Syne' quote (trad., public domain; drawbar organ in octaves + percussive-organ V-I-V stabs) {a0:.1f}-{at:.1f}s, band out under it"
+    # (Jan 1, 2027) heartbeat tension window(s) (t0, t1): the band drops away to a lub-dub - soft kick + low
+    # timpani on the "lub", lighter kick on the "dub" a 16th-ish later, once per beat, tempo-locked - under a
+    # tremolo-strings drone on tonic + fifth that swells (re-struck each bar, rising velocity); a high harmonic
+    # on the last beat; crash + kick + the full band back on t1. Lead/answer/pads muted inside, bass held soft.
+    for h0, h1 in heartbeat:
+        if h1 - h0 < 0.8:
+            continue
+        b = song.beat
+        hk = song.track("heart", 0, drum=True)
+        timp = song.track("heart-timp", 47)
+        trem = song.track("heart-trem", 44)
+        tl = 40 + ((tonic - 4) % 12)
+        tt, q = h0, 0
+        while tt < h1 - 0.15:
+            song.at(hk, 36, tt, 0.15, 96)
+            song.at(timp, tl, tt, 0.35, 62 + min(30, q * 4))
+            if tt + 0.24 * b < h1 - 0.1:
+                song.at(hk, 36, tt + 0.24 * b, 0.12, 70)
+            tt += b
+            q += 1
+        r = 48 + tonic
+        nbars = max(1, int(math.ceil((h1 - h0) / (4 * b))))
+        for k in range(nbars):
+            s0 = h0 + k * 4 * b
+            if s0 >= h1:
+                break
+            for p_ in (r, r + 7, r + 12):
+                song.at(trem, p_, s0, min(4 * b, h1 - s0), 48 + int(36 * (k + 1) / nbars))
+        song.at(trem, r + 19, max(h0, h1 - b), b * 0.98, 70)
+        for ins in song.m.instruments:
+            if ins.name.startswith(("heart", "logo")):
+                continue
+            for n in ins.notes:
+                if h0 + 0.05 <= n.start < h1 - 0.02:
+                    if ins.name == "bass":
+                        n.velocity = max(1, n.velocity - 30)
+                    else:
+                        n.velocity = 1
+        song.at(kit, 49, h1, 1.4, 112)
+        song.at(kit, 36, h1, 0.2, 116)
+        info.setdefault("heartbeat", []).append(f"{h0:.1f}-{h1:.1f}s lub-dub kick + timpani, tremolo-strings drone swell, band back on a crash")
+    if "heartbeat" in info:
+        info["heartbeat"] = "; ".join(info["heartbeat"])
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -877,13 +924,13 @@ def tape_stop(wav, pairs, ramp=0.5):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=(), auld_to=()):
+         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=(), auld_to=(), heartbeat=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
                               lift_to=lift_to, choir=choir, fanfare_at=fanfare_at,
-                              countdown_to=countdown_to, auld_to=auld_to)
+                              countdown_to=countdown_to, auld_to=auld_to, heartbeat=heartbeat)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

@@ -7,6 +7,11 @@
                      crackle grains whose rate accelerates 70 -> 190 Hz along the perforation, band-passed
                      1.2-7.5 kHz, slightly brighter as the tear speeds up), ending in a clean snap as the page
                      comes free plus a soft low paper "flap" thump, ~0.45 s.
+  envelope_flap    - (Jan 1, 2027) a gummed envelope flap peeled open: a short sticky crackle (dense fibre grains,
+                     band 900-4.5 kHz, ~0.14 s, rate falling as the glue lets go), then the flap swinging up (a
+                     soft low-mid air "fwup" swell 150-1.2 kHz) and a dry paper tap as it folds back, ~0.42 s.
+  cash_flick       - (Jan 1, 2027) a thumb flicking through a short stack of bills: 9 crisp paper flicks
+                     accelerating (each a 2-6 kHz snap + 400 Hz body), slight pitch/level jitter, ~0.6 s.
   skate_stride     - one glide stride: a soft "shhk" swish (noise band sweeping 3.4 -> 1.6 kHz) with a
                      faint blade-ring partial, ~0.3 s. Use 2-3 in a row for skating past.
 
@@ -110,6 +115,42 @@ def paper_tear_page(seed=11):
     return y / np.max(np.abs(y)) * 0.89
 
 
+def envelope_flap(seed=21):
+    r = np.random.default_rng(seed)
+    n = int(SR * 0.42)
+    t = np.arange(n) / SR
+    peel_end = 0.14
+    ticks = np.zeros(n)
+    rate = np.interp(t, [0, peel_end], [900, 250])
+    cum = np.cumsum(rate / SR)
+    idx = np.nonzero(np.diff(np.floor(cum)) > 0)[0]
+    idx = idx[t[idx] < peel_end]
+    ticks[idx] = r.uniform(0.4, 1.0, len(idx)) * r.choice([-1, 1], len(idx))
+    grains = np.convolve(ticks, r.standard_normal(96) * np.exp(-np.arange(96) / 18.0), mode="same")
+    peel = bandpass(grains, 900, 4500) * np.interp(t, [0, 0.01, peel_end, peel_end + 0.02], [0, 1, 0.7, 0])
+    sw0 = 0.12
+    swell = bandpass(r.standard_normal(n), 150, 1200) * np.interp(t, [0, sw0, sw0 + 0.12, sw0 + 0.24, 0.42], [0, 0, 0.55, 0, 0])
+    tap0 = 0.33
+    tap = bandpass(r.standard_normal(n), 300, 3000) * np.exp(-np.clip(t - tap0, 0, None) / 0.012) * (t >= tap0) * 0.9
+    y = peel * 1.3 + swell + tap
+    return y / np.max(np.abs(y)) * 0.89
+
+
+def cash_flick(seed=5):
+    r = np.random.default_rng(seed)
+    n = int(SR * 0.62)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    times = np.cumsum(np.interp(np.arange(9), [0, 8], [0.085, 0.045]))
+    times = times - times[0] + 0.02
+    for k, t0 in enumerate(times):
+        env = np.exp(-np.clip(t - t0, 0, None) / r.uniform(0.007, 0.011)) * (t >= t0)
+        snap = bandpass(r.standard_normal(n), 2000 * r.uniform(0.85, 1.15), 6000) * env
+        body = bandpass(r.standard_normal(n), 250, 700) * np.exp(-np.clip(t - t0, 0, None) / 0.02) * (t >= t0) * 0.5
+        y += (snap + body) * r.uniform(0.7, 1.0) * (0.8 + 0.2 * k / 8)
+    return y / np.max(np.abs(y)) * 0.89
+
+
 def write(name, y):
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mktemp(suffix=".wav")
@@ -128,3 +169,5 @@ if __name__ == "__main__":
     print(write("skate_stop_spray", skate_stop_spray()))
     print(write("skate_stride", skate_stride()))
     print(write("paper_tear_page", paper_tear_page()))
+    print(write("envelope_flap", envelope_flap()))
+    print(write("cash_flick", cash_flick()))
