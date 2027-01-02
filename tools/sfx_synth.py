@@ -12,6 +12,15 @@
                      soft low-mid air "fwup" swell 150-1.2 kHz) and a dry paper tap as it folds back, ~0.42 s.
   cash_flick       - (Jan 1, 2027) a thumb flicking through a short stack of bills: 9 crisp paper flicks
                      accelerating (each a 2-6 kHz snap + 400 Hz body), slight pitch/level jitter, ~0.6 s.
+  turn_signal      - (Jan 2, 2027) a car's turn-signal relay: 4 tick-tock pairs at ~85 per minute, each a 2-3 ms
+                     click (band 1.5-6 kHz) + a small 700 Hz plastic body, the "tock" a touch lower and softer, ~1.5 s.
+  nav_chime        - (Jan 2, 2027) an original two-note navigation "reroute" prompt: a soft bell-ish tone (sine + 2.76x and
+                     5.4x inharmonic partials, fast decay) on a falling major sixth, second note longer, ~0.9 s. Not any
+                     real app's sound.
+  tire_screech_short - (Jan 2, 2027) a short U-turn chirp: a squealing band (1.4-2.6 kHz noise with a wavering 1.9 kHz
+                     resonance, pitch sagging as the car slows) under a gravel grain, ~0.6 s.
+  reverse_swell    - (Jan 2, 2027) a reverse-cymbal riser: a crash-like decaying metallic noise (band-passed 3-12 kHz
+                     with ringing partials) time-reversed so it swells for 1.2 s and cuts off dead on the downbeat.
   skate_stride     - one glide stride: a soft "shhk" swish (noise band sweeping 3.4 -> 1.6 kHz) with a
                      faint blade-ring partial, ~0.3 s. Use 2-3 in a row for skating past.
 
@@ -151,6 +160,63 @@ def cash_flick(seed=5):
     return y / np.max(np.abs(y)) * 0.89
 
 
+def turn_signal(seed=9):
+    r = np.random.default_rng(seed)
+    n = int(SR * 1.5)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    per = 60 / 85
+    for k in range(4):
+        for j, (off, g, lo) in enumerate(((0.0, 1.0, 1500), (per / 2, 0.7, 1200))):
+            t0 = 0.02 + k * per + off
+            if t0 >= 1.48:
+                continue
+            env = np.exp(-np.clip(t - t0, 0, None) / 0.0025) * (t >= t0)
+            click = bandpass(r.standard_normal(n), lo, 6000) * env
+            body = np.sin(2 * np.pi * (700 - 120 * j) * (t - t0)) * np.exp(-np.clip(t - t0, 0, None) / 0.012) * (t >= t0) * 0.35
+            y += (click + body) * g
+    return y / np.max(np.abs(y)) * 0.89
+
+
+def nav_chime(seed=1):
+    n = int(SR * 0.95)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for t0, f0, dur, g in ((0.0, 1318.5, 0.35, 0.8), (0.18, 784.0, 0.75, 1.0)):
+        tt = np.clip(t - t0, 0, None)
+        env = (t >= t0) * np.minimum(1, tt / 0.004) * np.exp(-tt / (dur * 0.35))
+        tone = np.sin(2 * np.pi * f0 * tt) + 0.22 * np.sin(2 * np.pi * f0 * 2.76 * tt) * np.exp(-tt / 0.05) \
+            + 0.08 * np.sin(2 * np.pi * f0 * 5.4 * tt) * np.exp(-tt / 0.02)
+        y += tone * env * g
+    return y / np.max(np.abs(y)) * 0.8
+
+
+def tire_screech_short(seed=13):
+    r = np.random.default_rng(seed)
+    n = int(SR * 0.62)
+    t = np.arange(n) / SR
+    f = 1900 * (1 - 0.18 * t / t[-1]) + 60 * np.sin(2 * np.pi * 11 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    squeal = (np.sin(ph) + 0.4 * np.sin(2 * ph)) * (0.6 + 0.4 * bandpass(r.standard_normal(n), 20, 60) / 0.02).clip(0.2, 1.4)
+    noise = bandpass(r.standard_normal(n), 1400, 2600) * 1.6
+    grit = bandpass(r.standard_normal(n), 200, 900) * 0.5
+    env = np.interp(t, [0, 0.04, 0.4, 0.62], [0, 1, 0.75, 0])
+    y = (squeal * 0.5 + noise + grit) * env
+    return y / np.max(np.abs(y)) * 0.85
+
+
+def reverse_swell(seed=17):
+    r = np.random.default_rng(seed)
+    n = int(SR * 1.2)
+    t = np.arange(n) / SR
+    crash = bandpass(r.standard_normal(n), 3000, 12000) * np.exp(-t / 0.42)
+    for fr in (3150, 4420, 5870, 7310):
+        crash += 0.12 * np.sin(2 * np.pi * fr * t + r.uniform(0, 6)) * np.exp(-t / 0.3)
+    y = crash[::-1] * np.minimum(1, t[::-1] / 0.004 + 0.0)[::-1] ** 0
+    y[-int(SR * 0.004):] *= np.linspace(1, 0, int(SR * 0.004))
+    return y / np.max(np.abs(y)) * 0.85
+
+
 def write(name, y):
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mktemp(suffix=".wav")
@@ -171,3 +237,7 @@ if __name__ == "__main__":
     print(write("paper_tear_page", paper_tear_page()))
     print(write("envelope_flap", envelope_flap()))
     print(write("cash_flick", cash_flick()))
+    print(write("turn_signal", turn_signal()))
+    print(write("nav_chime", nav_chime()))
+    print(write("tire_screech_short", tire_screech_short()))
+    print(write("reverse_swell", reverse_swell()))

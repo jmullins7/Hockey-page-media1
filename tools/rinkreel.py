@@ -94,6 +94,13 @@ Envelope (added Jan 1, 2027): {"kind": "envelope", "label": "HOCKEY", "card_labe
 "card_sub": "...", "start": 0.2, "open_at": 1.5, "lines_top": [...], "lines": [...]} - an original kraft cash envelope slides in
 sealed, the flap folds up, and a card rises out of the pocket with the amount in huge Anton (envelope_flap SFX, thud on the land).
 The music holds a heartbeat (music.py heartbeat) from the slide-in until the card lands; "music": {"heartbeat": false} opts out.
+Route (added Jan 2, 2027): {"kind": "route", "eta": 22, "final": 34, "to": "RINK", "home": "HOME", "turn_at_frac": 0.55,
+"reason": "SKATES: STILL IN THE GARAGE", "late": "LATE FOR WARM-UP", "start": 0.2, "drive": 1.6, "uturn_at": 2.2, "back_dur": 1.1,
+"lines": [...]} - an original in-car navigation card (dark street grid, lake, no map-app branding): the planned route to the RINK
+pin lies dashed, the car (a chevron) drives it laying a solid red line with a turn-signal tick; at uturn_at a U-turn glyph pops
+with the "reason" banner, a blue line retraces the drive back to HOME while the header ETA counts up to "final" minutes
+(default eta + "back") and turns red with the "late" chip. Music: half-time "reroute" groove (music.py halftime) from the U-turn to the beat's
+end with a synthesized reverse-cymbal swell (sfx_synth reverse_swell) into the next beat. Forgot-something / turn-around debates.
 Auld (added Dec 31): "music": {"auld": true} = rink-organ "Auld Lang Syne" quote (trad., public domain) into the end card.
 Countdown (added Dec 29): "music": {"countdown": true} = music.py countdown_to into the end card (see music.py).
 Key-change lift (added Dec 25): "music": {"lift": true} moves the music up a whole step into the end card (music.py lift).
@@ -625,6 +632,8 @@ def build_beat(beat, accent, follow, is_last):
         els += flipcal_els(beat, accent, x, y)
     elif kind == "envelope":
         els += envelope_els(beat, accent, x, y)
+    elif kind == "route":
+        els += route_els(beat, accent, x, y)
     elif kind == "panel":
         import footage  # reuse the typeset receipt / field-card overlays
         pn = beat["panel"]
@@ -2485,6 +2494,182 @@ def envelope_els(beat, accent, x, y):
     return els
 
 
+# ------------------------------------------------------------------ route / navigation card (Jan 2, 2027)
+ROUTE_PTS = [(0.13, 0.84), (0.13, 0.66), (0.44, 0.68), (0.44, 0.44), (0.72, 0.44), (0.72, 0.17), (0.87, 0.17)]
+
+
+def _route_base(beat, accent, cw, ch, mx, my, mw, mh):
+    """Static layers of the nav card: panel, seeded street grid on the route's own roads, a lake, a park, pins."""
+    img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, cw - 1, ch - 1], 34, fill=(18, 22, 30, 240), outline=(70, 78, 92, 255), width=3)
+    rnd = random.Random(beat.get("seed", 5))
+    P = lambda u, v: (mx + u * mw, my + v * mh)
+    # lake + park blocks first (under the roads)
+    lx, ly = rnd.uniform(0.55, 0.75), rnd.uniform(0.66, 0.80)
+    blob = [P(lx + 0.16 * math.cos(a) * (1 + 0.18 * math.sin(3 * a + lx * 9)), ly + 0.10 * math.sin(a) * (1 + 0.2 * math.cos(2 * a)))
+            for a in np.linspace(0, 2 * math.pi, 40)]
+    d.polygon(blob, fill=(30, 52, 80, 255))
+    px, py = rnd.uniform(0.18, 0.32), rnd.uniform(0.16, 0.32)
+    d.rounded_rectangle([*P(px, py), *P(px + 0.14, py + 0.13)], 10, fill=(32, 54, 40, 255))
+    xs = sorted({u for u, _ in ROUTE_PTS} | {rnd.uniform(0.02, 0.98) for _ in range(4)})
+    ys = sorted({v for _, v in ROUTE_PTS} | {rnd.uniform(0.04, 0.98) for _ in range(4)})
+    for u in xs:
+        d.line([P(u, 0), P(u, 1)], fill=(50, 57, 70, 255), width=rnd.choice([10, 14]))
+    for v in ys:
+        d.line([P(0, v), P(1, v)], fill=(50, 57, 70, 255), width=rnd.choice([10, 14]))
+    d.line([P(0, 0.98), P(0.98, 0.02)], fill=(62, 70, 84, 255), width=20)          # the highway diagonal
+    # pins
+    hx, hy = P(*ROUTE_PTS[0])
+    d.ellipse([hx - 22, hy - 22, hx + 22, hy + 22], fill=(255, 255, 255, 255))
+    d.polygon([(hx - 11, hy + 1), (hx, hy - 11), (hx + 11, hy + 1)], fill=(18, 22, 30, 255))   # tiny house
+    d.rectangle([hx - 8, hy, hx + 8, hy + 11], fill=(18, 22, 30, 255))
+    rx, ry = P(*ROUTE_PTS[-1])
+    d.ellipse([rx - 26, ry - 70, rx + 26, ry - 18], fill=tuple(accent) + (255,))
+    d.polygon([(rx - 20, ry - 34), (rx + 20, ry - 34), (rx, ry)], fill=tuple(accent) + (255,))
+    d.ellipse([rx - 10, ry - 54, rx + 10, ry - 34], fill=(255, 255, 255, 255))
+    lf = F(INTER_XB, 30)
+    for (ax, ay), txt, below in (((hx, hy), beat.get("home", "HOME"), True), ((rx, ry), beat.get("to", "RINK"), False)):
+        w_ = tw(lf, txt) + 28
+        bx_ = int(min(max(ax - w_ / 2, mx), mx + mw - w_))
+        by_ = int(ay + 32) if below else int(ay - 122)
+        d.rounded_rectangle([bx_, by_, bx_ + w_, by_ + 44], 10, fill=(8, 10, 14, 230))
+        d.text((bx_ + 14, by_ + 22), txt, font=lf, fill=(255, 255, 255), anchor="lm")
+    return img
+
+
+def _chevron(ang, col, s=30):
+    im = Image.new("RGBA", (4 * s, 4 * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = 2 * s
+    d.ellipse([c - s - 8, c - s - 8, c + s + 8, c + s + 8], fill=(255, 255, 255, 70))
+    d.polygon([(c + s, c), (c - s * 0.8, c - s * 0.75), (c - s * 0.35, c), (c - s * 0.8, c + s * 0.75)], fill=col + (255,),
+              outline=(255, 255, 255, 255))
+    return im.rotate(-math.degrees(ang), resample=Image.BICUBIC)
+
+
+def _dashed(d, pts, col, w, dash=22, gap=16):
+    for a, b in zip(pts, pts[1:]):
+        ln = math.dist(a, b)
+        k = 0.0
+        while k < ln:
+            e = min(ln, k + dash)
+            d.line([(a[0] + (b[0] - a[0]) * k / ln, a[1] + (b[1] - a[1]) * k / ln),
+                    (a[0] + (b[0] - a[0]) * e / ln, a[1] + (b[1] - a[1]) * e / ln)], fill=col, width=w)
+            k = e + gap
+
+
+def _uturn_glyph(col, s=120):
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([2, 2, s - 3, s - 3], 22, fill=col + (255,), outline=(255, 255, 255, 255), width=5)
+    d.arc([30, 26, 90, 86], 180, 360, fill=(255, 255, 255), width=12)
+    d.line([(36, 56), (36, 96)], fill=(255, 255, 255), width=12)
+    d.line([(84, 56), (84, 78)], fill=(255, 255, 255), width=12)
+    d.polygon([(66, 74), (102, 74), (84, 100)], fill=(255, 255, 255))
+    return im
+
+
+def _route_header(beat, accent, cw, minutes, late):
+    hd = Image.new("RGBA", (cw, 140), (0, 0, 0, 0))
+    d = ImageDraw.Draw(hd)
+    col = tuple(accent) if late else (255, 255, 255)
+    f1, f2 = F(INTER_XB, 30), F(ANTON, 76)
+    d.text((36, 24), (beat.get("to", "RINK") + " IN").upper(), font=f1, fill=(150, 158, 172), anchor="lt")
+    d.text((34, 58), f"{minutes} MIN", font=f2, fill=col, anchor="lt")
+    if late and beat.get("late"):
+        t_ = beat["late"].upper()
+        ff = F(INTER_XB, 30)
+        w_ = tw(ff, t_) + 30
+        d.rounded_rectangle([cw - 34 - w_, 66, cw - 34, 116], 12, fill=tuple(accent) + (255,))
+        d.text((cw - 34 - w_ + 15, 91), t_, font=ff, fill=(255, 255, 255), anchor="lm")
+    return hd
+
+
+def route_els(beat, accent, x, y):
+    """(Jan 2, 2027) 'route' beat - see the docstring at the top. Frames are pre-rendered and swapped with El.until."""
+    els = []
+    if beat.get("lines_top"):
+        rws, y = big_rows(beat["lines_top"], accent, x, y, 0.0, hi=120, min_size=96)
+        els += rws
+        y += 6
+    cw, ch = beat.get("w", 900), beat.get("h", 700)
+    need = (140 if beat.get("lines") else 0) + (80 if beat.get("reason") else 0)
+    if y + ch > SAFE_BOTTOM - need:
+        ch = SAFE_BOTTOM - need - y
+        if ch < 520:
+            raise ValueError("route card too tall: drop lines_top or lines")
+    mx, my, mw, mh = 30, 150, cw - 60, ch - 190
+    base = _route_base(beat, accent, cw, ch, mx, my, mw, mh)
+    pts = [(mx + u * mw, my + v * mh) for u, v in ROUTE_PTS]
+    turn = beat.get("turn_at_frac", 0.55)
+    eta, back = int(beat.get("eta", 18)), int(beat.get("back", 40))
+    s0, drive = beat.get("start", 0.2), beat.get("drive", 1.6)
+    ua, bd = beat.get("uturn_at", s0 + drive + 0.4), beat.get("back_dur", 1.1)
+    blue = BLUE
+    bx = (W - cw) // 2 - 10
+
+    def heading(path):
+        if len(path) < 2:
+            a, b = pts[0], pts[1]
+        else:
+            a, b = path[-2], path[-1]
+        return math.atan2(b[1] - a[1], b[0] - a[0])
+
+    def frame(u_drive, u_back, minutes, late, glyph):
+        cv = base.copy()
+        d = ImageDraw.Draw(cv)
+        _dashed(d, pts, (150, 158, 172, 255), 8)
+        driven = _partial(pts, turn * u_drive)
+        if len(driven) > 1:
+            d.line(driven, fill=tuple(accent) + (255,), width=16, joint="curve")
+        car = driven[-1]
+        ang = heading(driven)
+        if u_back > 0:
+            ret = list(reversed(_partial(pts, turn)))   # the drive so far, reversed (back toward HOME)
+            rb = _partial(ret, u_back)
+            d.line(rb, fill=blue + (255,), width=12, joint="curve")
+            car = rb[-1]
+            ang = heading(rb) if len(rb) > 1 else ang + math.pi
+        ch_img = _chevron(ang, blue if u_back > 0 else tuple(accent))
+        cv.alpha_composite(ch_img, (int(car[0] - ch_img.width / 2), int(car[1] - ch_img.height / 2)))
+        cv.alpha_composite(_route_header(beat, accent, cw, minutes, late), (0, 0))
+        if glyph:
+            g = _uturn_glyph(AMBER)
+            tp = _partial(pts, turn)[-1]
+            gx = int(min(max(tp[0] + 40, mx), mx + mw - g.width))
+            gy = int(max(my, tp[1] - g.height - 40))
+            cv.alpha_composite(g, (gx, gy))
+        return cv
+
+    els.append(El(frame(0, 0, eta, False, False), bx, y, s0, "slide", until=s0 + 0.3))
+    nd = 14
+    for k in range(nd):
+        u = (k + 1) / nd
+        t0_ = s0 + 0.3 + k * (drive - 0.3) / nd
+        left = eta - int(round(eta * turn * u))
+        els.append(El(frame(u, 0, left, False, False), bx, y, t0_, "none", until=s0 + 0.3 + (k + 1) * (drive - 0.3) / nd))
+    mid = eta - int(round(eta * turn))
+    fin = int(beat.get("final", eta + back))
+    els.append(El(frame(1, 0, mid, False, False), bx, y, s0 + drive, "none", until=ua))
+    nb = 12
+    for k in range(nb):
+        u = (k + 1) / nb
+        m_ = int(round(mid + (fin - mid) * u))
+        last = k == nb - 1
+        els.append(El(frame(1, u, m_, last, True), bx, y, ua + k * bd / nb, "none", until=None if last else ua + (k + 1) * bd / nb))
+    if beat.get("reason"):
+        rs = chip(beat["reason"].upper(), AMBER, size=40, fg=(20, 20, 20))
+        els.append(El(rs, (W - rs.width) // 2 - 10, y + ch + 8, ua + 0.05, "pop"))
+    beat["_rt_drive"] = [beat["t0"] + s0 + 0.3 + k * 0.42 for k in range(int((drive - 0.3) / 0.42) + 1)]
+    beat["_rt_uturn"] = beat["t0"] + ua
+    beat["_rt_late"] = beat["t0"] + ua + bd
+    if beat.get("lines"):
+        rws, _ = big_rows(beat["lines"], accent, x, y + ch + (110 if beat.get("reason") else 34), ua + bd + 0.2, hi=118, min_size=92)
+        els += rws
+    return els
+
+
 def audio_plan(spec, total):
     series = spec.get("series", "").lower()
     style = spec.get("music", {}).get("style") or music.SERIES_TO_STYLE.get(series, "topical")
@@ -2495,6 +2680,7 @@ def audio_plan(spec, total):
     fanfare = []  # (Dec 27) milestone fanfare times (music.make fanfare_at)
     climb = []   # (Dec 19) times the arena-organ climb resolves on (music.compose climb_to)
     heart = []   # (Jan 1) (t0, t1) heartbeat tension windows (music.make heartbeat)
+    halftime = []   # (Jan 2, 2027) (t0, t1) half-time "reroute" windows (music.make halftime)
     for k, b in enumerate(beats[1:], 1):
         sfx.append(("whoosh_fast" if k % 2 else "whoosh_small_sweep", max(0, b["t0"] - 0.22), -9))
     last = beats[-1]["t0"]
@@ -2621,6 +2807,16 @@ def audio_plan(spec, total):
             accents.append(b["_env_land"])
             if spec.get("music", {}).get("heartbeat", True):
                 heart.append((b["_env_drop"], b["_env_land"]))
+        if b.get("kind") == "route" and b.get("_rt_uturn") is not None:   # (Jan 2, 2027) signal ticks, nav chime, U-turn, half-time
+            sfx.append(("whoosh_light_pop", b["t0"] + b.get("start", 0.2), -14))
+            sfx += [("turn_signal", t, -15) for t in b["_rt_drive"][:2]]
+            sfx.append(("nav_chime", b["_rt_uturn"] - 0.02, -9))
+            sfx.append(("tire_screech_short", b["_rt_uturn"] + 0.08, -17))
+            sfx.append(("hit_wood_hard", b["_rt_late"], -12))
+            accents.append(b["_rt_uturn"])
+            if spec.get("music", {}).get("halftime", True) and b["t1"] - b["_rt_uturn"] > 1.2:
+                halftime.append((b["_rt_uturn"], b["t1"]))
+                sfx.append(("reverse_swell", b["t1"] - 1.2, -11))
         if b.get("kind") == "versus":
             sfx.append(("hit_wood_hard", b["t0"] + 0.05, -7))
             sfx.append(("hit_wood_hard", b["t0"] + b.get("b_delay", 1.6) + 0.05, -7))
@@ -2646,6 +2842,7 @@ def audio_plan(spec, total):
     spec["_stops"] = stops
     spec["_tapestop"] = tapestop
     spec["_heart"] = heart + [tuple(h) for h in m.get("heart", [])]
+    spec["_halftime"] = halftime + [tuple(h) for h in m.get("halftime_at", [])]
     sfx += [tuple(s) for s in m.get("sfx", [])]
     if m.get("bed"):
         bed = tuple(m["bed"])
@@ -2770,7 +2967,7 @@ def build(spec, out):
                       tapestop=spec.get("_tapestop", []),
                       countdown_to=([beats[-1]["t0"]] if spec.get("music", {}).get("countdown") else []),
                       auld_to=([beats[-1]["t0"]] if spec.get("music", {}).get("auld") else []),
-                      heartbeat=spec.get("_heart", []))
+                      heartbeat=spec.get("_heart", []), halftime=spec.get("_halftime", []))
     def mux(gain_db=0.0):
         # (Dec 18) 15 ms fade-in: the logo + impact land on sample 0, and that hard onset made AAC
         # overshoot (+1 to +3.5 dBTP on the first frame); a fast -2 dB sample limiter catches transient-only

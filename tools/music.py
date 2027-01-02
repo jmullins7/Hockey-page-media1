@@ -68,6 +68,11 @@ progression, groove and instrument palette from the seed, inside a per-series so
                lub-dub (kick + low timpani, lighter kick on the dub) under a swelling tremolo-strings drone on
                tonic + fifth, high harmonic on the last beat, then crash + full band back on t1. rinkreel's
                envelope beat holds it from the slide-in until the card lands (the money reveal).
+  halftime   - (Jan 2, 2027) any style: music.make(..., halftime=[(t0, t1)]) = a half-time "reroute" feel: the kit
+               drops its own groove inside the window for a half-time one (kick on 1 + a soft kick on the "and" of 2,
+               snare + clap on 3, closed hat quarters, open hat on the last 8th), bass keeps only beat-1/beat-3
+               notes held for two beats, lead/answer/pads pulled back ~30%, a tom pickup into t1 and crash + kick on t1.
+               rinkreel's route beat holds it from the U-turn to the beat's end, with sfx_synth reverse_swell into t1.
   fieldguide (Dec 28) palette: + harp (46) / celesta (8) answer and English horn (69) lead options.
 All styles (Dec 14): call/response instruments panned left/right (mirrored per seed), pads
 and chugs off-centre, per-style reverb sends (CC91), so the mix has width and depth.
@@ -230,7 +235,7 @@ def _logo(song, tonic, at_sec, prog=16, vel=112):
 
 
 def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, climb_to=(), stops=(), fireside=False, lift_to=(), choir=None,
-            fanfare_at=(), countdown_to=(), auld_to=(), heartbeat=()):
+            fanfare_at=(), countdown_to=(), auld_to=(), heartbeat=(), halftime=()):
     rnd = random.Random(seed)
     st = STYLES[style]
     bpm = rnd.randint(*st["bpm"])
@@ -813,6 +818,51 @@ def compose(style, seconds, seed, accents=(), logo_at=(0.0,), end_sting=True, cl
         info.setdefault("heartbeat", []).append(f"{h0:.1f}-{h1:.1f}s lub-dub kick + timpani, tremolo-strings drone swell, band back on a crash")
     if "heartbeat" in info:
         info["heartbeat"] = "; ".join(info["heartbeat"])
+    # (Jan 2, 2027) half-time "reroute" window(s) (t0, t1) - see the docstring
+    for h0, h1 in halftime:
+        if h1 - h0 < 1.0:
+            continue
+        b = song.beat
+        skip = ("logo", "heart", "fanfare", "countdown", "auld", "choir", "ht-")
+        for ins in song.m.instruments:
+            if ins.name.startswith(skip):
+                continue
+            for n in ins.notes:
+                if not (h0 + 0.03 <= n.start < h1 - 0.03):
+                    continue
+                if ins.is_drum:
+                    n.velocity = 1
+                elif ins.name == "bass":
+                    ph = (n.start / b) % 2
+                    if min(ph, 2 - ph) < 0.08:
+                        n.end = min(h1, n.start + 1.9 * b)
+                    else:
+                        n.velocity = 1
+                else:
+                    n.velocity = max(1, int(n.velocity * 0.7))
+        ht = song.track("ht-kit", 0, drum=True)
+        g0 = math.ceil((h0 - 0.02) / b)                       # first whole beat inside the window
+        bt = g0
+        while bt * b < h1 - 0.05:
+            t_ = bt * b
+            ph = (bt - g0) % 4
+            if ph == 0:
+                song.at(ht, 36, t_, 0.2, 104)
+            if ph == 1:
+                song.at(ht, 36, t_ + 0.5 * b, 0.15, 70)
+            if ph == 2:
+                song.at(ht, 38, t_, 0.2, 100)
+                song.at(ht, 39, t_, 0.2, 80)
+            song.at(ht, 42, t_, 0.1, 58)
+            bt += 1
+        song.at(ht, 46, max(h0, h1 - 0.5 * b), 0.4, 62)
+        for j, p_ in enumerate((50, 47, 45)):                 # tom pickup into the return
+            song.at(ht, p_, h1 - (3 - j) * b / 3, 0.15, 84 + 8 * j)
+        song.at(kit, 49, h1, 1.4, 112)
+        song.at(kit, 36, h1, 0.2, 114)
+        info.setdefault("halftime", []).append(f"{h0:.1f}-{h1:.1f}s half-time reroute groove (kick 1, snare+clap 3, bass on 1/3), tom pickup, crash on return")
+    if "halftime" in info:
+        info["halftime"] = "; ".join(info["halftime"])
     # stereo field + reverb depth
     for ins in song.m.instruments:
         pan = PAN.get(ins.name, 64)
@@ -924,13 +974,13 @@ def tape_stop(wav, pairs, ramp=0.5):
 
 
 def make(out_wav, seconds, style, seed, accents=(), logo_at=(0.0,), sfx=(), bed=None, climb_to=(), stops=(), fireside=False,
-         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=(), auld_to=(), heartbeat=()):
+         lift_to=(), choir=None, fanfare_at=(), tapestop=(), countdown_to=(), auld_to=(), heartbeat=(), halftime=()):
     """Compose + render music, lay real SFX on top (ducking the music under them), normalize
     to -14 LUFS / -1.5 dBTP. sfx = [(name, t_sec, gain_db)], bed = (name, gain_db) looped.
     Returns the info dict (key, tempo, instruments) for the series log."""
     midi_obj, info = compose(style, seconds + 1.0, seed, accents, logo_at, climb_to=climb_to, stops=stops, fireside=fireside,
                               lift_to=lift_to, choir=choir, fanfare_at=fanfare_at,
-                              countdown_to=countdown_to, auld_to=auld_to, heartbeat=heartbeat)
+                              countdown_to=countdown_to, auld_to=auld_to, heartbeat=heartbeat, halftime=halftime)
     with tempfile.TemporaryDirectory() as d:
         mus = os.path.join(d, "music.wav")
         render(midi_obj, mus)

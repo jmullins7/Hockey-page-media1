@@ -1,0 +1,113 @@
+{
+ "series": "Debate Night",
+ "shots": [
+  {
+   "id": "windshield-night-highway-drive",
+   "dur": 3.0,
+   "start": 1.0
+  },
+  {
+   "id": "car-interior-night-traffic",
+   "dur": 6.2,
+   "start": 2.0
+  },
+  {
+   "id": "outdoor-skate-closeup",
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "car-side-window-night-streaks",
+   "dur": 3.4,
+   "start": 3.0
+  },
+  {
+   "id": "parking-garage-night",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "headlight-bokeh-vertical",
+   "dur": 4.4,
+   "start": 3.0
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "DEBATE NIGHT",
+   "lines": [
+    "HE FORGOT",
+    "HIS SKATES.",
+    "*TURN AROUND?*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.0,
+   "kind": "route",
+   "eta": 22,
+   "final": 34,
+   "turn_at_frac": 0.55,
+   "reason": "SKATES: STILL IN THE GARAGE",
+   "late": "LATE FOR WARM-UP",
+   "start": 0.2,
+   "drive": 1.6,
+   "uturn_at": 2.3,
+   "back_dur": 1.2,
+   "lines": [
+    "*+12 MIN.* EACH WAY."
+   ]
+  },
+  {
+   "t0": 9.0,
+   "t1": 15.0,
+   "kind": "versus",
+   "b_delay": 2.6,
+   "a": {
+    "shot": "outdoor-skate-closeup",
+    "label": "TURN AROUND",
+    "line": "He's a kid. Nobody learns anything sitting in the stands."
+   },
+   "b": {
+    "shot": "empty-bleachers-night",
+    "label": "KEEP DRIVING",
+    "line": "He packs his own bag. Miss one game, never forget again."
+   }
+  },
+  {
+   "t0": 15.0,
+   "t1": 18.2,
+   "kind": "meter",
+   "lines": [
+    "WHERE I LAND"
+   ],
+   "left": "TURN",
+   "right": "DRIVE",
+   "at": 0.36,
+   "start": 0.3,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "Turned around. He called the coach himself."
+  },
+  {
+   "t0": 18.2,
+   "t1": 22.6,
+   "kind": "end",
+   "lines": [
+    "WHICH SIDE",
+    "ARE YOU ON?"
+   ],
+   "choices": [
+    "A  TURN AROUND",
+    "B  KEEP DRIVING"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 51913
+ }
+}

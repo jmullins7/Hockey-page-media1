@@ -1670,5 +1670,74 @@
    "empty-bleachers-night (versus B)"
   ],
   "look": "NEW envelope beat (kraft cash envelope, flap folds up, SEASON TO DATE $10,413.96 card rises out) with heartbeat music under it; versus split + where-I-land meter"
+ },
+ {
+  "date": "2027-01-02",
+  "series": "Normal post (text card, pick-a-side)",
+  "format": "post",
+  "item": "Ice time for the rest of the season: 6 AM or 9 PM",
+  "reel": "post-ice-time-6am-or-9pm.jpg",
+  "headline": "You get one slot for the rest of the season: 6 AM or 9 PM?",
+  "time_et": "09:11",
+  "sound": "",
+  "shots": "stick-puck-ice (cool grade, blur)",
+  "look": "post.py card style over stick-puck-ice; card format = the two best normal posts of the last 7 days (Dec 27 424 reach, Jan 1 106); this-or-that image Dec 30 got 1 reach"
+ },
+ {
+  "date": "2027-01-02",
+  "series": "Rink Field Guide",
+  "format": "reel",
+  "item": "No. 22: The Car Camper",
+  "reel": "reel-a-field-guide-car-camper.mp4",
+  "headline": "Practice is inside. I'm in the car.",
+  "time_et": "12:26",
+  "sound": "fieldguide, C minor 95 bpm, i-VI-III-VII; lead Flute, answer Celesta, bass Pizzicato Strings; harmony: lead doubled in diatonic thirds above for the last 2 bars before 16.5s (8 notes); tiptoe: timpani roll; SFX camera_shutter_click, crowd_ambient_sports, impact_bass_short, pencil_check, whistle_ref_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "parking-lot-snow-night",
+   "car-interior-night",
+   "streetlight-snowfall",
+   "hot-drink-steam-snow",
+   "empty-bleachers-night",
+   "headlight-bokeh-vertical"
+  ],
+  "look": "rinkreel v3: hook, flash species card, FIELD MARKS checklist (4 checked, 1 dimmed), field-note lines, end card A/B"
+ },
+ {
+  "date": "2027-01-02",
+  "series": "Topical one-off (holiday break ends)",
+  "format": "reel",
+  "item": "Break's over Monday: 6 AM ice is back, who's sadder, kid or parent",
+  "reel": "reel-b-breaks-over-6am-is-back.mp4",
+  "headline": "6 AM ice is back.",
+  "time_et": "16:46",
+  "sound": "topical, A# minor 137 bpm, VI-VII-i-i; lead Drawbar Organ, answer Overdriven Guitar, bass Electric Bass (pick); harmony: lead doubled in diatonic sixths below for the last 2 bars before 17.3s (12 notes); SFX clock_tick_single, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, horn_hockey_buzzer, impact_bass_short, whoosh_fast, whoosh_small_sweep",
+  "shots": [
+   "public-skate-arena",
+   "wall-clock-black-near-one",
+   "dark-road-predawn",
+   "rink-resurfacing-night",
+   "coffee-pour-dark-cup",
+   "net-closeup-snow"
+  ],
+  "look": "rinkreel v3: hook, break timeline (4 rows), lines, meter (lands on ME), end card A/B"
+ },
+ {
+  "date": "2027-01-02",
+  "series": "Debate Night",
+  "format": "reel",
+  "item": "Forgot his skates halfway to the rink: turn around or keep driving",
+  "reel": "reel-c-debate-forgot-skates.mp4",
+  "headline": "He forgot his skates. Turn around?",
+  "time_et": "19:53",
+  "sound": "debate, D# minor 134 bpm, i-VI-III-VII; lead Percussive Organ, answer Trumpet, bass Electric Bass (finger); halftime: 5.3-9.0s half-time reroute groove (kick 1, snare+clap 3, bass on 1/3), tom pickup, crash on return; harmony: lead doubled in diatonic thirds above for the last 2 bars before 18.3s (10 notes); climb: arena-organ chromatic climb + snare roll into 18.2s; choir: Choir Aahs swell (crescendo) into 18.3s, lands on the tonic; SFX buzz_gameshow_in, crowd_ambient_sports, glass_plate_slide, hit_wood_hard, impact_bass_short, nav_chime, reverse_swell, tire_screech_short, turn_signal, whoosh_fast, whoosh_light_pop, whoosh_small_sweep",
+  "shots": [
+   "windshield-night-highway-drive",
+   "car-interior-night-traffic",
+   "outdoor-skate-closeup",
+   "car-side-window-night-streaks",
+   "parking-garage-night",
+   "headlight-bokeh-vertical"
+  ],
+  "look": "rinkreel v3: hook, NEW route beat (nav card, drive, U-turn, ETA 22 -> 34 MIN, LATE FOR WARM-UP), versus split, meter, end card A/B"
  }
 ]

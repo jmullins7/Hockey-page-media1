@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:03,000
+PRACTICE IS INSIDE. I'M IN THE CAR.
+
+2
+00:00:03,000 --> 00:00:06,200
+THE CAR CAMPER
+
+3
+00:00:06,200 --> 00:00:12,800
+FIELD MARKS: [x] Heat on full, seat back; [x] Eyes on the lobby glass; [x] Podcast at 1.5x; [x] High beams on a goal; [ ] Walks in for the end.
+
+4
+00:00:12,800 --> 00:00:16,400
+$0 ON RINK COFFEE. $6 IN GAS.
+
+5
+00:00:16,400 --> 00:00:21,200
+WHICH SPECIES ARE YOU?
+

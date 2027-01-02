@@ -1,0 +1,114 @@
+{
+ "series": "Topical one-off (break ends)",
+ "shots": [
+  {
+   "id": "public-skate-arena",
+   "dur": 3.2,
+   "move": "in"
+  },
+  {
+   "id": "wall-clock-black-near-one",
+   "dur": 3.6,
+   "start": 1.0
+  },
+  {
+   "id": "dark-road-predawn",
+   "dur": 4.0,
+   "start": 1.5
+  },
+  {
+   "id": "rink-resurfacing-night",
+   "dur": 3.6,
+   "start": 0.5
+  },
+  {
+   "id": "coffee-pour-dark-cup",
+   "dur": 3.4,
+   "start": 0.5
+  },
+  {
+   "id": "net-closeup-snow",
+   "dur": 4.4,
+   "move": "out"
+  }
+ ],
+ "beats": [
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "kind": "hook",
+   "tag": "BREAK'S OVER MONDAY",
+   "lines": [
+    "6 AM ICE",
+    "*IS BACK.*"
+   ]
+  },
+  {
+   "t0": 3.0,
+   "t1": 9.2,
+   "kind": "timeline",
+   "rows": [
+    [
+     "DEC 19",
+     "School's out."
+    ],
+    [
+     "DEC 26",
+     "4 games, 2 days."
+    ],
+    [
+     "JAN 1",
+     "Midnight. 5:40."
+    ],
+    [
+     "JAN 5",
+     "Alarm: 4:50."
+    ]
+   ],
+   "start": 0.3,
+   "step": 1.15
+  },
+  {
+   "t0": 9.2,
+   "t1": 13.4,
+   "kind": "lines",
+   "lines": [
+    "HE'S SAD ABOUT",
+    "*SCHOOL.*"
+   ],
+   "sub": "I'm sad about the alarm."
+  },
+  {
+   "t0": 13.4,
+   "t1": 17.2,
+   "kind": "meter",
+   "lines": [
+    "WHO'S SADDER"
+   ],
+   "left": "THE KID",
+   "right": "ME",
+   "at": 0.82,
+   "start": 0.3,
+   "slide": 1.2,
+   "pin": "ME",
+   "sub": "He got to sleep in. I got 9 AM ice."
+  },
+  {
+   "t0": 17.2,
+   "t1": 21.8,
+   "kind": "end",
+   "lines": [
+    "WHO'S SADDER",
+    "AT YOUR HOUSE?"
+   ],
+   "choices": [
+    "A  THE KID",
+    "B  THE PARENT"
+   ]
+  }
+ ],
+ "follow": "Follow for more from the rink.",
+ "music": {
+  "seed": 88341
+ }
+}
